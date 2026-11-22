@@ -1,0 +1,108 @@
+"""Backend for vLLM's OpenAI-compatible server (`vllm serve ... --enable-auto-tool-choice`)."""
+
+from typing import Any, cast
+
+import httpx
+import openai
+
+from agent_verify.agent.backend import (
+    BackendError,
+    ChatMessage,
+    Completion,
+    SamplingParams,
+    ToolCallRequest,
+    Usage,
+)
+
+# Tool-call syntax that a model emitted but the server-side parser did not turn into a call:
+# Hermes-style tags (Qwen) and Phi-4-mini's functools list.
+_UNPARSED_TOOL_CALL_MARKERS = ("<tool_call>", "functools[")
+
+
+def _to_openai(message: ChatMessage) -> dict[str, Any]:
+    payload: dict[str, Any] = {"role": message.role, "content": message.content}
+    if message.tool_calls:
+        payload["tool_calls"] = [
+            {
+                "id": call.id,
+                "type": "function",
+                "function": {"name": call.name, "arguments": call.arguments},
+            }
+            for call in message.tool_calls
+        ]
+    if message.tool_call_id is not None:
+        payload["tool_call_id"] = message.tool_call_id
+    return payload
+
+
+class VLLMBackend:
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        timeout_s: float,
+        http_client: httpx.Client | None = None,
+    ) -> None:
+        # Retries are done by the agent loop, which records them; the client must not add its own.
+        self._client = openai.OpenAI(
+            base_url=base_url,
+            api_key="unused",
+            timeout=timeout_s,
+            max_retries=0,
+            http_client=http_client,
+        )
+        self._model = model
+
+    def complete(
+        self,
+        messages: list[ChatMessage],
+        tools: list[dict[str, object]],
+        sampling: SamplingParams,
+        seed: int,
+    ) -> Completion:
+        try:
+            response = self._client.chat.completions.create(
+                model=self._model,
+                # Payloads follow the OpenAI wire format; the SDK's TypedDicts add nothing here.
+                messages=cast(Any, [_to_openai(m) for m in messages]),
+                tools=cast(Any, tools),
+                tool_choice="auto",
+                temperature=sampling.temperature,
+                top_p=sampling.top_p,
+                max_tokens=sampling.max_tokens,
+                seed=seed,
+            )
+        except openai.APITimeoutError as exc:
+            raise BackendError("timeout", str(exc)) from exc
+        except openai.APIConnectionError as exc:
+            raise BackendError("server", f"connection failed: {exc}") from exc
+        except openai.BadRequestError as exc:
+            if "context length" in str(exc) or "maximum context" in str(exc):
+                raise BackendError("context_overflow", str(exc)) from exc
+            raise BackendError("server", str(exc)) from exc
+        except openai.APIStatusError as exc:
+            raise BackendError("server", f"HTTP {exc.status_code}: {exc}") from exc
+
+        if not response.choices:
+            raise BackendError("server", "response has no choices")
+        choice = response.choices[0]
+        content = choice.message.content
+        calls = [
+            ToolCallRequest(id=c.id, name=c.function.name, arguments=c.function.arguments)
+            for c in choice.message.tool_calls or []
+            if c.type == "function"
+        ]
+        if choice.finish_reason == "length":
+            raise BackendError("malformed", "output truncated at max_tokens")
+        if not calls and content and any(m in content for m in _UNPARSED_TOOL_CALL_MARKERS):
+            raise BackendError("malformed", f"unparsed tool call: {content[:200]!r}")
+        usage = response.usage
+        return Completion(
+            content=content,
+            tool_calls=calls,
+            finish_reason=choice.finish_reason,
+            usage=Usage(
+                prompt_tokens=usage.prompt_tokens if usage else 0,
+                completion_tokens=usage.completion_tokens if usage else 0,
+            ),
+        )
