@@ -7,7 +7,8 @@
 #
 # vLLM lives in its own virtualenv (VLLM_VENV) because it pins its own torch. On a V100
 # (compute capability 7.0) use vLLM 0.9.2 with torch 2.7.0+cu126: newer builds dropped Volta
-# kernels. V100s have no fast bfloat16, so weights are loaded in float16.
+# kernels. V100s have no fast bfloat16, so weights are loaded in float16. Prefix caching stays
+# off: its Triton prefill kernel fails to compile for compute capability 7.0.
 set -euo pipefail
 model=$1
 revision=$2
@@ -19,7 +20,6 @@ exec "${VLLM_VENV:?set VLLM_VENV to the vLLM virtualenv}/bin/vllm" serve "$model
     --dtype half \
     --max-model-len 16384 \
     --gpu-memory-utilization 0.90 \
-    --enable-prefix-caching \
     --enable-auto-tool-choice \
     --tool-call-parser "$parser" \
     --seed 0 \
