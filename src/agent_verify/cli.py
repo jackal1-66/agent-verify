@@ -1,0 +1,61 @@
+"""Command-line interface: `agent-verify <command>`."""
+
+import argparse
+import sys
+from collections import Counter
+from pathlib import Path
+
+from agent_verify.log import setup_logging
+from agent_verify.tasks.check import check_task
+from agent_verify.tasks.generate import generate
+from agent_verify.tasks.store import load_tasks, write_tasks
+
+
+def _tasks_generate(args: argparse.Namespace) -> int:
+    tasks = generate(per_family=args.per_family, seed=args.seed)
+    write_tasks(args.out, tasks, seed=args.seed, per_family=args.per_family)
+    variants = sum(len(t.variants) for t in tasks)
+    print(f"wrote {len(tasks)} tasks ({variants} variants) to {args.out}")
+    return 0
+
+
+def _tasks_check(args: argparse.Namespace) -> int:
+    tasks = load_tasks(args.dir)
+    failures = 0
+    for task in tasks:
+        for problem in check_task(task):
+            failures += 1
+            print(f"{task.id}: {problem}")
+    per_family = Counter(t.family for t in tasks)
+    print(f"checked {len(tasks)} tasks in {len(per_family)} families: {failures} problems")
+    return 1 if failures else 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="agent-verify")
+    parser.add_argument("--log-level", default="INFO")
+    parser.add_argument("--log-json", action="store_true", help="log as JSON lines")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    tasks = commands.add_parser("tasks", help="generate or check task files")
+    task_commands = tasks.add_subparsers(dest="tasks_command", required=True)
+    gen = task_commands.add_parser("generate", help="generate task files from seeds")
+    gen.add_argument("--out", type=Path, default=Path("tasks/v1"))
+    gen.add_argument("--per-family", type=int, default=25)
+    gen.add_argument("--seed", type=int, default=0)
+    gen.set_defaults(handler=_tasks_generate)
+    check = task_commands.add_parser("check", help="validate tasks and replay references")
+    check.add_argument("--dir", type=Path, default=Path("tasks/v1"))
+    check.set_defaults(handler=_tasks_check)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    setup_logging(args.log_level, as_json=args.log_json)
+    code: int = args.handler(args)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
