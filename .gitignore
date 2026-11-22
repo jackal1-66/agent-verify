@@ -1,0 +1,9 @@
+__pycache__/
+*.egg-info/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+# Large artefacts live outside the repository; these are symlinks to them.
+/runs
+/checkpoints
