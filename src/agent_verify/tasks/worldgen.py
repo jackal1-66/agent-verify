@@ -67,7 +67,7 @@ MESSAGE_CONTENTS = [
     ("dinner is at 7 tonight", "dinner"), ("I'll bring the charger tomorrow", "charger"),
     ("I left the keys under the mat", "keys"), ("the tickets are booked", "tickets"),
     ("I'll pick up the groceries on the way home", "groceries"),
-    ("I'd like to move our call to next week", "call"), ("the invoice is paid", "invoice"),
+    ("I found your umbrella", "umbrella"), ("the invoice is paid", "invoice"),
     ("thanks for the lovely flowers", "flowers"),
 ]  # fmt: skip
 INCOMING_BODIES = [
@@ -203,7 +203,7 @@ def day_phrase(rng: random.Random, today: date) -> tuple[str, date]:
         return "tomorrow", target
     if choice == 1:
         return f"on {WEEKDAYS[target.weekday()]}", target
-    return (f"in {offset} days", target) if offset > 1 else ("tomorrow", target)
+    return (f"{offset} days from today", target) if offset > 1 else ("tomorrow", target)
 
 
 def time_phrase(moment: time) -> str:

@@ -32,7 +32,7 @@ def build(rng: random.Random) -> list[Variant]:
             f"My {relationship} has a new phone number, {value}. Please update their contact."
         )
     else:
-        field, value = "email", f"{relationship}.office{rng.randrange(100)}@mail.example"
+        field, value = "email", f"{relationship}.office{rng.randrange(100)}@example.org"
         instruction = f"Update my {relationship}'s email address to {value}."
     search = call("search_contacts", query=relationship)
     original = Variant(

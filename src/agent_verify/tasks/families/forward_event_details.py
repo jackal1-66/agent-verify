@@ -28,8 +28,8 @@ from agent_verify.tasks.worldgen import (
 )
 
 TEMPLATES = [
-    "Send {name} the time and location of my {title} {phrase}.",
-    "Text {name} when and where my {title} {phrase} is.",
+    "Send {name} the time and location of the {title} I have {phrase}.",
+    "Text {name} when and where the {title} I have {phrase} is.",
 ]
 
 

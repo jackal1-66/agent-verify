@@ -22,7 +22,10 @@ from agent_verify.tasks.worldgen import (
     removed,
 )
 
-TEMPLATES = ["Cancel my {title} {phrase}.", "Delete the {title} {phrase} from my calendar."]
+TEMPLATES = [
+    "Cancel the {title} I have {phrase}.",
+    "Delete the {title} I have {phrase} from my calendar.",
+]
 
 
 def build(rng: random.Random) -> list[Variant]:

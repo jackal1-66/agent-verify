@@ -44,7 +44,7 @@ def build(rng: random.Random) -> list[Variant]:
         change = f"back by {'one day' if days == 1 else 'two days'}, same time"
     else:
         new_start = datetime.combine(day + timedelta(days=1), time(new_hour, 0))
-        change = f"to {time_phrase(new_start.time())} the day after"
+        change = f"to {time_phrase(new_start.time())} on the following day"
     duration = timedelta(minutes=minutes)
     for slot in (start, new_start):
         clear_events(world, slot - timedelta(hours=1), slot + duration + timedelta(hours=1))
@@ -54,7 +54,7 @@ def build(rng: random.Random) -> list[Variant]:
     original = Variant(
         name="original",
         kind="original",
-        instruction=f"{verb} my {title} {phrase} {change}.",
+        instruction=f"{verb} the {title} I have {phrase} {change}.",
         initial_state=world,
         outcome=[exists("events", title=contains(title), start=eq(iso(new_start)))],
         expected=ExpectedDiff(
