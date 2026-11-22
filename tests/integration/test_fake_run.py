@@ -1,0 +1,81 @@
+"""A full run with the fake backend through the CLI: plan, run, resume, refuse mismatches."""
+
+from pathlib import Path
+
+import pytest
+
+from agent_verify.cli import main
+from agent_verify.run.config import load_config
+from agent_verify.run.runner import TRACES_FILE, plan
+from agent_verify.run.traces import read_traces
+from agent_verify.tasks.store import load_tasks
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def write_config(tmp_path: Path, **overrides: str) -> Path:
+    values = {
+        "output_dir": str(tmp_path / "run"),
+        "samples": "2",
+        "temperature": "0.7",
+    } | overrides
+    path = tmp_path / "fake.toml"
+    path.write_text(
+        f"""
+[run]
+name = "it"
+tasks_dir = "{ROOT / "tasks" / "v1"}"
+output_dir = "{values["output_dir"]}"
+split = "dev"
+families = ["cancel_event", "noop_or_refuse"]
+samples = {values["samples"]}
+max_steps = 4
+max_retries = 2
+workers = 4
+
+[model]
+backend = "fake"
+name = "fake/smoke"
+revision = "none"
+fake_failure_rate = 0.05
+
+[sampling]
+temperature = {values["temperature"]}
+"""
+    )
+    return path
+
+
+def test_run_resume_and_idempotence(tmp_path: Path) -> None:
+    config_path = write_config(tmp_path)
+    config = load_config(config_path)
+    expected = {item.key for item in plan(config, load_tasks(config.run.tasks_dir))}
+    # 5 dev tasks per family; cancel_event has 7 variants, noop_or_refuse 6 (no distractor).
+    assert len(expected) == (5 * 7 + 5 * 6) * 2
+
+    assert main(["run", str(config_path), "--limit", "30"]) == 0
+    traces = tmp_path / "run" / TRACES_FILE
+    assert len(read_traces(traces)) == 30
+
+    assert main(["run", str(config_path)]) == 0
+    records = read_traces(traces)
+    assert {r.key for r in records} == expected
+    assert len(records) == len(expected)
+
+    assert main(["run", str(config_path)]) == 0
+    assert len(read_traces(traces)) == len(expected)
+
+    record = records[0]
+    assert record.schema_version == 1
+    assert record.model == "fake/smoke" and record.sampling.temperature == 0.7
+    assert record.code_version and record.task_set
+    terminations = {r.termination for r in records}
+    assert "final_answer" in terminations
+    assert terminations <= {"final_answer", "format_error", "timeout"}
+
+
+def test_resume_with_a_different_config_is_refused(tmp_path: Path) -> None:
+    assert main(["run", str(write_config(tmp_path)), "--limit", "2"]) == 0
+    hotter = write_config(tmp_path, temperature="1.0")
+    with pytest.raises(ValueError, match="different configuration"):
+        main(["run", str(hotter)])

@@ -1,0 +1,18 @@
+# Exercises the whole pipeline without a GPU: the fake backend reads the clock, calls a tool that
+# does not exist, then answers; 10% of model calls fail and are retried.
+[run]
+name = "fake-smoke"
+tasks_dir = "tasks/v1"
+output_dir = "runs/fake-smoke"
+split = "dev"
+samples = 2
+seed = 0
+max_steps = 6
+max_retries = 2
+workers = 8
+
+[model]
+backend = "fake"
+name = "fake/smoke"
+revision = "none"
+fake_failure_rate = 0.1
