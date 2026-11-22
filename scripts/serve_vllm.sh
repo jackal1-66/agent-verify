@@ -19,6 +19,7 @@ exec "${VLLM_VENV:?set VLLM_VENV to the vLLM virtualenv}/bin/vllm" serve "$model
     --dtype half \
     --max-model-len 16384 \
     --gpu-memory-utilization 0.90 \
+    --enable-prefix-caching \
     --enable-auto-tool-choice \
     --tool-call-parser "$parser" \
     --seed 0 \
