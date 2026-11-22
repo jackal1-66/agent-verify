@@ -28,7 +28,7 @@ class Change(BaseModel):
         }
 
 
-def _records(world: World) -> dict[str, dict[str, dict[str, Any]]]:
+def records_by_collection(world: World) -> dict[str, dict[str, dict[str, Any]]]:
     """Every record of the world in JSON form, grouped by collection and keyed by id.
 
     Fields that are neither a dict of records nor a single record (the clock, the id counter)
@@ -46,7 +46,7 @@ def _records(world: World) -> dict[str, dict[str, dict[str, Any]]]:
 
 def diff(before: World, after: World) -> list[Change]:
     """Changes from `before` to `after`, sorted by collection and key; ordering is ignored."""
-    old, new = _records(before), _records(after)
+    old, new = records_by_collection(before), records_by_collection(after)
     changes: list[Change] = []
     for collection in sorted(old.keys() | new.keys()):
         old_records = old.get(collection, {})
