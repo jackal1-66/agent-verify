@@ -6,6 +6,8 @@ from collections import Counter
 from pathlib import Path
 
 from agent_verify.log import setup_logging
+from agent_verify.run.config import load_config
+from agent_verify.run.runner import make_backend, run
 from agent_verify.tasks.check import check_task
 from agent_verify.tasks.generate import generate
 from agent_verify.tasks.store import load_tasks, write_tasks
@@ -31,6 +33,15 @@ def _tasks_check(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def _run(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    if args.workers is not None:
+        config.run.workers = args.workers
+    count = run(config, make_backend(config.model), limit=args.limit)
+    print(f"ran {count} episodes into {config.run.output_dir}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="agent-verify")
     parser.add_argument("--log-level", default="INFO")
@@ -47,6 +58,12 @@ def build_parser() -> argparse.ArgumentParser:
     check = task_commands.add_parser("check", help="validate tasks and replay references")
     check.add_argument("--dir", type=Path, default=Path("tasks/v1"))
     check.set_defaults(handler=_tasks_check)
+
+    run_parser = commands.add_parser("run", help="run a model on tasks (resumable)")
+    run_parser.add_argument("config", type=Path)
+    run_parser.add_argument("--workers", type=int, help="override run.workers")
+    run_parser.add_argument("--limit", type=int, help="run at most this many new episodes")
+    run_parser.set_defaults(handler=_run)
     return parser
 
 
