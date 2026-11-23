@@ -1,0 +1,14 @@
+# Rejection-sampling fine-tuning on Qwen's own main-split trajectories from the training
+# families, keeping those the outcome criterion accepts. Hyperparameters as in or-verify.
+name = "qwen3-4b-rft-outcome"
+source_run = "runs/qwen3-4b-main"
+criterion = "outcome"
+output_dir = "checkpoints/qwen3-4b-rft-outcome"
+base_model = "Qwen/Qwen3-4B-Instruct-2507"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+per_task = 6
+lora_rank = 16
+lora_alpha = 32
+learning_rate = 1e-4
+epochs = 2
+seed = 0
