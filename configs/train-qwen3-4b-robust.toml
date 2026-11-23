@@ -1,5 +1,6 @@
 # Rejection-sampling fine-tuning on Qwen's own main-split trajectories from the training
-# families, keeping those the robust criterion accepts. Hyperparameters as in or-verify.
+# families, keeping those the robust criterion accepts. Hyperparameters are shared by all three
+# training configs.
 name = "qwen3-4b-rft-robust"
 source_run = "runs/qwen3-4b-main"
 criterion = "robust"

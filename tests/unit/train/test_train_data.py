@@ -37,6 +37,14 @@ def test_robust_selection_keeps_only_robust_samples_and_strict_passes() -> None:
     assert len(chosen) == len(TASK.variants)  # every variant of sample 0 passes strict
 
 
+def test_matched_selection_has_the_robust_size_and_tasks_but_outcome_acceptance() -> None:
+    robust = select([TASK, HELDOUT], scored_samples(), "robust", per_task=100, seed=0)
+    matched = select([TASK, HELDOUT], scored_samples(), "outcome_matched", per_task=100, seed=0)
+    assert len(matched) == len(robust)
+    assert {r.task_id for r in matched} == {TASK.id}
+    assert {r.sample for r in matched} != {0}  # drawn from every outcome-accepted sample
+
+
 def test_selection_is_capped_and_seeded() -> None:
     first = select([TASK], scored_samples(), "outcome", per_task=3, seed=1)
     again = select([TASK], scored_samples(), "outcome", per_task=3, seed=1)
