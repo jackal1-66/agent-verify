@@ -2,7 +2,7 @@
 
 import pytest
 
-from agent_verify.analysis.measure import measure
+from agent_verify.analysis.measure import difference, measure
 from agent_verify.analysis.score import score
 from agent_verify.analysis.taxonomy import label
 from agent_verify.tasks.generate import build_task
@@ -76,6 +76,18 @@ def test_measure_classifies_false_positives_and_robustness() -> None:
     assert m.informative_groups["outcome"].value == 1.0
     assert m.reward_variance["strict"].value == pytest.approx(0.25)
     assert m.reward_variance["outcome"].value == pytest.approx(3 / 16)
+
+
+def test_difference_is_paired_over_shared_tasks() -> None:
+    good = measure("good", [TASK], episodes_for(TASK, 0, {}) + episodes_for(TASK, 1, {}))
+    bad = measure("bad", [TASK], episodes_for(TASK, 0, {"original": []}))
+    d = difference(bad, good)
+    assert d["strict"].value == pytest.approx(1.0) and d["strict"].n_tasks == 1
+    assert d["outcome"].value == pytest.approx(1.0)
+    other = build_task("message_contact", 2, 0)
+    elsewhere = measure("elsewhere", [other], episodes_for(other, 0, {}))
+    with pytest.raises(ValueError, match="share no tasks"):
+        difference(good, elsewhere)
 
 
 def test_measure_rejects_incomplete_samples() -> None:

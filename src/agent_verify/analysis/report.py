@@ -14,6 +14,7 @@ from agent_verify.analysis.measure import (
     FP_CATEGORIES,
     ModelMeasurement,
     collect,
+    difference,
     measure,
 )
 from agent_verify.analysis.metrics import Estimate
@@ -176,6 +177,21 @@ def _tables(ms: list[ModelMeasurement]) -> dict[str, tuple[str, list[str], list[
             for m in ms
         ],
     )
+    if len(ms) > 1:
+        tables["differences_from_first"] = (
+            f"Difference from {ms[0].model} on the original variant (percentage points, "
+            "paired over shared tasks, 95% bootstrap CI)",
+            ["model", "shared tasks", *CRITERIA],
+            [
+                [
+                    m.model,
+                    str(len(ms[0].per_task.keys() & m.per_task.keys())),
+                    *(str(d[c]) for c in CRITERIA),
+                ]
+                for m in ms[1:]
+                for d in [difference(ms[0], m)]
+            ],
+        )
     families = sorted({f for m in ms for f in m.per_family})
     tables["per_family"] = (
         "Success by family on the original variant (outcome / strict / robust, %)",

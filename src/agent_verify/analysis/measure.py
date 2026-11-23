@@ -113,6 +113,8 @@ class ModelMeasurement(BaseModel):
     """P(variant fails strict | original passes strict), per variant; `repeat` is the control."""
     labels: dict[str, int]
     per_family: dict[str, dict[str, float]]
+    per_task: dict[str, dict[str, float]]
+    """Per task id and criterion: success rate over the task's samples."""
     informative_groups: dict[str, Estimate]
     """Per criterion: share of tasks whose k samples do not all get the same reward.
 
@@ -121,6 +123,24 @@ class ModelMeasurement(BaseModel):
     """
     reward_variance: dict[str, Estimate]
     """Per criterion: mean within-group variance p(1 - p) of the binary reward."""
+
+
+def difference(base: ModelMeasurement, other: ModelMeasurement) -> dict[str, Estimate]:
+    """Per criterion: `other` minus `base` success, paired over the tasks both were run on.
+
+    Runs with the same tasks and seed differ only in the model, so pairing by task removes the
+    between-task variance that dominates the interval of each success rate on its own.
+    """
+    shared = sorted(base.per_task.keys() & other.per_task.keys())
+    if not shared:
+        raise ValueError(f"{base.model} and {other.model} share no tasks")
+    return {
+        c: bootstrap(
+            len(shared),
+            mean_over_tasks([other.per_task[t][c] - base.per_task[t][c] for t in shared]),
+        )
+        for c in CRITERIA
+    }
 
 
 def measure(model: str, tasks: list[Task], scored: list[ScoredEpisode]) -> ModelMeasurement:
@@ -221,6 +241,10 @@ def measure(model: str, tasks: list[Task], scored: list[ScoredEpisode]) -> Model
         variant_failure_given_strict=conditional,
         labels={name: labels.get(name, 0) for name in LABELS},
         per_family=per_family,
+        per_task={
+            task_id: {c: sum(getattr(r, c) for r in g) / len(g) for c in CRITERIA}
+            for task_id, g in zip(task_ids, groups, strict=True)
+        },
         informative_groups=informative,
         reward_variance=variance,
     )
