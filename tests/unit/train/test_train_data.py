@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 import pytest
 
@@ -58,18 +57,22 @@ def test_template_messages_parse_arguments() -> None:
     assert isinstance(call_message["tool_calls"][0]["function"]["arguments"], dict)
 
 
-QWEN = Path("/mnt/temp/mgiacalo/mistral/hf_home/hub/models--Qwen--Qwen3-4B-Instruct-2507")
+QWEN = "Qwen/Qwen3-4B-Instruct-2507"
+QWEN_REVISION = "cdbee75f17c01a7cc42f958dc650907174af0554"
 
 
 def test_tokenize_labels_only_assistant_turns() -> None:
+    hub = pytest.importorskip("huggingface_hub")
     pytest.importorskip("transformers")
-    if not QWEN.exists():
-        pytest.skip("Qwen tokenizer not available offline")
+    try:  # only the tokenizer files, and only from the local Hugging Face cache
+        hub.hf_hub_download(
+            QWEN, "tokenizer_config.json", revision=QWEN_REVISION, local_files_only=True
+        )
+    except hub.errors.LocalEntryNotFoundError:
+        pytest.skip("Qwen tokenizer not in the local Hugging Face cache")
     from agent_verify.train.sft import IGNORE, load_tokenizer, tokenize
 
-    tokenizer = load_tokenizer(
-        "Qwen/Qwen3-4B-Instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"
-    )
+    tokenizer = load_tokenizer(QWEN, QWEN_REVISION)
     record = episodes_for(TASK, 0, {})[0].record
     tokenized = tokenize(record, tokenizer, default_registry().schemas())
     labelled = tokenizer.decode(
