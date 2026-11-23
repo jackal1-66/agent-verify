@@ -83,6 +83,15 @@ def test_run_resume_and_idempotence(tmp_path: Path) -> None:
     summary = json.loads((results / "summary.json").read_text())
     assert summary[0]["model"] == "fake/smoke" and summary[0]["n_tasks"] == 10
 
+    family = sorted(summary[0]["per_family"])[0]
+    subset = tmp_path / "subset"
+    assert main(["report", str(tmp_path / "run"), "--out", str(subset), "--families", family]) == 0
+    restricted = json.loads((subset / "summary.json").read_text())
+    assert list(restricted[0]["per_family"]) == [family]
+    assert restricted[0]["n_tasks"] < 10
+    with pytest.raises(ValueError, match="unknown families"):
+        main(["report", str(tmp_path / "run"), "--out", str(subset), "--families", "nope"])
+
 
 def test_resume_with_a_different_config_is_refused(tmp_path: Path) -> None:
     assert main(["run", str(write_config(tmp_path)), "--limit", "2"]) == 0

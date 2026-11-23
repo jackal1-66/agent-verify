@@ -22,6 +22,7 @@ from agent_verify.log import fields
 from agent_verify.run.config import RunConfig
 from agent_verify.run.runner import RUN_FILE, TRACES_FILE
 from agent_verify.run.traces import read_traces
+from agent_verify.tasks.families import FAMILIES
 from agent_verify.tasks.schema import Task
 from agent_verify.tasks.store import load_tasks
 
@@ -36,11 +37,18 @@ MUTED = "#898781"
 
 
 class LoadedRun:
-    def __init__(self, directory: Path) -> None:
+    """A run's config, tasks and scored traces, optionally restricted to some families."""
+
+    def __init__(self, directory: Path, families: frozenset[str] | None = None) -> None:
         payload = json.loads((directory / RUN_FILE).read_text())
         self.config = RunConfig.model_validate(payload["config"])
-        self.tasks: list[Task] = load_tasks(self.config.run.tasks_dir)
-        records = read_traces(directory / TRACES_FILE)
+        self.tasks: list[Task] = [
+            t
+            for t in load_tasks(self.config.run.tasks_dir)
+            if families is None or t.family in families
+        ]
+        kept = {t.id for t in self.tasks}
+        records = [r for r in read_traces(directory / TRACES_FILE) if r.task_id in kept]
         self.scored: list[ScoredEpisode] = score_all(records, self.tasks)
         self.name = self.config.model.name
 
@@ -246,7 +254,8 @@ def _grouped_bars(
     ax.set_xlim(0, 105)
     ax.set_xlabel(xlabel, color=INK_SECONDARY, fontsize=9)
     ax.set_title(title, loc="left", color=INK, fontsize=11)
-    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    if labelled:
+        ax.legend(frameon=False, fontsize=9, loc="lower right")
     fig.tight_layout()
     fig.savefig(path, facecolor=SURFACE)
 
@@ -319,9 +328,18 @@ def _false_positive_cases(runs: list[LoadedRun]) -> list[dict[str, object]]:
     return cases
 
 
-def write_report(run_dirs: list[Path], out: Path) -> list[ModelMeasurement]:
+def write_report(
+    run_dirs: list[Path], out: Path, families: frozenset[str] | None = None
+) -> list[ModelMeasurement]:
+    """Measure each run and write tables, figures and false-positive cases to `out`.
+
+    With `families`, only tasks of those families are measured, e.g. to compare a base model's
+    full run with fine-tuned models evaluated on held-out families only.
+    """
+    if families is not None and (unknown := families - set(FAMILIES)):
+        raise ValueError(f"unknown families: {sorted(unknown)}")
     out.mkdir(parents=True, exist_ok=True)
-    runs = [LoadedRun(d) for d in run_dirs]
+    runs = [LoadedRun(d, families) for d in run_dirs]
     ms = []
     for run in runs:
         logger.info("measuring", extra=fields(model=run.name, episodes=len(run.scored)))
@@ -333,6 +351,8 @@ def write_report(run_dirs: list[Path], out: Path) -> list[ModelMeasurement]:
     sections += [
         f"- `{d}` ({r.name}, {len(r.scored)} episodes)" for d, r in zip(run_dirs, runs, strict=True)
     ]
+    if families is not None:
+        sections += ["", f"Restricted to the families: {', '.join(sorted(families))}."]
     for name, (title, header, rows) in _tables(ms).items():
         sections += ["", f"## {title}", "", _table(header, rows)]
         _write_csv(out / f"{name}.csv", header, rows)

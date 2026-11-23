@@ -44,7 +44,8 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def _report(args: argparse.Namespace) -> int:
-    write_report(args.runs, args.out)
+    families = frozenset(args.families.split(",")) if args.families else None
+    write_report(args.runs, args.out, families)
     print(f"wrote {args.out / 'report.md'}")
     return 0
 
@@ -84,6 +85,9 @@ def build_parser() -> argparse.ArgumentParser:
     report = commands.add_parser("report", help="regenerate tables and figures from traces")
     report.add_argument("runs", type=Path, nargs="+", help="run output directories")
     report.add_argument("--out", type=Path, default=Path("results"))
+    report.add_argument(
+        "--families", help="comma-separated families to restrict every run to (default: all)"
+    )
     report.set_defaults(handler=_report)
 
     train_parser = commands.add_parser("train", help="LoRA fine-tuning on accepted trajectories")
