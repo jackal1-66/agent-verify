@@ -1,0 +1,332 @@
+"""`agent-verify report`: every table, figure and case list, regenerated from traces."""
+
+import csv
+import json
+import logging
+from collections.abc import Callable
+from pathlib import Path
+
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+
+from agent_verify.analysis.measure import (
+    CRITERIA,
+    FP_CATEGORIES,
+    ModelMeasurement,
+    collect,
+    measure,
+)
+from agent_verify.analysis.metrics import Estimate
+from agent_verify.analysis.score import ScoredEpisode, score_all
+from agent_verify.log import fields
+from agent_verify.run.config import RunConfig
+from agent_verify.run.runner import RUN_FILE, TRACES_FILE
+from agent_verify.run.traces import read_traces
+from agent_verify.tasks.schema import Task
+from agent_verify.tasks.store import load_tasks
+
+logger = logging.getLogger(__name__)
+
+# Reference categorical palette (slots 1-2), chart surface and ink.
+SERIES = ["#2a78d6", "#eb6834"]
+SURFACE = "#fcfcfb"
+INK = "#0b0b0b"
+INK_SECONDARY = "#52514e"
+MUTED = "#898781"
+
+
+class LoadedRun:
+    def __init__(self, directory: Path) -> None:
+        payload = json.loads((directory / RUN_FILE).read_text())
+        self.config = RunConfig.model_validate(payload["config"])
+        self.tasks: list[Task] = load_tasks(self.config.run.tasks_dir)
+        records = read_traces(directory / TRACES_FILE)
+        self.scored: list[ScoredEpisode] = score_all(records, self.tasks)
+        self.name = self.config.model.name
+
+
+def _table(header: list[str], rows: list[list[str]]) -> str:
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    lines += ["| " + " | ".join(row) + " |" for row in rows]
+    return "\n".join(lines)
+
+
+def _write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
+    with path.open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def _tables(ms: list[ModelMeasurement]) -> dict[str, tuple[str, list[str], list[list[str]]]]:
+    tables: dict[str, tuple[str, list[str], list[list[str]]]] = {}
+    tables["success"] = (
+        "Success on the original variant (pass@1, %, 95% bootstrap CI over tasks)",
+        ["model", "tasks", "k", "outcome", "strict", "robust", "outcome passes that are wrong"],
+        [
+            [
+                m.model,
+                str(m.n_tasks),
+                str(m.samples_per_task),
+                *(str(m.success[c]) for c in CRITERIA),
+                str(m.false_positive_share),
+            ]
+            for m in ms
+        ],
+    )
+    tables["false_positives"] = (
+        "Outcome passes that are wrong, by cause (% of outcome passes; counts in parentheses)",
+        ["model", "outcome passes", *FP_CATEGORIES, "total"],
+        [
+            [
+                m.model,
+                str(m.outcome_passes),
+                *(
+                    f"{m.false_positive_split[c]!s} ({m.false_positive_counts[c]})"
+                    for c in FP_CATEGORIES
+                ),
+                str(m.false_positive_share),
+            ]
+            for m in ms
+        ],
+    )
+    ks = sorted({k for m in ms for k in m.pass_at_k["outcome"]})
+    tables["pass_at_k"] = (
+        "pass@k (unbiased estimator, %)",
+        ["model", "criterion", *(f"k={k}" for k in ks)],
+        [
+            [m.model, c, *(str(m.pass_at_k[c][k]) if k in m.pass_at_k[c] else "" for k in ks)]
+            for m in ms
+            for c in CRITERIA
+        ],
+    )
+    tables["paired_differences"] = (
+        "Paired differences between verifiers on the same trajectories (percentage points)",
+        ["model", "outcome - strict", "strict - robust"],
+        [
+            [
+                m.model,
+                str(m.paired_differences["outcome - strict"]),
+                str(m.paired_differences["strict - robust"]),
+            ]
+            for m in ms
+        ],
+    )
+    variants = sorted({v for m in ms for v in m.variant_failure_given_strict})
+    tables["variant_failures"] = (
+        "P(variant fails strict | original passes strict), %; `repeat` is an identical copy "
+        "(sampling-noise control)",
+        ["model", *variants],
+        [
+            [
+                m.model,
+                *(
+                    str(m.variant_failure_given_strict[v])
+                    if v in m.variant_failure_given_strict
+                    else ""
+                    for v in variants
+                ),
+            ]
+            for m in ms
+        ],
+    )
+    labels = list(ms[0].labels)
+    tables["taxonomy"] = (
+        "Failure taxonomy of original trajectories (one label each, count and %)",
+        ["model", *labels],
+        [
+            [
+                m.model,
+                *(
+                    f"{m.labels[label]} ({100 * m.labels[label] / sum(m.labels.values()):.1f})"
+                    for label in labels
+                ),
+            ]
+            for m in ms
+        ],
+    )
+    families = sorted({f for m in ms for f in m.per_family})
+    tables["per_family"] = (
+        "Success by family on the original variant (outcome / strict / robust, %)",
+        ["family", *(m.model for m in ms)],
+        [
+            [
+                family,
+                *(
+                    " / ".join(f"{100 * m.per_family[family][c]:.0f}" for c in CRITERIA)
+                    if family in m.per_family
+                    else ""
+                    for m in ms
+                ),
+            ]
+            for family in families
+        ],
+    )
+    return tables
+
+
+def _style(ax: Axes) -> None:
+    ax.set_facecolor(SURFACE)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(MUTED)
+    ax.tick_params(colors=INK_SECONDARY, labelsize=9)
+    ax.grid(axis="x", color="#e6e5e0", linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def _grouped_bars(
+    path: Path,
+    title: str,
+    categories: list[str],
+    ms: list[ModelMeasurement],
+    estimate: Callable[[ModelMeasurement, str], Estimate | None],
+    xlabel: str,
+) -> None:
+    height = 0.8 / len(ms)
+    fig = Figure(figsize=(7.5, 0.55 * len(categories) * len(ms) + 1.4), dpi=150)
+    ax = fig.subplots()
+    fig.patch.set_facecolor(SURFACE)
+    _style(ax)
+    labelled: set[str] = set()
+    for j, m in enumerate(ms):
+        for i, category in enumerate(categories):
+            e = estimate(m, category)
+            y = i + (j - (len(ms) - 1) / 2) * height
+            if e is None or e.value != e.value:  # no data or undefined (NaN)
+                ax.text(1, y, "n/a", va="center", fontsize=8, color=MUTED, family="sans-serif")
+                continue
+            ax.barh(
+                y,
+                100 * e.value,
+                height=height - 0.04,
+                color=SERIES[j],
+                label=m.model if m.model not in labelled else None,
+            )
+            labelled.add(m.model)
+            right = e.value
+            if e.low == e.low:
+                ax.plot([100 * e.low, 100 * e.high], [y, y], color=INK, linewidth=1)
+                right = e.high
+            ax.text(
+                100 * right + 1,
+                y,
+                f"{100 * e.value:.0f}",
+                va="center",
+                fontsize=8,
+                color=INK_SECONDARY,
+                family="sans-serif",
+            )
+    ax.set_yticks(range(len(categories)), categories)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 105)
+    ax.set_xlabel(xlabel, color=INK_SECONDARY, fontsize=9)
+    ax.set_title(title, loc="left", color=INK, fontsize=11)
+    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(path, facecolor=SURFACE)
+
+
+def _figures(out: Path, ms: list[ModelMeasurement]) -> None:
+    _grouped_bars(
+        out / "success_by_criterion.png",
+        "Success on the original variant, by verifier",
+        list(CRITERIA),
+        ms,
+        lambda m, c: m.success[c],
+        "% of trajectories (95% CI over tasks)",
+    )
+    variants = sorted(
+        {v for m in ms for v in m.variant_failure_given_strict}, key=lambda v: (v != "repeat", v)
+    )
+    _grouped_bars(
+        out / "variant_failures.png",
+        "Failure on a variant after passing the original (repeat = noise control)",
+        variants,
+        ms,
+        lambda m, v: m.variant_failure_given_strict.get(v),
+        "% of strict passes on the original that fail the variant",
+    )
+    labels = [label for label in ms[0].labels if label != "success"]
+
+    def share(m: ModelMeasurement, label: str) -> Estimate:
+        failures = sum(n for name, n in m.labels.items() if name != "success")
+        value = m.labels[label] / failures if failures else 0.0
+        return Estimate(value=value, low=float("nan"), high=float("nan"), n_tasks=m.n_tasks)
+
+    _grouped_bars(
+        out / "failure_taxonomy.png",
+        "Failure causes on the original variant",
+        labels,
+        ms,
+        share,
+        "% of failed trajectories",
+    )
+
+
+def _false_positive_cases(runs: list[LoadedRun]) -> list[dict[str, object]]:
+    cases = []
+    for run in runs:
+        by_key = {e.record.key: e for e in run.scored}
+        by_task = {t.id: t for t in run.tasks}
+        for result in collect(run.tasks, run.scored):
+            category = result.false_positive
+            if category is None:
+                continue
+            episode = by_key[(result.task_id, "original", result.sample)]
+            cases.append(
+                {
+                    "model": run.name,
+                    "task_id": result.task_id,
+                    "sample": result.sample,
+                    "category": category,
+                    "failing_variants": result.failing_variants,
+                    "instruction": by_task[result.task_id].original.instruction,
+                    "calls": [
+                        {"name": c.name, "arguments": c.arguments}
+                        for m in episode.record.messages
+                        if m.role == "assistant"
+                        for c in m.tool_calls
+                    ],
+                    "changes": [c.model_dump() for c in episode.record.changes],
+                    "final_reply": episode.record.messages[-1].content,
+                }
+            )
+    return cases
+
+
+def write_report(run_dirs: list[Path], out: Path) -> list[ModelMeasurement]:
+    out.mkdir(parents=True, exist_ok=True)
+    runs = [LoadedRun(d) for d in run_dirs]
+    ms = []
+    for run in runs:
+        logger.info("measuring", extra=fields(model=run.name, episodes=len(run.scored)))
+        ms.append(measure(run.name, run.tasks, run.scored))
+    (out / "summary.json").write_text(
+        json.dumps([m.model_dump(mode="json") for m in ms], indent=2) + "\n"
+    )
+    sections = ["# Results", "", "Generated by `agent-verify report` from the traces of:", ""]
+    sections += [
+        f"- `{d}` ({r.name}, {len(r.scored)} episodes)" for d, r in zip(run_dirs, runs, strict=True)
+    ]
+    for name, (title, header, rows) in _tables(ms).items():
+        sections += ["", f"## {title}", "", _table(header, rows)]
+        _write_csv(out / f"{name}.csv", header, rows)
+    sections += [
+        "",
+        "## Figures",
+        "",
+        "![success](success_by_criterion.png)",
+        "",
+        "![variants](variant_failures.png)",
+        "",
+        "![taxonomy](failure_taxonomy.png)",
+        "",
+    ]
+    (out / "report.md").write_text("\n".join(sections))
+    _figures(out, ms)
+    with (out / "false_positives.jsonl").open("w") as handle:
+        for case in _false_positive_cases(runs):
+            handle.write(json.dumps(case) + "\n")
+    return ms

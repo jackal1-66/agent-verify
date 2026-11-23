@@ -1,5 +1,6 @@
 """A full run with the fake backend through the CLI: plan, run, resume, refuse mismatches."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -72,6 +73,15 @@ def test_run_resume_and_idempotence(tmp_path: Path) -> None:
     terminations = {r.termination for r in records}
     assert "final_answer" in terminations
     assert terminations <= {"final_answer", "format_error", "timeout"}
+
+    results = tmp_path / "results"
+    assert main(["report", str(tmp_path / "run"), "--out", str(results)]) == 0
+    for name in ("report.md", "summary.json", "success.csv", "false_positives.jsonl"):
+        assert (results / name).exists(), name
+    for figure in ("success_by_criterion", "variant_failures", "failure_taxonomy"):
+        assert (results / f"{figure}.png").stat().st_size > 0
+    summary = json.loads((results / "summary.json").read_text())
+    assert summary[0]["model"] == "fake/smoke" and summary[0]["n_tasks"] == 10
 
 
 def test_resume_with_a_different_config_is_refused(tmp_path: Path) -> None:

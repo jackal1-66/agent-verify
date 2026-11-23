@@ -5,6 +5,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from agent_verify.analysis.report import write_report
 from agent_verify.log import setup_logging
 from agent_verify.run.config import load_config
 from agent_verify.run.runner import make_backend, run
@@ -42,6 +43,12 @@ def _run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _report(args: argparse.Namespace) -> int:
+    write_report(args.runs, args.out)
+    print(f"wrote {args.out / 'report.md'}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="agent-verify")
     parser.add_argument("--log-level", default="INFO")
@@ -64,6 +71,11 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--workers", type=int, help="override run.workers")
     run_parser.add_argument("--limit", type=int, help="run at most this many new episodes")
     run_parser.set_defaults(handler=_run)
+
+    report = commands.add_parser("report", help="regenerate tables and figures from traces")
+    report.add_argument("runs", type=Path, nargs="+", help="run output directories")
+    report.add_argument("--out", type=Path, default=Path("results"))
+    report.set_defaults(handler=_report)
     return parser
 
 
