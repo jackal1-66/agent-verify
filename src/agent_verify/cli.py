@@ -49,6 +49,15 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _train(args: argparse.Namespace) -> int:
+    # Imported here: torch and peft are an optional extra (`pip install agent-verify[train]`).
+    from agent_verify.train.sft import load_train_config, train
+
+    merged = train(load_train_config(args.config))
+    print(f"merged model written to {merged}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="agent-verify")
     parser.add_argument("--log-level", default="INFO")
@@ -76,6 +85,10 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("runs", type=Path, nargs="+", help="run output directories")
     report.add_argument("--out", type=Path, default=Path("results"))
     report.set_defaults(handler=_report)
+
+    train_parser = commands.add_parser("train", help="LoRA fine-tuning on accepted trajectories")
+    train_parser.add_argument("config", type=Path)
+    train_parser.set_defaults(handler=_train)
     return parser
 
 
