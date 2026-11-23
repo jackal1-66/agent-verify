@@ -14,7 +14,56 @@ exploit the gap.
 
 Developed with the assistance of AI coding tools.
 
-<!-- RESULTS -->
+## Results
+
+Main split, 200 tasks, k = 4 samples, success on the original variant (%, 95% bootstrap interval
+over tasks). Full tables, figures and the list of false positives: [`results/`](results/report.md).
+
+| Model | Outcome | Strict | Robust | Robust, contrasts excluded | Outcome passes that are wrong |
+|---|---|---|---|---|---|
+| Qwen3-4B-Instruct-2507 | 52.0 [45.8, 58.8] | 50.0 [43.9, 56.6] | 16.2 [11.6, 21.2] | 34.6 [28.6, 41.0] | 68.8 [60.1, 76.7] |
+| Granite-3.3-8B-instruct | 10.0 [6.0, 14.0] | 10.0 [6.0, 14.0] | 2.1 [0.8, 3.9] | 10.0 [6.0, 14.0] | 78.8 [63.1, 91.2] |
+
+![Success by verifier](results/success_by_criterion.png)
+
+- **Most of what the outcome verifier accepts is not robust.** Of Qwen's 416 outcome passes,
+  286 are false positives: 11 with collateral damage (deleting an unrelated reminder when asked
+  to delete one that does not exist), 5 with a wrong field the outcome check ignores (a moved
+  meeting changes length), and 270 that are correct on the instance but fail a perturbation or
+  contrast of it. The strict verifier adds little on top of the outcome check here (2.0 points
+  [0.5, 3.8]); the robust criterion removes 33.8 points [28.1, 39.6].
+- **Failures on variants are above the sampling-noise control.** After a strict pass on the
+  original, Qwen fails an identical repeat 8.2% of the time [5.4, 11.4]; it fails `rename` as
+  often (8.0), and `reorder` (12.8), `date_shift` across month and year ends (19.5),
+  near-duplicate distractors (23.3) and contrasts (47.1) more often.
+- **Granite-3.3-8B succeeds only by doing nothing.** Half of its trajectories make no tool call
+  at all (27% end with a Python code block instead), and those that do rarely finish the task;
+  its only successes are on do-nothing requests, and 79% of those fail the contrast where
+  action is needed.
+  Five cases are examined in [`docs/false_positives.md`](docs/false_positives.md).
+- **Fine-tuning on outcome-accepted trajectories did not measurably change held-out behaviour,
+  and neither did fine-tuning on robust-accepted ones.** LoRA rejection-sampling fine-tuning of
+  Qwen3-4B on its own trajectories from the seven training families, evaluated on the three
+  held-out families (60 tasks), differences from the base model in percentage points, paired
+  over tasks ([`results/heldout/`](results/heldout/report.md)):
+
+  | Training set | Examples | Outcome | Robust |
+  |---|---|---|---|
+  | outcome-accepted | 542 | -1.2 [-9.6, 7.5] | 0.4 [-5.0, 5.0] |
+  | strict + robust-accepted | 130 | 1.7 [-5.4, 9.2] | 2.9 [-2.1, 7.9] |
+  | outcome-accepted, matched in size and tasks to the robust set | 130 | 2.9 [-2.5, 9.2] | 1.2 [-2.5, 5.4] |
+
+  At this scale the exploitation the outcome verifier permits does not transfer to new task
+  families, and the robust filter does not help either; effects smaller than about 5-8 points
+  cannot be ruled out. The robust set is small and 78% do-nothing tasks, because the base model
+  rarely passes robustly elsewhere; the matched control shows that on the tasks it covers the
+  robust filter changes few of the selected trajectories (14 of 130 come from non-robust
+  samples).
+- **A group-relative method such as GRPO would get little signal from these rewards.** With 4
+  samples per task, only 16.5% [11.5, 22.0] of Qwen's task groups have mixed outcome rewards
+  and 5.5% [2.5, 9.0] mixed robust rewards; the rest contribute no gradient. Granite has no
+  task with mixed outcome rewards. The mean within-group variance p(1-p) is 0.034 (outcome) and
+  0.012 (robust).
 
 ## Installation
 
@@ -98,7 +147,26 @@ Details, including the rules that keep the generic perturbations valid, are in
 - [`docs/false_positives.md`](docs/false_positives.md): five false positives examined by hand.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md).
 
-<!-- LIMITATIONS -->
+## Limitations
+
+- **Simulated environment.** Tools, records and the clock are a deterministic simulation;
+  real APIs have latency, partial failures and side effects that are not modelled. Instructions
+  are generated from templates, so their wording is less varied than real requests.
+- **Small models, one GPU.** Both models were served in float16 on one V100 with vLLM 0.9.2,
+  without prefix caching. The two models are of different sizes (4B and 8B) and families, so
+  their comparison says nothing about size. Phi-4-mini-instruct was tried first and dropped:
+  its chat template does not render tools passed through the API, so it refused every task.
+  Granite-3.3-2B mostly asked the user for details instead of using the tools.
+- **Policy choices in contrasts.** Two contrast variants expect behaviour the instruction does
+  not state: asking when two contacts have the same name and relationship, and not creating a
+  reminder that already exists. Qwen fails all of them; the "contrasts excluded" column shows
+  how much the robust number depends on that. The tasks were fixed on the dev split and not
+  changed after the main results.
+- **Known model behaviour.** Qwen3-4B rarely turns airplane mode off to send a message even
+  though the system prompt allows it (6% on that family).
+- **Fine-tuning scale.** One run per training set, LoRA rank 16, two epochs, hyperparameters not
+  tuned; held-out evaluation on 60 tasks. In-distribution gains on the training families were
+  not measured.
 
 ## Licences
 
