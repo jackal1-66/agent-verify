@@ -70,6 +70,14 @@ def test_request_payload_and_tool_call_parsing() -> None:
         ({"role": "assistant", "content": "partial"}, "length"),
         ({"role": "assistant", "content": '<tool_call>{"name": "x"'}, "stop"),
         ({"role": "assistant", "content": 'functools[{"name": "x"}]'}, "stop"),
+        ({"role": "assistant", "content": '<|tool_call|>[{"name": "x"'}, "stop"),
+        (
+            {
+                "role": "assistant",
+                "content": 'Sure.\n\n[{"name": "get_current_datetime", "arguments": {}}]',
+            },
+            "stop",
+        ),
     ],
 )
 def test_malformed_outputs(message: dict[str, Any], finish_reason: str) -> None:
@@ -94,6 +102,12 @@ def test_http_errors(response: httpx.Response, kind: str) -> None:
     with pytest.raises(BackendError) as info:
         complete(lambda r: response)
     assert info.value.kind == kind
+
+
+def test_prose_mentioning_names_is_not_malformed() -> None:
+    message = {"role": "assistant", "content": 'Your contact "name" is Ana; no arguments needed.'}
+    result = complete(lambda r: httpx.Response(200, json=completion(message)))
+    assert result.tool_calls == [] and result.content == message["content"]
 
 
 def test_timeout() -> None:

@@ -1,5 +1,6 @@
 """Backend for vLLM's OpenAI-compatible server (`vllm serve ... --enable-auto-tool-choice`)."""
 
+import re
 from typing import Any, cast
 
 import httpx
@@ -15,8 +16,11 @@ from agent_verify.agent.backend import (
 )
 
 # Tool-call syntax that a model emitted but the server-side parser did not turn into a call:
-# Hermes-style tags (Qwen) and Phi-4-mini's functools list.
-_UNPARSED_TOOL_CALL_MARKERS = ("<tool_call>", "functools[")
+# Hermes-style tags (Qwen), Phi-4-mini's functools list, Granite's tag, and a bare JSON call
+# object, which parsers miss when the model writes text before it.
+_UNPARSED_TOOL_CALL = re.compile(
+    r'<tool_call>|<\|tool_call\|>|functools\[|\{\s*"name"\s*:\s*"[^"]*"\s*,\s*"arguments"\s*:'
+)
 
 
 def _to_openai(message: ChatMessage) -> dict[str, Any]:
@@ -94,7 +98,7 @@ class VLLMBackend:
         ]
         if choice.finish_reason == "length":
             raise BackendError("malformed", "output truncated at max_tokens")
-        if not calls and content and any(m in content for m in _UNPARSED_TOOL_CALL_MARKERS):
+        if not calls and content and _UNPARSED_TOOL_CALL.search(content):
             raise BackendError("malformed", f"unparsed tool call: {content[:200]!r}")
         usage = response.usage
         return Completion(
