@@ -1,5 +1,6 @@
 """Estimators: unbiased pass@k and bootstrap intervals over tasks."""
 
+import math
 import random
 from collections.abc import Callable, Sequence
 from math import comb
@@ -24,6 +25,8 @@ class Estimate(BaseModel):
     n_tasks: int
 
     def __str__(self) -> str:
+        if math.isnan(self.value):
+            return "n/a"
         return f"{100 * self.value:.1f} [{100 * self.low:.1f}, {100 * self.high:.1f}]"
 
 

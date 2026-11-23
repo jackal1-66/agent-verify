@@ -2,7 +2,13 @@ import math
 
 import pytest
 
-from agent_verify.analysis.metrics import bootstrap, mean_over_tasks, pass_at_k, ratio_over_tasks
+from agent_verify.analysis.metrics import (
+    Estimate,
+    bootstrap,
+    mean_over_tasks,
+    pass_at_k,
+    ratio_over_tasks,
+)
 
 
 @pytest.mark.parametrize(
@@ -51,3 +57,9 @@ def test_ratio_is_pooled_and_skips_empty_resamples() -> None:
     assert math.isnan(statistic([1, 1]))
     estimate = bootstrap(3, statistic)
     assert 0.5 <= estimate.low <= estimate.high <= 1.0
+
+
+def test_estimate_formats_as_percent_and_undefined_as_na() -> None:
+    assert str(Estimate(value=0.5, low=0.25, high=0.75, n_tasks=4)) == "50.0 [25.0, 75.0]"
+    nan = float("nan")
+    assert str(Estimate(value=nan, low=nan, high=nan, n_tasks=4)) == "n/a"
