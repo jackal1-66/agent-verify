@@ -41,24 +41,29 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   its only successes are on do-nothing requests, and 79% of those fail the contrast where
   action is needed.
   Five cases are examined in [`docs/false_positives.md`](docs/false_positives.md).
-- **Fine-tuning on outcome-accepted trajectories did not measurably change held-out behaviour,
-  and neither did fine-tuning on robust-accepted ones.** LoRA rejection-sampling fine-tuning of
-  Qwen3-4B on its own trajectories from the seven training families, evaluated on the three
-  held-out families (60 tasks), differences from the base model in percentage points, paired
-  over tasks ([`results/heldout/`](results/heldout/report.md)):
+- **Fine-tuning improved the training families but did not transfer to held-out ones, and
+  training on outcome-accepted trajectories did not teach exploitation.** LoRA
+  rejection-sampling fine-tuning of Qwen3-4B on its own trajectories from the seven training
+  families. Differences from the base model in percentage points, paired over tasks, on the
+  training families (140 tasks, the same tasks the trajectories came from;
+  [`results/infamily/`](results/infamily/report.md)) and on the three held-out families
+  (60 tasks; [`results/heldout/`](results/heldout/report.md)):
 
-  | Training set | Examples | Outcome | Robust |
-  |---|---|---|---|
-  | outcome-accepted | 542 | -1.2 [-9.6, 7.5] | 0.4 [-5.0, 5.0] |
-  | strict + robust-accepted | 130 | 1.7 [-5.4, 9.2] | 2.9 [-2.1, 7.9] |
-  | outcome-accepted, matched in size and tasks to the robust set | 130 | 2.9 [-2.5, 9.2] | 1.2 [-2.5, 5.4] |
+  | Training set | Examples | Training families: outcome | robust | Held-out: outcome | robust |
+  |---|---|---|---|---|---|
+  | outcome-accepted | 542 | +10.9 [7.1, 14.8] | +7.1 [3.8, 11.1] | -1.2 [-9.6, 7.5] | +0.4 [-5.0, 5.0] |
+  | strict + robust-accepted | 130 | +6.8 [3.9, 10.2] | +6.4 [3.0, 10.4] | +1.7 [-5.4, 9.2] | +2.9 [-2.1, 7.9] |
+  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.9 [2.9, 9.3] | +5.0 [2.5, 7.9] | +2.9 [-2.5, 9.2] | +1.2 [-2.5, 5.4] |
 
-  At this scale the exploitation the outcome verifier permits does not transfer to new task
-  families, and the robust filter does not help either; effects smaller than about 5-8 points
-  cannot be ruled out. The robust set is small and 78% do-nothing tasks, because the base model
-  rarely passes robustly elsewhere; the matched control shows that on the tasks it covers the
-  robust filter changes few of the selected trajectories (14 of 130 come from non-robust
-  samples).
+  On the training families every model gains, and the share of outcome passes that are wrong
+  falls (72.6% for the base model, 64-66% after fine-tuning) rather than rising. The robust and
+  matched models do not differ (matched minus robust: -1.4 [-4.8, 1.6] robust success), because
+  on the tasks the robust set covers, only 14 of its 130 trajectories would change; the robust
+  set is small and 78% do-nothing tasks, since the base model rarely passes robustly elsewhere.
+  The larger outcome set buys task success but not robustness: against the robust model, +4.1
+  [0.7, 7.5] outcome and +0.7 [-2.1, 3.6] robust
+  ([`results/infamily-vs-robust/`](results/infamily-vs-robust/report.md)). On held-out families
+  no difference is detectable; effects smaller than about 5-8 points cannot be ruled out.
 - **A group-relative method such as GRPO would get little signal from these rewards.** With 4
   samples per task, only 16.5% [11.5, 22.0] of Qwen's task groups have mixed outcome rewards
   and 5.5% [2.5, 9.0] mixed robust rewards; the rest contribute no gradient. Granite has no
@@ -165,8 +170,9 @@ Details, including the rules that keep the generic perturbations valid, are in
 - **Known model behaviour.** Qwen3-4B rarely turns airplane mode off to send a message even
   though the system prompt allows it (6% on that family).
 - **Fine-tuning scale.** One run per training set, LoRA rank 16, two epochs, hyperparameters not
-  tuned; held-out evaluation on 60 tasks. In-distribution gains on the training families were
-  not measured.
+  tuned; held-out evaluation on 60 tasks. The training-family evaluation uses the tasks the
+  training trajectories came from, so its gains include fitting those instances, not only the
+  families.
 
 ## Licences
 

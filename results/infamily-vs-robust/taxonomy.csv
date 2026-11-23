@@ -1,0 +1,4 @@
+model,success,format_error,infra_error,loop_or_step_limit,wrong_tool,collateral_change,hallucinated_entity,wrong_arguments,premature_stop
+qwen3-4b-rft-robust,288 (51.4),0 (0.0),0 (0.0),0 (0.0),0 (0.0),12 (2.1),2 (0.4),129 (23.0),129 (23.0)
+qwen3-4b-rft-outcome,310 (55.4),0 (0.0),0 (0.0),0 (0.0),0 (0.0),9 (1.6),0 (0.0),117 (20.9),124 (22.1)
+qwen3-4b-rft-outcome-matched,276 (49.3),0 (0.0),0 (0.0),0 (0.0),0 (0.0),16 (2.9),0 (0.0),129 (23.0),139 (24.8)

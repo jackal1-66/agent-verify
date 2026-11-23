@@ -32,4 +32,5 @@ First release.
   assistant-only loss masking and adapter merging for serving.
 - Results for Qwen3-4B-Instruct-2507 and Granite-3.3-8B-instruct on the main split, and five
   false positives examined by hand.
+- Results for three fine-tuned Qwen3-4B models on the held-out and on the training families.
 - CI (ruff, ruff format, strict mypy, pytest), pre-commit hooks and a uv lock file.
