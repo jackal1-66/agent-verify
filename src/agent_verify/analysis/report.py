@@ -145,6 +145,19 @@ def _tables(ms: list[ModelMeasurement]) -> dict[str, tuple[str, list[str], list[
             for m in ms
         ],
     )
+    tables["grpo_signal"] = (
+        "Reward signal for group-relative training: share of task groups (k samples of the "
+        "original) with mixed rewards, and mean within-group variance p(1-p) (x100)",
+        ["model", *(f"mixed groups: {c}" for c in CRITERIA), *(f"variance: {c}" for c in CRITERIA)],
+        [
+            [
+                m.model,
+                *(str(m.informative_groups[c]) for c in CRITERIA),
+                *(str(m.reward_variance[c]) for c in CRITERIA),
+            ]
+            for m in ms
+        ],
+    )
     families = sorted({f for m in ms for f in m.per_family})
     tables["per_family"] = (
         "Success by family on the original variant (outcome / strict / robust, %)",

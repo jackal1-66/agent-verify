@@ -70,6 +70,10 @@ def test_measure_classifies_false_positives_and_robustness() -> None:
     assert m.labels["success"] == 2 and m.labels["collateral_change"] == 1
     assert m.paired_differences["outcome - strict"].value == pytest.approx(1 / 4)
     assert m.pass_at_k["robust"][4].value == 1.0
+    # One task with mixed rewards under every criterion; p = 3/4, 1/2, 1/4.
+    assert m.informative_groups["outcome"].value == 1.0
+    assert m.reward_variance["strict"].value == pytest.approx(0.25)
+    assert m.reward_variance["outcome"].value == pytest.approx(3 / 16)
 
 
 def test_measure_rejects_incomplete_samples() -> None:

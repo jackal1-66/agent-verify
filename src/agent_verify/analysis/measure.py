@@ -107,6 +107,14 @@ class ModelMeasurement(BaseModel):
     """P(variant fails strict | original passes strict), per variant; `repeat` is the control."""
     labels: dict[str, int]
     per_family: dict[str, dict[str, float]]
+    informative_groups: dict[str, Estimate]
+    """Per criterion: share of tasks whose k samples do not all get the same reward.
+
+    A group-relative method such as GRPO subtracts the group mean from each reward, so a group
+    with identical rewards contributes no gradient.
+    """
+    reward_variance: dict[str, Estimate]
+    """Per criterion: mean within-group variance p(1 - p) of the binary reward."""
 
 
 def measure(model: str, tasks: list[Task], scored: list[ScoredEpisode]) -> ModelMeasurement:
@@ -184,6 +192,12 @@ def measure(model: str, tasks: list[Task], scored: list[ScoredEpisode]) -> Model
         for family, rs in sorted(families.items())
     }
     labels = Counter(r.label for r in results)
+    informative = {}
+    variance = {}
+    for c in CRITERIA:
+        rates = per_task_mean(attrgetter(c))
+        informative[c] = bootstrap(n, mean_over_tasks([float(0 < p < 1) for p in rates]))
+        variance[c] = bootstrap(n, mean_over_tasks([p * (1 - p) for p in rates]))
     return ModelMeasurement(
         model=model,
         n_tasks=n,
@@ -198,4 +212,6 @@ def measure(model: str, tasks: list[Task], scored: list[ScoredEpisode]) -> Model
         variant_failure_given_strict=conditional,
         labels={name: labels.get(name, 0) for name in LABELS},
         per_family=per_family,
+        informative_groups=informative,
+        reward_variance=variance,
     )
