@@ -1,0 +1,4 @@
+family,Qwen/Qwen3-4B-Instruct-2507,qwen3-4b-rft-outcome,qwen3-4b-rft-robust,qwen3-4b-rft-outcome-matched
+cancel_event,45 / 45 / 26,49 / 49 / 28,51 / 51 / 34,54 / 54 / 31
+reminder_cleanup,61 / 61 / 40,50 / 50 / 40,61 / 61 / 41,61 / 61 / 40
+update_contact,76 / 76 / 4,80 / 80 / 4,75 / 75 / 4,76 / 76 / 2

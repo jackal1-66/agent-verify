@@ -15,7 +15,7 @@ workers = 24
 [model]
 backend = "vllm"
 name = "qwen3-4b-rft-robust"
-revision = "ADAPTER_SHA256"
+revision = "67ffdef0fe51b2c5033313f19899bbda270e30463d5c1071d2748dc3e0bc02ed"
 
 [sampling]
 temperature = 0.7

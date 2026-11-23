@@ -29,8 +29,9 @@ from agent_verify.tasks.store import load_tasks
 
 logger = logging.getLogger(__name__)
 
-# Reference categorical palette (slots 1-2), chart surface and ink.
-SERIES = ["#2a78d6", "#eb6834"]
+# Reference categorical palette, used in this fixed order (one slot per run), chart surface
+# and ink.
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 SURFACE = "#fcfcfb"
 INK = "#0b0b0b"
 INK_SECONDARY = "#52514e"
@@ -352,6 +353,8 @@ def write_report(
     With `families`, only tasks of those families are measured, e.g. to compare a base model's
     full run with fine-tuned models evaluated on held-out families only.
     """
+    if len(run_dirs) > len(SERIES):
+        raise ValueError(f"at most {len(SERIES)} runs per report, got {len(run_dirs)}")
     if families is not None and (unknown := families - set(FAMILIES)):
         raise ValueError(f"unknown families: {sorted(unknown)}")
     out.mkdir(parents=True, exist_ok=True)

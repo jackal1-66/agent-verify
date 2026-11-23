@@ -98,3 +98,9 @@ def test_resume_with_a_different_config_is_refused(tmp_path: Path) -> None:
     hotter = write_config(tmp_path, temperature="1.0")
     with pytest.raises(ValueError, match="different configuration"):
         main(["run", str(hotter)])
+
+
+def test_report_refuses_more_runs_than_colours(tmp_path: Path) -> None:
+    runs = [str(tmp_path / f"run{i}") for i in range(9)]
+    with pytest.raises(ValueError, match="at most 8 runs"):
+        main(["report", *runs, "--out", str(tmp_path / "results")])
