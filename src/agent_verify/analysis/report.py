@@ -62,13 +62,23 @@ def _tables(ms: list[ModelMeasurement]) -> dict[str, tuple[str, list[str], list[
     tables: dict[str, tuple[str, list[str], list[list[str]]]] = {}
     tables["success"] = (
         "Success on the original variant (pass@1, %, 95% bootstrap CI over tasks)",
-        ["model", "tasks", "k", "outcome", "strict", "robust", "outcome passes that are wrong"],
+        [
+            "model",
+            "tasks",
+            "k",
+            "outcome",
+            "strict",
+            "robust",
+            "robust (perturbations only)",
+            "outcome passes that are wrong",
+        ],
         [
             [
                 m.model,
                 str(m.n_tasks),
                 str(m.samples_per_task),
                 *(str(m.success[c]) for c in CRITERIA),
+                str(m.success_perturbations_only),
                 str(m.false_positive_share),
             ]
             for m in ms

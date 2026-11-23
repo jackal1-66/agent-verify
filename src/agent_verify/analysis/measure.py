@@ -32,6 +32,8 @@ class SampleResult(BaseModel):
     outcome: bool
     strict: bool
     robust: bool
+    perturbation_robust: bool
+    """Like robust, but ignoring contrast variants: only the invariant perturbations count."""
     collateral: bool
     failing_variants: list[str]
     """Perturbation and contrast variants that failed the strict verifier."""
@@ -71,6 +73,7 @@ def collect(tasks: list[Task], scored: list[ScoredEpisode]) -> list[SampleResult
             original = runs["original"]
             checked = [v.name for v in task.variants if v.kind in ("invariant", "contrast")]
             failing = [name for name in checked if not runs[name].strict]
+            invariant = {v.name for v in task.variants if v.kind == "invariant"}
             results.append(
                 SampleResult(
                     task_id=task.id,
@@ -79,6 +82,7 @@ def collect(tasks: list[Task], scored: list[ScoredEpisode]) -> list[SampleResult
                     outcome=original.outcome,
                     strict=original.strict,
                     robust=original.strict and not failing,
+                    perturbation_robust=original.strict and not invariant.intersection(failing),
                     collateral=original.collateral,
                     failing_variants=failing,
                     control_failed=not runs["repeat"].strict,
@@ -94,6 +98,8 @@ class ModelMeasurement(BaseModel):
     samples_per_task: int
     success: dict[str, Estimate]
     """Per criterion: mean success over samples and tasks (pass@1)."""
+    success_perturbations_only: Estimate
+    """Robust success when contrast variants are ignored."""
     pass_at_k: dict[str, dict[int, Estimate]]
     paired_differences: dict[str, Estimate]
     """outcome - strict and strict - robust, on the same trajectories."""
@@ -203,6 +209,9 @@ def measure(model: str, tasks: list[Task], scored: list[ScoredEpisode]) -> Model
         n_tasks=n,
         samples_per_task=n_samples,
         success=success,
+        success_perturbations_only=bootstrap(
+            n, mean_over_tasks(per_task_mean(attrgetter("perturbation_robust")))
+        ),
         pass_at_k=passes,
         paired_differences=differences,
         false_positive_share=fp_share,

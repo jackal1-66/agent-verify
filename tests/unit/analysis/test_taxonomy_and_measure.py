@@ -62,6 +62,8 @@ def test_measure_classifies_false_positives_and_robustness() -> None:
     assert m.success["outcome"].value == pytest.approx(3 / 4)
     assert m.success["strict"].value == pytest.approx(2 / 4)
     assert m.success["robust"].value == pytest.approx(1 / 4)
+    # Sample 2 fails only the contrast, so it passes when contrasts are ignored.
+    assert m.success_perturbations_only.value == pytest.approx(2 / 4)
     assert m.outcome_passes == 3
     assert m.false_positive_counts == {"collateral": 1, "coincidental": 1, "other": 0}
     assert m.false_positive_share.value == pytest.approx(2 / 3)
