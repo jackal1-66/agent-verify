@@ -3,7 +3,7 @@
 #
 # Usage: scripts/serve_vllm.sh <model id> <revision> <tool-call parser> [extra vllm args...]
 #   scripts/serve_vllm.sh Qwen/Qwen3-4B-Instruct-2507 cdbee75f17c01a7cc42f958dc650907174af0554 hermes
-#   scripts/serve_vllm.sh microsoft/Phi-4-mini-instruct cfbefacb99257ffa30c83adab238a50856ac3083 phi4_mini_json
+#   scripts/serve_vllm.sh ibm-granite/granite-3.3-8b-instruct 51dd4bc2ade4059a6bd87649d68aa11e4fb2529b granite
 #
 # vLLM lives in its own virtualenv (VLLM_VENV) because it pins its own torch. On a V100
 # (compute capability 7.0) use vLLM 0.9.2 with torch 2.7.0+cu126: newer builds dropped Volta
