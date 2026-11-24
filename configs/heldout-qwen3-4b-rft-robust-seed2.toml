@@ -16,7 +16,7 @@ workers = 24
 [model]
 backend = "vllm"
 name = "qwen3-4b-rft-robust-seed2"
-revision = "pending"
+revision = "32cd4ebf6e9ba68e476711fc04f080209d832d22fdfb27eaea940371fe48c237"
 
 [sampling]
 temperature = 0.7
