@@ -1,0 +1,5 @@
+model,success,format_error,infra_error,loop_or_step_limit,wrong_tool,collateral_change,hallucinated_entity,wrong_arguments,premature_stop
+Qwen/Qwen3-4B-Instruct-2507,146 (60.8),0 (0.0),0 (0.0),0 (0.0),31 (12.9),0 (0.0),0 (0.0),0 (0.0),63 (26.2)
+qwen3-4b-rft-outcome-seed1,143 (59.6),0 (0.0),0 (0.0),0 (0.0),36 (15.0),0 (0.0),0 (0.0),0 (0.0),61 (25.4)
+qwen3-4b-rft-robust-seed1,144 (60.0),0 (0.0),0 (0.0),0 (0.0),23 (9.6),0 (0.0),0 (0.0),0 (0.0),73 (30.4)
+qwen3-4b-rft-outcome-matched-seed1,147 (61.2),0 (0.0),0 (0.0),0 (0.0),16 (6.7),1 (0.4),0 (0.0),0 (0.0),76 (31.7)

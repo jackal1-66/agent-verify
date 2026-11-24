@@ -1,0 +1,5 @@
+model,success,format_error,infra_error,loop_or_step_limit,wrong_tool,collateral_change,hallucinated_entity,wrong_arguments,premature_stop
+Qwen/Qwen3-4B-Instruct-2507,146 (60.8),0 (0.0),0 (0.0),0 (0.0),31 (12.9),0 (0.0),0 (0.0),0 (0.0),63 (26.2)
+qwen3-4b-rft-outcome (pooled over 3 runs),426 (59.2),0 (0.0),0 (0.0),0 (0.0),118 (16.4),0 (0.0),0 (0.0),0 (0.0),176 (24.4)
+qwen3-4b-rft-robust (pooled over 3 runs),443 (61.5),0 (0.0),0 (0.0),0 (0.0),74 (10.3),0 (0.0),0 (0.0),0 (0.0),203 (28.2)
+qwen3-4b-rft-outcome-matched (pooled over 3 runs),443 (61.5),0 (0.0),0 (0.0),0 (0.0),59 (8.2),2 (0.3),0 (0.0),0 (0.0),216 (30.0)

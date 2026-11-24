@@ -1,0 +1,5 @@
+model,outcome - strict,strict - robust
+Qwen/Qwen3-4B-Instruct-2507,"0.0 [0.0, 0.0]","37.5 [26.7, 47.5]"
+qwen3-4b-rft-outcome-seed2,"0.0 [0.0, 0.0]","35.4 [25.0, 45.8]"
+qwen3-4b-rft-robust-seed2,"0.0 [0.0, 0.0]","34.6 [25.4, 43.8]"
+qwen3-4b-rft-outcome-matched-seed2,"0.0 [0.0, 0.0]","32.1 [22.5, 42.1]"

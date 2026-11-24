@@ -1,0 +1,4 @@
+model,outcome - strict,strict - robust
+qwen3-4b-rft-robust (pooled over 3 runs),"0.0 [0.0, 0.0]","34.9 [25.8, 43.9]"
+qwen3-4b-rft-outcome (pooled over 3 runs),"0.0 [0.0, 0.0]","36.0 [26.2, 45.8]"
+qwen3-4b-rft-outcome-matched (pooled over 3 runs),"0.0 [0.0, 0.0]","35.3 [25.8, 44.6]"

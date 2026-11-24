@@ -1,0 +1,4 @@
+model,shared tasks,outcome,strict,robust
+qwen3-4b-rft-outcome-seed2,60,"-2.5 [-8.3, 2.5]","-2.5 [-8.3, 2.5]","-0.4 [-4.6, 3.3]"
+qwen3-4b-rft-robust-seed2,60,"1.2 [-4.2, 7.1]","1.2 [-4.2, 7.1]","4.2 [0.0, 8.8]"
+qwen3-4b-rft-outcome-matched-seed2,60,"-1.2 [-10.0, 7.5]","-1.2 [-10.0, 7.5]","4.2 [-1.2, 9.2]"

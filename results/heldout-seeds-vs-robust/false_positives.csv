@@ -1,0 +1,4 @@
+model,outcome passes,collateral,coincidental,other,total
+qwen3-4b-rft-robust (pooled over 3 runs),443,"0.0 [0.0, 0.0] (0)","56.7 [42.5, 71.4] (251)","0.0 [0.0, 0.0] (0)","56.7 [42.5, 71.4]"
+qwen3-4b-rft-outcome (pooled over 3 runs),426,"0.0 [0.0, 0.0] (0)","60.8 [46.2, 74.9] (259)","0.0 [0.0, 0.0] (0)","60.8 [46.2, 74.9]"
+qwen3-4b-rft-outcome-matched (pooled over 3 runs),443,"0.0 [0.0, 0.0] (0)","57.3 [42.8, 71.9] (254)","0.0 [0.0, 0.0] (0)","57.3 [42.8, 71.9]"
