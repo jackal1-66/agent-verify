@@ -51,7 +51,8 @@ def _run(args: argparse.Namespace) -> int:
 
 def _report(args: argparse.Namespace) -> int:
     families = frozenset(args.families.split(",")) if args.families else None
-    write_report(args.runs, args.out, families)
+    runs = [[Path(part) for part in spec.split("+")] for spec in args.runs]
+    write_report(runs, args.out, families)
     print(f"wrote {args.out / 'report.md'}")
     return 0
 
@@ -95,7 +96,12 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.set_defaults(handler=_run)
 
     report = commands.add_parser("report", help="regenerate tables and figures from traces")
-    report.add_argument("runs", type=Path, nargs="+", help="run output directories")
+    report.add_argument(
+        "runs",
+        nargs="+",
+        help="run output directories; join several with '+' to pool them into one model, "
+        "e.g. the same model fine-tuned with different seeds",
+    )
     report.add_argument("--out", type=Path, default=Path("results"))
     report.add_argument(
         "--families", help="comma-separated families to restrict every run to (default: all)"

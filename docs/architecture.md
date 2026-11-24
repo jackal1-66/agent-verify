@@ -94,6 +94,8 @@ only with runs on the same set, or, for `tasks/v2`, on the families that did not
   taxonomy and within-group reward variance, overall and per family;
 - across runs (at most eight, one colour each): the difference of every later run from the
   first, paired over the task ids they share, with bootstrap intervals over those tasks;
+- `dir1+dir2+dir3` pools runs of the same setup on the same tasks into one model, with the
+  samples renumbered (three seeds of a fine-tuned model become one model with k = 12);
 - `--families a,b` restricts every run to those families before anything is computed, which is
   how held-out and training-family results are reported from the same runs.
 

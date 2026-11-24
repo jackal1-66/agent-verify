@@ -104,3 +104,18 @@ def test_report_refuses_more_runs_than_colours(tmp_path: Path) -> None:
     runs = [str(tmp_path / f"run{i}") for i in range(9)]
     with pytest.raises(ValueError, match="at most 8 runs"):
         main(["report", *runs, "--out", str(tmp_path / "results")])
+
+
+def test_report_pools_runs_joined_with_plus(tmp_path: Path) -> None:
+    dirs = [tmp_path / "a", tmp_path / "b", tmp_path / "c"]
+    for directory, samples in zip(dirs, ["1", "1", "2"], strict=True):
+        config = write_config(tmp_path, output_dir=str(directory), samples=samples)
+        assert main(["run", str(config)]) == 0
+    out = tmp_path / "pooled"
+    assert main(["report", f"{dirs[0]}+{dirs[1]}", str(dirs[2]), "--out", str(out)]) == 0
+    pooled, single = json.loads((out / "summary.json").read_text())
+    assert pooled["model"] == "fake/smoke (pooled over 2 runs)"
+    assert pooled["samples_per_task"] == 2 == single["samples_per_task"]
+    assert "`" + str(dirs[0]) + "` + `" + str(dirs[1]) + "`" in (out / "report.md").read_text()
+    with pytest.raises(ValueError, match="cannot pool"):
+        main(["report", f"{dirs[0]}+{dirs[2]}", "--out", str(out)])
