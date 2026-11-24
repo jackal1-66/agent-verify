@@ -12,7 +12,7 @@ versions where the correct action changes (a calendar conflict appears, the requ
 ambiguous). It then asks whether training on outcome-verified trajectories teaches agents to
 exploit the gap.
 
-Developed with the assistance of AI coding tools.
+I've developed this with the help of AI coding tools.
 
 ## Results
 
