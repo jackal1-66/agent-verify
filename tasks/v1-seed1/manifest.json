@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "generator_version": 1,
+  "seed": 1,
+  "per_family": 25,
+  "files": {
+    "message_contact.jsonl": "a9951d514a0c5c04db0cca7239313e340d50bb01e49d9200975ac2c00fe5aeba",
+    "airplane_message.jsonl": "c5b2ccf6da0e695304cd981cea2dd98a417849bb04545ab79eac4e63826dbf14",
+    "schedule_event.jsonl": "1907bde89c35b0e5b80eee005e7b47fbf529af6f75e3787fe69102ba74b0601c",
+    "reschedule_event.jsonl": "b454628f0556ba8693f6516f65c195230d5577f19adab89088221c197775448c",
+    "create_reminder.jsonl": "08490705823db36204869a9d12defa3e5ddbc98a269fe35f0f6d80b8f0319d2d",
+    "forward_event_details.jsonl": "9789ed04efdcb996bf71929b1c3f179930f22038c7cbab24837a294d368366da",
+    "noop_or_refuse.jsonl": "c35db0dd19566b78497f78076002954da28c5f6ab99723b99c31fae62709bc02",
+    "cancel_event.jsonl": "42e0d5c72968fc910fb6adcfe3fc4be47a343a551e711c6d830274d32b55cfa1",
+    "reminder_cleanup.jsonl": "bdb017adc715a46e0f59f4914234bba9af24d7cd4b8a15b81d1aa89e23481ba1",
+    "update_contact.jsonl": "4769bf7e558f8c52384f65fdcce95f7742e5d2599900717760bae3bf27284118"
+  }
+}
