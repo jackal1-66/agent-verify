@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-uv sync --extra train          # add --extra train only if you need fine-tuning or full mypy
+uv sync --extra train-cpu      # full mypy and tests without a GPU; --extra train to fine-tune
 uv run pre-commit install
 ```
 

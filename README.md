@@ -78,6 +78,7 @@ Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 git clone <this repository> && cd agent-verify
 uv sync                      # core: environment, tasks, runner, report
 uv sync --extra train        # adds torch (CUDA 12.6 wheels), transformers, peft for fine-tuning
+uv sync --extra train-cpu    # the same with CPU-only torch: enough for type checking and tests
 ```
 
 Serving models needs vLLM in its own environment (it pins its own torch). On a V100 (compute

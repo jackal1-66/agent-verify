@@ -25,6 +25,13 @@ train = [
     "peft>=0.15,<0.16",
     "accelerate>=1.8,<2",
 ]
+# The same packages with CPU-only torch, for type checking and tests without a GPU (CI).
+train-cpu = [
+    "torch>=2.7,<2.8",
+    "transformers>=4.53,<4.54",
+    "peft>=0.15,<0.16",
+    "accelerate>=1.8,<2",
+]
 
 [project.scripts]
 agent-verify = "agent_verify.cli:main"
@@ -37,12 +44,23 @@ dev = [
     "pre-commit>=4",
 ]
 
+[tool.uv]
+conflicts = [[{ extra = "train" }, { extra = "train-cpu" }]]
+
 [tool.uv.sources]
-torch = { index = "pytorch-cu126" }
+torch = [
+    { index = "pytorch-cu126", extra = "train" },
+    { index = "pytorch-cpu", extra = "train-cpu" },
+]
 
 [[tool.uv.index]]
 name = "pytorch-cu126"
 url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [tool.setuptools.packages.find]

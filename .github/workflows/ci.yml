@@ -12,8 +12,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - name: Install (locked, with the training extra so mypy can check it)
-        run: uv sync --locked --extra train --python 3.12
+      - name: Install (locked; the training extra with CPU-only torch, so mypy can check it)
+        run: uv sync --locked --extra train-cpu --python 3.12
       - name: Lint
         run: uv run --no-sync ruff check .
       - name: Format
