@@ -24,7 +24,14 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write_tasks(directory: Path, tasks: list[Task], *, seed: int, per_family: int) -> Manifest:
+def write_tasks(
+    directory: Path,
+    tasks: list[Task],
+    *,
+    seed: int,
+    per_family: int,
+    generator_version: int = GENERATOR_VERSION,
+) -> Manifest:
     directory.mkdir(parents=True, exist_ok=True)
     by_family: dict[str, list[Task]] = defaultdict(list)
     for task in tasks:
@@ -36,7 +43,7 @@ def write_tasks(directory: Path, tasks: list[Task], *, seed: int, per_family: in
         files[path.name] = _sha256(path)
     manifest = Manifest(
         schema_version=TASK_SCHEMA_VERSION,
-        generator_version=GENERATOR_VERSION,
+        generator_version=generator_version,
         seed=seed,
         per_family=per_family,
         files=files,

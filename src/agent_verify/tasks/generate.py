@@ -6,14 +6,24 @@ from agent_verify.tasks.families import FAMILIES
 from agent_verify.tasks.perturb import date_shift, rename, reorder, repeat
 from agent_verify.tasks.schema import Task
 
-GENERATOR_VERSION = 1
-"""Bump when a change to the generators changes the tasks produced for a given seed."""
+GENERATOR_VERSION = 2
+"""Bump when a change to the generators changes the tasks produced for a given seed. Older
+versions stay reproducible through the `version` argument of `generate` and `build_task`."""
+
+STATED_POLICIES = {
+    "message_contact": "If more than one contact matches equally well, ask me which one I mean.",
+    "create_reminder": "If I already have an open reminder for this, don't add another one.",
+}
+"""Version 2: sentences appended to every variant's instruction, so that the behaviour these
+families' contrast variants expect (version 1 left it implicit) is part of the request."""
 
 DEV_EVERY = 5
 """Every DEV_EVERY-th task of each family goes to the dev split."""
 
 
-def build_task(family: str, index: int, seed: int) -> Task:
+def build_task(family: str, index: int, seed: int, version: int = GENERATOR_VERSION) -> Task:
+    if version not in (1, 2):
+        raise ValueError(f"unknown generator version {version}")
     # A string seed makes each task independent of how many tasks the other families have.
     rng = random.Random(f"{seed}:{family}:{index}")
     original, *specific = FAMILIES[family](rng)
@@ -25,6 +35,11 @@ def build_task(family: str, index: int, seed: int) -> Task:
         date_shift(original, rng),
         *specific,
     ]
+    if version >= 2 and family in STATED_POLICIES:
+        policy = STATED_POLICIES[family]
+        variants = [
+            v.model_copy(update={"instruction": f"{v.instruction} {policy}"}) for v in variants
+        ]
     return Task(
         id=f"{family}-{index:03d}",
         family=family,
@@ -33,5 +48,5 @@ def build_task(family: str, index: int, seed: int) -> Task:
     )
 
 
-def generate(per_family: int, seed: int) -> list[Task]:
-    return [build_task(f, i, seed) for f in FAMILIES for i in range(per_family)]
+def generate(per_family: int, seed: int, version: int = GENERATOR_VERSION) -> list[Task]:
+    return [build_task(f, i, seed, version) for f in FAMILIES for i in range(per_family)]

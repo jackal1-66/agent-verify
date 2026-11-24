@@ -4,9 +4,9 @@ import pytest
 
 from agent_verify.tasks.check import check_task
 from agent_verify.tasks.families import FAMILIES
-from agent_verify.tasks.generate import build_task, generate
+from agent_verify.tasks.generate import STATED_POLICIES, build_task, generate
 from agent_verify.tasks.schema import Task
-from agent_verify.tasks.store import load_tasks, write_tasks
+from agent_verify.tasks.store import Manifest, load_tasks, write_tasks
 
 TASKS = generate(per_family=25, seed=0)
 
@@ -48,3 +48,34 @@ def test_task_validation_rejects_malformed_tasks() -> None:
     data["variants"][0]["outcome"][0]["where"]["body"]["op"] = "fuzzy"
     with pytest.raises(ValueError):
         Task.model_validate(data)
+
+
+TASKS_ROOT = Path(__file__).resolve().parents[3] / "tasks"
+
+
+@pytest.mark.parametrize("directory", ["v1", "v1-seed1", "v2"])
+def test_committed_task_sets_are_reproduced_by_their_generator(
+    directory: str, tmp_path: Path
+) -> None:
+    committed = Manifest.model_validate_json((TASKS_ROOT / directory / "manifest.json").read_text())
+    tasks = generate(committed.per_family, committed.seed, committed.generator_version)
+    again = write_tasks(
+        tmp_path,
+        tasks,
+        seed=committed.seed,
+        per_family=committed.per_family,
+        generator_version=committed.generator_version,
+    )
+    assert again == committed
+
+
+def test_version_2_only_states_the_two_contrast_policies() -> None:
+    v1 = generate(per_family=5, seed=0, version=1)
+    for old, new in zip(v1, generate(per_family=5, seed=0, version=2), strict=True):
+        policy = STATED_POLICIES.get(old.family)
+        for a, b in zip(old.variants, new.variants, strict=True):
+            expected = f"{a.instruction} {policy}" if policy else a.instruction
+            assert b.instruction == expected
+            assert b.model_copy(update={"instruction": a.instruction}) == a
+    with pytest.raises(ValueError, match="generator version"):
+        build_task("cancel_event", 0, 0, version=3)
