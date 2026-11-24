@@ -1,0 +1,17 @@
+# Repeat of train-qwen3-4b-robust.toml with training seed 2 (data subsampling, LoRA
+# initialisation, example order); everything else is identical.
+# Rejection-sampling fine-tuning on Qwen's own main-split trajectories from the training
+# families, keeping those the robust criterion accepts. Hyperparameters are shared by all three
+# training configs.
+name = "qwen3-4b-rft-robust-seed2"
+source_run = "runs/qwen3-4b-main"
+criterion = "robust"
+output_dir = "checkpoints/qwen3-4b-rft-robust-seed2"
+base_model = "Qwen/Qwen3-4B-Instruct-2507"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+per_task = 6
+lora_rank = 16
+lora_alpha = 32
+learning_rate = 1e-4
+epochs = 2
+seed = 2

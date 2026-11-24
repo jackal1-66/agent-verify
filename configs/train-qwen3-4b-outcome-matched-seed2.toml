@@ -1,0 +1,17 @@
+# Repeat of train-qwen3-4b-outcome-matched.toml with training seed 2 (data subsampling, LoRA
+# initialisation, example order); everything else is identical.
+# Control for the robust run: outcome-accepted trajectories from the same tasks, as many per
+# task as the robust selection keeps, so the two differ only in which trajectories the verifier
+# accepts. Hyperparameters are shared by all three training configs.
+name = "qwen3-4b-rft-outcome-matched-seed2"
+source_run = "runs/qwen3-4b-main"
+criterion = "outcome_matched"
+output_dir = "checkpoints/qwen3-4b-rft-outcome-matched-seed2"
+base_model = "Qwen/Qwen3-4B-Instruct-2507"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+per_task = 6
+lora_rank = 16
+lora_alpha = 32
+learning_rate = 1e-4
+epochs = 2
+seed = 2

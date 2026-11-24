@@ -1,0 +1,24 @@
+# Training seed 1 of heldout-qwen3-4b-rft-robust.toml.
+# Held-out evaluation of the model fine-tuned on robust-accepted trajectories. Same tasks,
+# samples and seed as the base model's main run, restricted to the held-out families.
+[run]
+name = "heldout-qwen3-4b-rft-robust-seed1"
+tasks_dir = "tasks/v1"
+output_dir = "runs/heldout-qwen3-4b-rft-robust-seed1"
+split = "main"
+families = ["cancel_event", "reminder_cleanup", "update_contact"]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 24
+
+[model]
+backend = "vllm"
+name = "qwen3-4b-rft-robust-seed1"
+revision = "pending"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024
