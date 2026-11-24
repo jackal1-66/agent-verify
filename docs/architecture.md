@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-tasks/families ──generate──▶ tasks/v1/*.jsonl ──┐
+tasks/families ──generate──▶ tasks/<set>/*.jsonl ┐
      (seeded)                 (validated, hashed) │
                                                   ▼
 configs/*.toml ──▶ run/runner ──▶ agent/loop ──▶ backend (vLLM | fake)
@@ -46,7 +46,9 @@ and the instruction.
 - **Runs are idempotent.** A run directory holds one configuration (fingerprint in `run.json`)
   and at most one trace per (task, variant, sample) key; rerunning only fills in missing keys.
 - **Task files are immutable once used.** `manifest.json` pins a SHA-256 per file and traces
-  record the manifest hash. Changing the generator for existing seeds means a new directory.
+  record the manifest hash. Changing the generator for existing seeds means a new directory
+  and a new `GENERATOR_VERSION`; older versions stay reproducible (`tasks generate
+  --generator-version`), and a test regenerates every committed task set from its manifest.
 - **Boundaries validate, internals trust.** Configs, task files, trace files and model output
   are validated with pydantic or explicit checks; internal functions assume valid data.
 
@@ -63,9 +65,55 @@ For each variant:
   `invariant` and `contrast` variant. The `repeat` variant is an identical copy of the
   original, excluded from the criterion and reported as the sampling-noise floor.
 
+- **robust, perturbations only**: the same without the `contrast` variants, which separates
+  failures under perturbations that keep the correct behaviour from failures where the
+  correct behaviour changes.
+
 An outcome pass that is not a robust pass is a false positive, classified as *collateral*
 (strict fails with collateral changes), *other* (strict fails otherwise) or *coincidental*
 (strict passes on the original but some variant fails).
+
+## Task sets
+
+| Directory | Generator version, seed | Use |
+|---|---|---|
+| `tasks/v1` | 1, 0 | Main results; dev split for every design choice; source of the training trajectories |
+| `tasks/v1-seed1` | 1, 1 | New instances of the same families, for evaluating fine-tuned models on tasks no training trajectory came from |
+| `tasks/v2` | 2, 0 | `tasks/v1` with the policy expected by the `message_contact` and `create_reminder` contrasts stated in the instruction; the other eight families are byte-identical |
+
+Task ids repeat across sets (`message_contact-001` exists in all three), so runs are compared
+only with runs on the same set, or, for `tasks/v2`, on the families that did not change.
+
+## Report
+
+`agent-verify report <run dir>... --out <dir>` scores every trace again and writes `report.md`,
+`summary.json`, figures and `false_positives.jsonl`:
+
+- per run: success under each criterion, pass@k, paired differences between verifiers,
+  the false-positive split, variant failures against the `repeat` control, the failure
+  taxonomy and within-group reward variance, overall and per family;
+- across runs (at most eight, one colour each): the difference of every later run from the
+  first, paired over the task ids they share, with bootstrap intervals over those tasks;
+- `--families a,b` restricts every run to those families before anything is computed, which is
+  how held-out and training-family results are reported from the same runs.
+
+Bootstrap resampling uses a fixed seed, so the same traces give byte-identical outputs.
+
+## Training
+
+`agent-verify train <config>` selects trajectories from a source run and fine-tunes with LoRA:
+
+- `outcome`: trajectories on any variant that the outcome verifier accepts on that variant,
+  at most `per_task` per task;
+- `robust`: strict passes on any variant, from samples that are robust passes;
+- `outcome_matched`: outcome-accepted trajectories with the same number per task as the
+  `robust` selection, so that a comparison with it isolates the selection criterion from the
+  amount and task mix of the data.
+
+Only held-in families are used. The loss covers assistant turns only. The adapter is merged
+into the base weights for serving, and its SHA-256 is the `revision` that evaluation configs
+pin. The `seed` sets data subsampling, LoRA initialisation and example order; every training
+config exists for seeds 0, 1 and 2.
 
 ## Failure handling in the agent loop
 
