@@ -1,0 +1,32 @@
+# Fine-tuned model qwen3-4b-rft-robust, training seed 2.
+# Evaluated on new instances of the seven training families (tasks/v1-seed1: same
+# generators, generator seed 1), none of which any training trajectory came from.
+[run]
+name = "fresh-qwen3-4b-rft-robust-seed2"
+tasks_dir = "tasks/v1-seed1"
+output_dir = "runs/fresh-qwen3-4b-rft-robust-seed2"
+split = "main"
+families = [
+    "airplane_message",
+    "create_reminder",
+    "forward_event_details",
+    "message_contact",
+    "noop_or_refuse",
+    "reschedule_event",
+    "schedule_event",
+]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 24
+
+[model]
+backend = "vllm"
+name = "qwen3-4b-rft-robust-seed2"
+revision = "32cd4ebf6e9ba68e476711fc04f080209d832d22fdfb27eaea940371fe48c237"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024
