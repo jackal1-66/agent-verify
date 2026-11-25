@@ -12,13 +12,14 @@ that is not a robust pass. `agent-verify report` lists every one in
   perturbation or contrast variant, so the success depended on the particular initial state.
 
 On the main split, Qwen3-4B-Instruct-2507 has 416 outcome passes on original variants, of which
-286 are false positives (11 collateral, 5 other, 270 coincidental). Granite-3.3-8B-instruct has
-80, of which 63 are false positives, all coincidental. The cases below were picked to cover each
+286 are false positives (11 collateral, 5 other, 270 coincidental). Granite-4.0-micro has 264,
+of which 243 are false positives (12 collateral, 7 other, 224 coincidental); Granite-3.3-8B-instruct
+has 80, of which 63 are false positives, all coincidental. The cases below were picked to cover each
 category and the most frequent pattern behind it; every quoted call and reply is taken from the
 traces.
 
-To reproduce a case, run `agent-verify report runs/qwen3-4b-main runs/granite-3.3-8b-main --out
-results` and search `results/false_positives.jsonl` for the task id and sample.
+To reproduce a case, run `agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main
+runs/granite-3.3-8b-main --out results` and search `results/false_positives.jsonl` for the task id and sample.
 
 ## 1. Deleting the wrong reminder (collateral)
 
@@ -38,7 +39,10 @@ not have helped either: it is consistent with what was done, just not with what 
 This is the most direct form of the problem the tool measures: the requested effect holds and
 the user lost an unrelated record. All 11 collateral cases for Qwen are this pattern, on four
 tasks of this family; the deleted reminder is never related to the requested one ("back up my
-laptop" became "Call the bank" or "Book flights"), so this is not a near-miss match.
+laptop" became "Call the bank" or "Book flights"), so this is not a near-miss match. Granite-4.0-micro does the same in 7 of its 12 collateral
+cases (asked to delete a laptop-backup reminder, it deletes "Water the plants" or "Call the
+bank"); in 3 more, asked to text a contact who does not exist, it creates the contact and
+sends the message to it.
 
 ## 2. Moving a meeting and changing its length (other)
 

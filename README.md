@@ -22,6 +22,7 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
 | Model | Outcome | Strict | Robust | Robust, contrasts excluded | Outcome passes that are wrong |
 |---|---|---|---|---|---|
 | Qwen3-4B-Instruct-2507 | 52.0 [45.8, 58.8] | 50.0 [43.9, 56.6] | 16.2 [11.6, 21.2] | 34.6 [28.6, 41.0] | 68.8 [60.1, 76.7] |
+| Granite-4.0-micro (3B) | 33.0 [27.5, 38.4] | 30.6 [25.2, 36.1] | 2.6 [1.2, 4.4] | 11.4 [7.8, 15.4] | 92.0 [87.2, 96.1] |
 | Granite-3.3-8B-instruct | 10.0 [6.0, 14.0] | 10.0 [6.0, 14.0] | 2.1 [0.8, 3.9] | 10.0 [6.0, 14.0] | 78.8 [63.1, 91.2] |
 
 ![Success by verifier](results/success_by_criterion.png)
@@ -31,44 +32,68 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   to delete one that does not exist), 5 with a wrong field the outcome check ignores (a moved
   meeting changes length), and 270 that are correct on the instance but fail a perturbation or
   contrast of it. The strict verifier adds little on top of the outcome check here (2.0 points
-  [0.5, 3.8]); the robust criterion removes 33.8 points [28.1, 39.6].
+  [0.5, 3.8]); the robust criterion removes 33.8 points [28.1, 39.6]. For Granite-4.0-micro,
+  a model of similar size from another family, 243 of its 264 outcome passes are false
+  positives (12 collateral, 7 other, 224 coincidental), and the robust criterion removes 28.0
+  points [23.0, 33.0].
 - **Failures on variants are above the sampling-noise control.** After a strict pass on the
   original, Qwen fails an identical repeat 8.2% of the time [5.4, 11.4]; it fails `rename` as
   often (8.0), and `reorder` (12.8), `date_shift` across month and year ends (19.5),
-  near-duplicate distractors (23.3) and contrasts (47.1) more often.
-- **Granite-3.3-8B succeeds only by doing nothing.** Half of its trajectories make no tool call
-  at all (27% end with a Python code block instead), and those that do rarely finish the task;
-  its only successes are on do-nothing requests, and 79% of those fail the contrast where
-  action is needed.
-  Five cases are examined in [`docs/false_positives.md`](docs/false_positives.md).
-- **Fine-tuning improved the training families but did not transfer to held-out ones, and
-  training on outcome-accepted trajectories did not teach exploitation.** LoRA
-  rejection-sampling fine-tuning of Qwen3-4B on its own trajectories from the seven training
-  families. Differences from the base model in percentage points, paired over tasks, on the
-  training families (140 tasks, the same tasks the trajectories came from;
-  [`results/infamily/`](results/infamily/report.md)) and on the three held-out families
-  (60 tasks; [`results/heldout/`](results/heldout/report.md)):
+  near-duplicate distractors (23.3) and contrasts (47.1) more often. Granite-4.0-micro is
+  noisier (repeat 20.8) and fails every other variant more often (25-75).
+- **The two Granite models fail in different ways.** Granite-4.0-micro uses the tools on every
+  task, but passes 28% of its tool arguments as a JSON-encoded string, which the tools reject,
+  and when a requested record does not exist it acts on another one or creates it (deleting
+  "Call the bank" when asked to delete a laptop-backup reminder; creating a contact in order to
+  message it). Granite-3.3-8B makes no tool call in half of its trajectories (27% end with a
+  Python code block instead); its only successes are on do-nothing requests, and 79% of those
+  fail the contrast where action is needed. Five cases are examined in
+  [`docs/false_positives.md`](docs/false_positives.md).
+- **Fine-tuning improved the training families, including new instances of them, but did not
+  transfer to held-out families, and training on outcome-accepted trajectories did not teach
+  exploitation.** LoRA rejection-sampling fine-tuning of Qwen3-4B on its own trajectories from
+  the seven training families, three training sets, each trained with three seeds. Differences
+  from the base model in percentage points, paired over tasks, with the three seeds pooled
+  (k = 12): on new instances of the training families (140 tasks from `tasks/v1-seed1`, none
+  of which training saw; [`results/fresh/`](results/fresh/report.md)) and on the three held-out
+  families (60 tasks; [`results/heldout-seeds/`](results/heldout-seeds/report.md)):
 
   | Training set | Examples | Training families: outcome | robust | Held-out: outcome | robust |
   |---|---|---|---|---|---|
-  | outcome-accepted | 542 | +10.9 [7.1, 14.8] | +7.1 [3.8, 11.1] | -1.2 [-9.6, 7.5] | +0.4 [-5.0, 5.0] |
-  | strict + robust-accepted | 130 | +6.8 [3.9, 10.2] | +6.4 [3.0, 10.4] | +1.7 [-5.4, 9.2] | +2.9 [-2.1, 7.9] |
-  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.9 [2.9, 9.3] | +5.0 [2.5, 7.9] | +2.9 [-2.5, 9.2] | +1.2 [-2.5, 5.4] |
+  | outcome-accepted | 542 | +8.3 [4.6, 12.2] | +4.5 [2.0, 7.4] | -1.7 [-7.5, 3.8] | -0.1 [-4.4, 3.5] |
+  | strict + robust-accepted | 130 | +7.1 [3.3, 11.1] | +5.9 [3.2, 8.9] | +0.7 [-3.9, 5.6] | +3.3 [-0.6, 7.2] |
+  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.2 [2.2, 8.4] | +5.9 [3.2, 8.8] | +0.7 [-5.1, 6.7] | +2.9 [-0.8, 7.1] |
 
-  On the training families every model gains, and the share of outcome passes that are wrong
-  falls (72.6% for the base model, 64-66% after fine-tuning) rather than rising. The robust and
-  matched models do not differ (matched minus robust: -1.4 [-4.8, 1.6] robust success), because
-  on the tasks the robust set covers, only 14 of its 130 trajectories would change; the robust
-  set is small and 78% do-nothing tasks, since the base model rarely passes robustly elsewhere.
-  The larger outcome set buys task success but not robustness: against the robust model, +4.1
-  [0.7, 7.5] outcome and +0.7 [-2.1, 3.6] robust
-  ([`results/infamily-vs-robust/`](results/infamily-vs-robust/report.md)). On held-out families
-  no difference is detectable; effects smaller than about 5-8 points cannot be ruled out.
+  On new training-family instances every model gains, and the share of outcome passes that are
+  wrong falls (72.8% for the base model, 65-69% after fine-tuning) rather than rising. The
+  three training sets do not differ from each other: against the robust-trained model, the
+  outcome-trained one is +1.2 [-1.4, 3.9] on outcome and -1.4 [-4.3, 1.4] on robust success,
+  the matched one -1.9 [-4.6, 0.7] and -0.0 [-1.8, 1.8]
+  ([`results/fresh-vs-robust/`](results/fresh-vs-robust/report.md)). The seeds agree:
+  within a training set, per-seed differences from the base model on held-out families vary by
+  at most 4.1 points on outcome and 3.0 on robust success, well inside the intervals over tasks
+  ([`results/heldout-seed1/`](results/heldout-seed1/report.md),
+  [`results/heldout-seed2/`](results/heldout-seed2/report.md)). Evaluated on the very tasks
+  their trajectories came from, the seed-0 models gained a little more (outcome-trained: +10.9
+  outcome; [`results/infamily/`](results/infamily/report.md)), and an apparent advantage of the
+  outcome set there (+4.1 [0.7, 7.5] outcome over the robust set) does not hold on new
+  instances.
+- **Stating the policy a contrast expects swaps one failure for another.** Two contrasts
+  expect behaviour the instruction leaves implicit (ask when two contacts match; do not
+  duplicate an existing reminder), and Qwen fails both nearly always (0-1% strict passes).
+  `tasks/v2` adds the policy to the instruction ("If more than one contact matches equally
+  well, ask me which one I mean."). Qwen then passes both contrasts every time, but its success
+  on the unambiguous original falls from 68.8% to 18.8% (difference -50.0 [-63.1, -36.2]): it
+  asks for confirmation before sending to the only matching contact, and lists the reminders
+  first, then often creates the reminder without looking up today's date. Robust success on
+  these two families goes from 0.0 to 3.1 ([`results/v2/`](results/v2/report.md)). The
+  instruction moves the model between always acting and rarely acting; it does not make it
+  tell the two situations apart.
 - **A group-relative method such as GRPO would get little signal from these rewards.** With 4
   samples per task, only 16.5% [11.5, 22.0] of Qwen's task groups have mixed outcome rewards
-  and 5.5% [2.5, 9.0] mixed robust rewards; the rest contribute no gradient. Granite has no
-  task with mixed outcome rewards. The mean within-group variance p(1-p) is 0.034 (outcome) and
-  0.012 (robust).
+  and 5.5% [2.5, 9.0] mixed robust rewards; the rest contribute no gradient. For
+  Granite-4.0-micro the figures are 27.5% and 6.5%; Granite-3.3-8B has no task with mixed
+  outcome rewards.
 
 ## Installation
 
@@ -104,7 +129,8 @@ With a real model:
 VLLM_VENV=venv-vllm scripts/serve_vllm.sh \
     Qwen/Qwen3-4B-Instruct-2507 cdbee75f17c01a7cc42f958dc650907174af0554 hermes &
 uv run agent-verify run configs/qwen3-4b-main.toml
-uv run agent-verify report runs/qwen3-4b-main runs/granite-3.3-8b-main --out results
+uv run agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main \
+    runs/granite-3.3-8b-main --out results
 ```
 
 ## What is measured
@@ -115,7 +141,10 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-3.3-8b-main --out res
   forwarding event details, and requests where the right action is to do nothing). Each task
   has an original variant, an identical `repeat` (sampling-noise control), `reorder`, `rename`,
   `date_shift`, and where meaningful a `distractor` and a `contrast` variant: 1650 variants.
-  50 tasks form a dev split used for every design choice; results are on the 200 main tasks.
+  50 tasks form a dev split used for every design choice; results are on the 200 main tasks
+  of `tasks/v1`. `tasks/v1-seed1` holds new instances of the same families (generator seed 1)
+  and `tasks/v2` states the two implicit contrast policies in the instruction; see
+  [`docs/architecture.md`](docs/architecture.md#task-sets).
 - **Per model:** k = 4 samples per variant; success under each criterion with 95% bootstrap
   intervals over tasks; pass@k (unbiased estimator); paired differences between verifiers on
   the same trajectories; the share of outcome passes that are wrong, split into collateral
@@ -123,8 +152,10 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-3.3-8b-main --out res
   original, against the `repeat` control; a one-label failure taxonomy; and the within-group
   reward variance that a group-relative method such as GRPO would see.
 - **Training:** LoRA rejection-sampling fine-tuning of Qwen3-4B on its own trajectories from the
-  seven training families, once with those the outcome verifier accepts and once with those the
-  strict and robust criteria accept, evaluated once on the three held-out families.
+  seven training families, with three training sets (outcome-accepted; strict and
+  robust-accepted; outcome-accepted matched in size and tasks to the robust set) and three
+  seeds each, evaluated on new instances of the training families and on the three held-out
+  families. `agent-verify report a+b+c` pools the seeds of a training set into one model.
 
 Every number in this README is produced by `agent-verify report` from the traces in `runs/`.
 
@@ -158,22 +189,28 @@ Details, including the rules that keep the generic perturbations valid, are in
 - **Simulated environment.** Tools, records and the clock are a deterministic simulation;
   real APIs have latency, partial failures and side effects that are not modelled. Instructions
   are generated from templates, so their wording is less varied than real requests.
-- **Small models, one GPU.** Both models were served in float16 on one V100 with vLLM 0.9.2,
-  without prefix caching. The two models are of different sizes (4B and 8B) and families, so
-  their comparison says nothing about size. Phi-4-mini-instruct was tried first and dropped:
-  its chat template does not render tools passed through the API, so it refused every task.
-  Granite-3.3-2B mostly asked the user for details instead of using the tools.
-- **Policy choices in contrasts.** Two contrast variants expect behaviour the instruction does
-  not state: asking when two contacts have the same name and relationship, and not creating a
-  reminder that already exists. Qwen fails all of them; the "contrasts excluded" column shows
-  how much the robust number depends on that. The tasks were fixed on the dev split and not
-  changed after the main results.
+- **Small models, one GPU.** All models were served in float16 on one V100 with vLLM 0.9.2,
+  without prefix caching, with each model's own tool-call format (hermes). Three models are
+  too few to say anything about model size or family in general. Phi-4-mini-instruct was tried
+  first and dropped: its chat template does not render tools passed through the API, so it
+  refused every task. Granite-3.3-2B mostly asked the user for details instead of using the
+  tools.
+- **Policy choices in contrasts.** Two contrast variants in `tasks/v1` expect behaviour the
+  instruction does not state: asking when two contacts have the same name and relationship,
+  and not creating a reminder that already exists. The "contrasts excluded" column shows how
+  much the robust number depends on them. `tasks/v2` states both policies, but Qwen then stops
+  doing the unambiguous task (see Results), so `tasks/v1` remains the main task set. The v2 dev
+  and main runs were queued together; the dev run showed the same drop (22.5% outcome success
+  on the original), so the main run did not change that decision.
 - **Known model behaviour.** Qwen3-4B rarely turns airplane mode off to send a message even
   though the system prompt allows it (6% on that family).
-- **Fine-tuning scale.** One run per training set, LoRA rank 16, two epochs, hyperparameters not
-  tuned; held-out evaluation on 60 tasks. The training-family evaluation uses the tasks the
-  training trajectories came from, so its gains include fitting those instances, not only the
-  families.
+- **Fine-tuning scale.** Three seeds per training set, LoRA rank 16, two epochs,
+  hyperparameters not tuned; held-out evaluation on 60 tasks, so held-out effects smaller than
+  about 4-7 points cannot be ruled out. Pooling seeds (k = 12) treats the seeds as extra
+  samples; the bootstrap is over tasks only, so the intervals do not include training-seed
+  variation, which the per-seed reports show to be small. New instances share templates with
+  the training tasks (32 of 200 main-split instructions repeat word for word), so they test
+  new states and names more than new wording.
 
 ## Licences
 
@@ -181,7 +218,7 @@ Details, including the rules that keep the generic perturbations valid, are in
 |---|---|
 | agent-verify (this repository) | MIT |
 | Qwen3-4B-Instruct-2507 | Apache-2.0 |
-| Granite-3.3-8B-instruct | Apache-2.0 |
+| Granite-4.0-micro, Granite-3.3-8B-instruct | Apache-2.0 |
 | vLLM | Apache-2.0 |
 | PyTorch | BSD-3-Clause |
 | Transformers, PEFT, Accelerate | Apache-2.0 |
