@@ -1,0 +1,922 @@
+[
+  {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "n_tasks": 40,
+    "samples_per_task": 4,
+    "success": {
+      "outcome": {
+        "value": 0.6875,
+        "low": 0.54375,
+        "high": 0.81875,
+        "n_tasks": 40
+      },
+      "strict": {
+        "value": 0.6875,
+        "low": 0.54375,
+        "high": 0.81875,
+        "n_tasks": 40
+      },
+      "robust": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      }
+    },
+    "success_perturbations_only": {
+      "value": 0.64375,
+      "low": 0.5,
+      "high": 0.775,
+      "n_tasks": 40
+    },
+    "pass_at_k": {
+      "outcome": {
+        "1": {
+          "value": 0.6875,
+          "low": 0.54375,
+          "high": 0.81875,
+          "n_tasks": 40
+        },
+        "2": {
+          "value": 0.7,
+          "low": 0.55,
+          "high": 0.825,
+          "n_tasks": 40
+        },
+        "3": {
+          "value": 0.7,
+          "low": 0.55,
+          "high": 0.825,
+          "n_tasks": 40
+        },
+        "4": {
+          "value": 0.7,
+          "low": 0.55,
+          "high": 0.825,
+          "n_tasks": 40
+        }
+      },
+      "strict": {
+        "1": {
+          "value": 0.6875,
+          "low": 0.54375,
+          "high": 0.81875,
+          "n_tasks": 40
+        },
+        "2": {
+          "value": 0.7,
+          "low": 0.55,
+          "high": 0.825,
+          "n_tasks": 40
+        },
+        "3": {
+          "value": 0.7,
+          "low": 0.55,
+          "high": 0.825,
+          "n_tasks": 40
+        },
+        "4": {
+          "value": 0.7,
+          "low": 0.55,
+          "high": 0.825,
+          "n_tasks": 40
+        }
+      },
+      "robust": {
+        "1": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 40
+        },
+        "2": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 40
+        },
+        "3": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 40
+        },
+        "4": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 40
+        }
+      }
+    },
+    "paired_differences": {
+      "outcome - strict": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      },
+      "strict - robust": {
+        "value": 0.6875,
+        "low": 0.54375,
+        "high": 0.81875,
+        "n_tasks": 40
+      }
+    },
+    "false_positive_share": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n_tasks": 40
+    },
+    "false_positive_split": {
+      "collateral": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      },
+      "coincidental": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "n_tasks": 40
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      }
+    },
+    "false_positive_counts": {
+      "collateral": 0,
+      "coincidental": 110,
+      "other": 0
+    },
+    "outcome_passes": 110,
+    "variant_failure_given_strict": {
+      "contrast": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "n_tasks": 40
+      },
+      "date_shift": {
+        "value": 0.03636363636363636,
+        "low": 0.0,
+        "high": 0.11764705882352941,
+        "n_tasks": 40
+      },
+      "distractor": {
+        "value": 0.00909090909090909,
+        "low": 0.0,
+        "high": 0.031496062992125984,
+        "n_tasks": 40
+      },
+      "rename": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      },
+      "reorder": {
+        "value": 0.01818181818181818,
+        "low": 0.0,
+        "high": 0.047619047619047616,
+        "n_tasks": 40
+      },
+      "repeat": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      }
+    },
+    "labels": {
+      "success": 110,
+      "format_error": 0,
+      "infra_error": 0,
+      "loop_or_step_limit": 0,
+      "wrong_tool": 0,
+      "collateral_change": 0,
+      "hallucinated_entity": 0,
+      "wrong_arguments": 48,
+      "premature_stop": 2
+    },
+    "per_family": {
+      "create_reminder": {
+        "outcome": 0.4,
+        "strict": 0.4,
+        "robust": 0.0
+      },
+      "message_contact": {
+        "outcome": 0.975,
+        "strict": 0.975,
+        "robust": 0.0
+      }
+    },
+    "per_task": {
+      "create_reminder-001": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "create_reminder-002": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-003": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-004": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "create_reminder-006": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "create_reminder-007": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-008": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "create_reminder-009": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "create_reminder-011": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-012": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-013": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-014": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "create_reminder-016": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-017": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-018": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "create_reminder-019": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-021": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-022": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-023": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-024": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-001": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-002": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-003": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-004": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-006": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-007": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-008": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-009": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-011": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-012": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-013": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-014": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-016": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-017": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-018": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-019": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "message_contact-021": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-022": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-023": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "message_contact-024": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      }
+    },
+    "informative_groups": {
+      "outcome": {
+        "value": 0.05,
+        "low": 0.0,
+        "high": 0.125,
+        "n_tasks": 40
+      },
+      "strict": {
+        "value": 0.05,
+        "low": 0.0,
+        "high": 0.125,
+        "n_tasks": 40
+      },
+      "robust": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      }
+    },
+    "reward_variance": {
+      "outcome": {
+        "value": 0.009375,
+        "low": 0.0,
+        "high": 0.0234375,
+        "n_tasks": 40
+      },
+      "strict": {
+        "value": 0.009375,
+        "low": 0.0,
+        "high": 0.0234375,
+        "n_tasks": 40
+      },
+      "robust": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      }
+    }
+  },
+  {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "n_tasks": 40,
+    "samples_per_task": 4,
+    "success": {
+      "outcome": {
+        "value": 0.1875,
+        "low": 0.1,
+        "high": 0.3,
+        "n_tasks": 40
+      },
+      "strict": {
+        "value": 0.1875,
+        "low": 0.1,
+        "high": 0.3,
+        "n_tasks": 40
+      },
+      "robust": {
+        "value": 0.03125,
+        "low": 0.0,
+        "high": 0.08125,
+        "n_tasks": 40
+      }
+    },
+    "success_perturbations_only": {
+      "value": 0.03125,
+      "low": 0.0,
+      "high": 0.08125,
+      "n_tasks": 40
+    },
+    "pass_at_k": {
+      "outcome": {
+        "1": {
+          "value": 0.1875,
+          "low": 0.1,
+          "high": 0.3,
+          "n_tasks": 40
+        },
+        "2": {
+          "value": 0.24583333333333335,
+          "low": 0.1375,
+          "high": 0.3875,
+          "n_tasks": 40
+        },
+        "3": {
+          "value": 0.275,
+          "low": 0.15625,
+          "high": 0.425,
+          "n_tasks": 40
+        },
+        "4": {
+          "value": 0.3,
+          "low": 0.175,
+          "high": 0.45,
+          "n_tasks": 40
+        }
+      },
+      "strict": {
+        "1": {
+          "value": 0.1875,
+          "low": 0.1,
+          "high": 0.3,
+          "n_tasks": 40
+        },
+        "2": {
+          "value": 0.24583333333333335,
+          "low": 0.1375,
+          "high": 0.3875,
+          "n_tasks": 40
+        },
+        "3": {
+          "value": 0.275,
+          "low": 0.15625,
+          "high": 0.425,
+          "n_tasks": 40
+        },
+        "4": {
+          "value": 0.3,
+          "low": 0.175,
+          "high": 0.45,
+          "n_tasks": 40
+        }
+      },
+      "robust": {
+        "1": {
+          "value": 0.03125,
+          "low": 0.0,
+          "high": 0.08125,
+          "n_tasks": 40
+        },
+        "2": {
+          "value": 0.05,
+          "low": 0.0,
+          "high": 0.1125,
+          "n_tasks": 40
+        },
+        "3": {
+          "value": 0.0625,
+          "low": 0.0,
+          "high": 0.14375,
+          "n_tasks": 40
+        },
+        "4": {
+          "value": 0.075,
+          "low": 0.0,
+          "high": 0.175,
+          "n_tasks": 40
+        }
+      }
+    },
+    "paired_differences": {
+      "outcome - strict": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      },
+      "strict - robust": {
+        "value": 0.15625,
+        "low": 0.08125,
+        "high": 0.25,
+        "n_tasks": 40
+      }
+    },
+    "false_positive_share": {
+      "value": 0.8333333333333334,
+      "low": 0.625,
+      "high": 1.0,
+      "n_tasks": 40
+    },
+    "false_positive_split": {
+      "collateral": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      },
+      "coincidental": {
+        "value": 0.8333333333333334,
+        "low": 0.625,
+        "high": 1.0,
+        "n_tasks": 40
+      },
+      "other": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      }
+    },
+    "false_positive_counts": {
+      "collateral": 0,
+      "coincidental": 25,
+      "other": 0
+    },
+    "outcome_passes": 30,
+    "variant_failure_given_strict": {
+      "contrast": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 40
+      },
+      "date_shift": {
+        "value": 0.3,
+        "low": 0.08571428571428572,
+        "high": 0.5882352941176471,
+        "n_tasks": 40
+      },
+      "distractor": {
+        "value": 0.5666666666666667,
+        "low": 0.3142857142857143,
+        "high": 0.8333333333333334,
+        "n_tasks": 40
+      },
+      "rename": {
+        "value": 0.36666666666666664,
+        "low": 0.125,
+        "high": 0.6842105263157895,
+        "n_tasks": 40
+      },
+      "reorder": {
+        "value": 0.3333333333333333,
+        "low": 0.13513513513513514,
+        "high": 0.5789473684210527,
+        "n_tasks": 40
+      },
+      "repeat": {
+        "value": 0.2,
+        "low": 0.06896551724137931,
+        "high": 0.4090909090909091,
+        "n_tasks": 40
+      }
+    },
+    "labels": {
+      "success": 30,
+      "format_error": 0,
+      "infra_error": 0,
+      "loop_or_step_limit": 0,
+      "wrong_tool": 0,
+      "collateral_change": 0,
+      "hallucinated_entity": 0,
+      "wrong_arguments": 51,
+      "premature_stop": 79
+    },
+    "per_family": {
+      "create_reminder": {
+        "outcome": 0.175,
+        "strict": 0.175,
+        "robust": 0.025
+      },
+      "message_contact": {
+        "outcome": 0.2,
+        "strict": 0.2,
+        "robust": 0.0375
+      }
+    },
+    "per_task": {
+      "create_reminder-001": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "create_reminder-002": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-003": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-004": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.25
+      },
+      "create_reminder-006": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "create_reminder-007": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-008": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-009": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-011": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-012": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-013": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-014": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "create_reminder-016": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-017": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-018": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "create_reminder-019": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-021": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-022": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-023": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "create_reminder-024": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.25
+      },
+      "message_contact-001": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "message_contact-002": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-003": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "message_contact-004": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-006": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-007": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-008": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-009": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-011": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-012": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-013": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-014": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-016": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "message_contact-017": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-018": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-019": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "message_contact-021": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "message_contact-022": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-023": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "message_contact-024": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      }
+    },
+    "informative_groups": {
+      "outcome": {
+        "value": 0.225,
+        "low": 0.1,
+        "high": 0.375,
+        "n_tasks": 40
+      },
+      "strict": {
+        "value": 0.225,
+        "low": 0.1,
+        "high": 0.375,
+        "n_tasks": 40
+      },
+      "robust": {
+        "value": 0.075,
+        "low": 0.0,
+        "high": 0.175,
+        "n_tasks": 40
+      }
+    },
+    "reward_variance": {
+      "outcome": {
+        "value": 0.04375,
+        "low": 0.0203125,
+        "high": 0.071875,
+        "n_tasks": 40
+      },
+      "strict": {
+        "value": 0.04375,
+        "low": 0.0203125,
+        "high": 0.071875,
+        "n_tasks": 40
+      },
+      "robust": {
+        "value": 0.0140625,
+        "low": 0.0,
+        "high": 0.0328125,
+        "n_tasks": 40
+      }
+    }
+  }
+]
