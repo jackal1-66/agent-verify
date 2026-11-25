@@ -1,3 +1,4 @@
 model,tasks,k,outcome,strict,robust,robust (perturbations only),outcome passes that are wrong
 Qwen/Qwen3-4B-Instruct-2507,200,4,"52.0 [45.8, 58.8]","50.0 [43.9, 56.6]","16.2 [11.6, 21.2]","34.6 [28.6, 41.0]","68.8 [60.1, 76.7]"
+ibm-granite/granite-4.0-micro,200,4,"33.0 [27.5, 38.4]","30.6 [25.2, 36.1]","2.6 [1.2, 4.4]","11.4 [7.8, 15.4]","92.0 [87.2, 96.1]"
 ibm-granite/granite-3.3-8b-instruct,200,4,"10.0 [6.0, 14.0]","10.0 [6.0, 14.0]","2.1 [0.8, 3.9]","10.0 [6.0, 14.0]","78.8 [63.1, 91.2]"
