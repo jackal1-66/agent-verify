@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-25
+
+### Added
+
+- Task generator version 2 and `tasks/v2`, which state in the instruction the policy that the
+  `message_contact` and `create_reminder` contrasts expect; `tasks generate
+  --generator-version` reproduces older task sets, and a test regenerates every committed set.
+- `tasks/v1-seed1`: new instances of every family, for evaluating fine-tuned models on tasks
+  no training trajectory came from.
+- `agent-verify report a+b+c` pools runs of the same setup into one model (e.g. the training
+  seeds of a fine-tuned model).
+- A `train-cpu` extra with CPU-only torch, used by CI for type checking and tests.
+- Results for Granite-4.0-micro on the main split; for every training set trained with seeds
+  1 and 2 on the held-out families; for the base and all fine-tuned models on new instances of
+  the training families; and for Qwen3-4B on `tasks/v2`.
+
+### Changed
+
+- The main report includes Granite-4.0-micro, a model of similar size to Qwen3-4B.
+- `docs/architecture.md` documents task sets, the report across runs and the training
+  selections.
+
 ## [0.1.0] - 2026-11-23
 
 First release.
