@@ -1,0 +1,4 @@
+model,shared tasks,outcome,strict,robust
+qwen3-4b-rft-outcome (pooled over 3 runs),140,"8.3 [4.6, 12.2]","7.7 [4.1, 11.6]","4.5 [2.0, 7.4]"
+qwen3-4b-rft-robust (pooled over 3 runs),140,"7.1 [3.3, 11.1]","7.5 [3.8, 11.5]","5.9 [3.2, 8.9]"
+qwen3-4b-rft-outcome-matched (pooled over 3 runs),140,"5.2 [2.2, 8.4]","5.5 [2.5, 8.7]","5.9 [3.2, 8.8]"

@@ -1,0 +1,8 @@
+family,qwen3-4b-rft-robust (pooled over 3 runs),qwen3-4b-rft-outcome (pooled over 3 runs),qwen3-4b-rft-outcome-matched (pooled over 3 runs)
+airplane_message,18 / 18 / 8,24 / 24 / 12,13 / 13 / 7
+create_reminder,57 / 57 / 0,55 / 55 / 0,49 / 49 / 0
+forward_event_details,60 / 58 / 28,65 / 65 / 28,62 / 62 / 32
+message_contact,96 / 96 / 1,100 / 100 / 0,98 / 98 / 0
+noop_or_refuse,100 / 100 / 100,100 / 91 / 87,100 / 98 / 97
+reschedule_event,14 / 6 / 0,10 / 3 / 0,14 / 5 / 1
+schedule_event,53 / 49 / 0,53 / 48 / 0,49 / 44 / 0

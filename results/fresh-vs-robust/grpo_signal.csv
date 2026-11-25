@@ -1,0 +1,4 @@
+model,mixed groups: outcome,mixed groups: strict,mixed groups: robust,variance: outcome,variance: strict,variance: robust
+qwen3-4b-rft-robust (pooled over 3 runs),"24.3 [17.9, 31.4]","26.4 [19.3, 33.6]","16.4 [10.7, 22.9]","4.3 [3.0, 5.7]","4.4 [3.2, 5.9]","2.8 [1.8, 4.1]"
+qwen3-4b-rft-outcome (pooled over 3 runs),"28.6 [20.7, 36.4]","29.3 [21.4, 37.1]","15.0 [9.3, 21.4]","4.1 [2.9, 5.4]","4.4 [3.1, 5.8]","2.7 [1.6, 3.9]"
+qwen3-4b-rft-outcome-matched (pooled over 3 runs),"22.1 [15.7, 29.3]","22.9 [16.4, 30.0]","14.3 [9.3, 20.7]","3.5 [2.4, 4.7]","3.5 [2.4, 4.7]","2.5 [1.5, 3.7]"
