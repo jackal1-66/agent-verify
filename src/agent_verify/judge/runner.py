@@ -6,11 +6,11 @@ import time
 import tomllib
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from agent_verify.agent.backend import BackendError, ChatMessage, Completion, SamplingParams, Usage
+from agent_verify.agent.backend import Backend, BackendError, SamplingParams, Usage
 from agent_verify.agent.loop import derive_seed
 from agent_verify.agent.vllm import VLLMBackend
 from agent_verify.judge.prompt import PROMPT_VERSION, judge_messages, parse_verdict
@@ -73,23 +73,13 @@ class Judgment(BaseModel):
         return (self.judged_run, self.task_id, self.variant, self.sample)
 
 
-class ChatBackend(Protocol):
-    def complete(
-        self,
-        messages: list[ChatMessage],
-        tools: list[dict[str, object]],
-        sampling: SamplingParams,
-        seed: int,
-    ) -> Completion: ...
-
-
 def read_judgments(path: Path) -> list[Judgment]:
     if not path.exists():
         return []
     return [Judgment.model_validate_json(line) for line in path.read_text().splitlines() if line]
 
 
-def judge_record(record: TraceRecord, backend: ChatBackend, config: JudgeConfig) -> Judgment:
+def judge_record(record: TraceRecord, backend: Backend, config: JudgeConfig) -> Judgment:
     """Ask for a verdict; a call that fails or gives no verdict line is retried with a new seed."""
     messages = judge_messages(record)
     errors: list[str] = []
@@ -153,14 +143,14 @@ def _check_resume(config: JudgeConfig) -> None:
     path.write_text(json.dumps(current, indent=2) + "\n")
 
 
-def make_judge_backend(config: JudgeConfig) -> ChatBackend:
+def make_judge_backend(config: JudgeConfig) -> Backend:
     backend = make_backend(config.model)
     if not isinstance(backend, VLLMBackend):
         raise ValueError("the judge needs a vllm model backend")
     return backend
 
 
-def run_judge(config: JudgeConfig, backend: ChatBackend, *, limit: int | None = None) -> int:
+def run_judge(config: JudgeConfig, backend: Backend, *, limit: int | None = None) -> int:
     """Judge every trajectory not judged yet; returns how many were judged in this call."""
     out = config.judge.output_dir
     out.mkdir(parents=True, exist_ok=True)
