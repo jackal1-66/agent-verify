@@ -95,11 +95,15 @@ only with runs on the same set, or, for `tasks/v2`, on the families that did not
 - across runs (at most eight, one colour each): the difference of every later run from the
   first, paired over the task ids they share, with bootstrap intervals over those tasks;
 - `dir1+dir2+dir3` pools runs of the same setup on the same tasks into one model, with the
-  samples renumbered (three seeds of a fine-tuned model become one model with k = 12);
+  samples renumbered (three seeds of a fine-tuned model become one model with k = 12). When a
+  report has a pooled run, `seeds.csv` adds success and differences from the first run with
+  intervals that resample training seeds as well as tasks: each resample draws a set of seeds
+  per model and uses it for every drawn task, since a seed is one trained model;
 - `--families a,b` restricts every run to those families before anything is computed, which is
   how held-out and training-family results are reported from the same runs.
 
 Bootstrap resampling uses a fixed seed, so the same traces give byte-identical outputs.
+`scripts/reports.sh` regenerates every report in `results/`.
 
 ## Training
 

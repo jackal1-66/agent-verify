@@ -16,6 +16,7 @@ from agent_verify.analysis.measure import (
     collect,
     difference,
     measure,
+    seed_aware,
 )
 from agent_verify.analysis.metrics import Estimate
 from agent_verify.analysis.score import ScoredEpisode, score_all
@@ -74,6 +75,7 @@ class LoadedRun:
             if r.task_id in kept
         ]
         self.scored: list[ScoredEpisode] = score_all(records, self.tasks)
+        self.samples_per_run = samples if len(directories) > 1 else None
         self.name = self.config.model.name
         if len(directories) > 1:
             self.name += f" (pooled over {len(directories)} runs)"
@@ -227,6 +229,29 @@ def _tables(ms: list[ModelMeasurement]) -> dict[str, tuple[str, list[str], list[
                 ]
                 for m in ms[1:]
                 for d in [difference(ms[0], m)]
+            ],
+        )
+    if any(m.n_seeds > 1 for m in ms):
+        success = seed_aware(ms)
+        differences = seed_aware(ms[1:], ms[0])
+        tables["seeds"] = (
+            "Success on the original variant and difference from "
+            f"{ms[0].model} (percentage points), with 95% bootstrap CIs over tasks and over "
+            "the pooled runs (training seeds); differences are on shared tasks",
+            [
+                "model",
+                "runs",
+                *(f"success: {c}" for c in CRITERIA),
+                *(f"difference: {c}" for c in CRITERIA),
+            ],
+            [
+                [
+                    m.model,
+                    str(m.n_seeds),
+                    *(str(s[c]) for c in CRITERIA),
+                    *(str(d[c]) if d else "" for c in CRITERIA),
+                ]
+                for m, s, d in zip(ms, success, [None, *differences], strict=True)
             ],
         )
     families = sorted({f for m in ms for f in m.per_family})
@@ -402,7 +427,7 @@ def write_report(
     ms = []
     for run in runs:
         logger.info("measuring", extra=fields(model=run.name, episodes=len(run.scored)))
-        ms.append(measure(run.name, run.tasks, run.scored))
+        ms.append(measure(run.name, run.tasks, run.scored, run.samples_per_run))
     (out / "summary.json").write_text(
         json.dumps([m.model_dump(mode="json") for m in ms], indent=2) + "\n"
     )

@@ -4,11 +4,12 @@ from collections import Counter, defaultdict
 from collections.abc import Callable
 from operator import attrgetter
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from agent_verify.analysis.metrics import (
     Estimate,
     bootstrap,
+    bootstrap_over_seeds,
     mean_over_tasks,
     pass_at_k,
     ratio_over_tasks,
@@ -123,6 +124,13 @@ class ModelMeasurement(BaseModel):
     """
     reward_variance: dict[str, Estimate]
     """Per criterion: mean within-group variance p(1 - p) of the binary reward."""
+    per_task_seed: dict[str, list[dict[str, float]]] = Field(default_factory=dict, exclude=True)
+    """Per task id, per pooled run (training seed), per criterion: success rate over the run's
+    samples. One entry per task when the run is not pooled. Not written to summary.json."""
+
+    @property
+    def n_seeds(self) -> int:
+        return len(next(iter(self.per_task_seed.values()))) if self.per_task_seed else 1
 
 
 def difference(base: ModelMeasurement, other: ModelMeasurement) -> dict[str, Estimate]:
@@ -143,7 +151,13 @@ def difference(base: ModelMeasurement, other: ModelMeasurement) -> dict[str, Est
     }
 
 
-def measure(model: str, tasks: list[Task], scored: list[ScoredEpisode]) -> ModelMeasurement:
+def measure(
+    model: str,
+    tasks: list[Task],
+    scored: list[ScoredEpisode],
+    samples_per_run: int | None = None,
+) -> ModelMeasurement:
+    """Measure one model; `samples_per_run` identifies pooled runs (see `LoadedRun`)."""
     results = collect(tasks, scored)
     task_ids = sorted({r.task_id for r in results})
     if not task_ids:
@@ -247,4 +261,49 @@ def measure(model: str, tasks: list[Task], scored: list[ScoredEpisode]) -> Model
         },
         informative_groups=informative,
         reward_variance=variance,
+        per_task_seed=_per_task_seed(task_ids, groups, samples_per_run),
     )
+
+
+def _per_task_seed(
+    task_ids: list[str], groups: list[list[SampleResult]], samples_per_run: int | None
+) -> dict[str, list[dict[str, float]]]:
+    def run_of(r: SampleResult) -> int:
+        return 0 if samples_per_run is None else r.sample // samples_per_run
+
+    n_runs = 1 + max(run_of(r) for g in groups for r in g)
+    table = {}
+    for task_id, g in zip(task_ids, groups, strict=True):
+        by_run: list[list[SampleResult]] = [[] for _ in range(n_runs)]
+        for r in g:
+            by_run[run_of(r)].append(r)
+        if not all(by_run):
+            raise ValueError(f"{task_id} has no samples from some of the pooled runs")
+        table[task_id] = [
+            {c: sum(getattr(r, c) for r in rs) / len(rs) for c in CRITERIA} for rs in by_run
+        ]
+    return table
+
+
+def seed_aware(
+    ms: list[ModelMeasurement], base: ModelMeasurement | None = None
+) -> list[dict[str, Estimate]]:
+    """Per model and criterion: success, or the difference from `base`, with intervals over
+    tasks and training seeds (see `bootstrap_over_seeds`), on the tasks shared with `base`."""
+    estimates = []
+    for m in ms:
+        models = [m] if base is None else [base, m]
+        shared = sorted(set.intersection(*(set(x.per_task_seed) for x in models)))
+        if not shared:
+            raise ValueError(f"{m.model} shares no tasks with {base and base.model}")
+        signs = [1.0] if base is None else [-1.0, 1.0]
+        estimates.append(
+            {
+                c: bootstrap_over_seeds(
+                    [[[cell[c] for cell in x.per_task_seed[t]] for t in shared] for x in models],
+                    signs,
+                )
+                for c in CRITERIA
+            }
+        )
+    return estimates

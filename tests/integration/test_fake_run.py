@@ -1,5 +1,6 @@
 """A full run with the fake backend through the CLI: plan, run, resume, refuse mismatches."""
 
+import csv
 import json
 from pathlib import Path
 
@@ -117,5 +118,13 @@ def test_report_pools_runs_joined_with_plus(tmp_path: Path) -> None:
     assert pooled["model"] == "fake/smoke (pooled over 2 runs)"
     assert pooled["samples_per_task"] == 2 == single["samples_per_task"]
     assert "`" + str(dirs[0]) + "` + `" + str(dirs[1]) + "`" in (out / "report.md").read_text()
+    with (out / "seeds.csv").open() as handle:
+        rows = list(csv.DictReader(handle))
+    assert [row["runs"] for row in rows] == ["2", "1"]
+    assert rows[0]["difference: outcome"] == ""
+    assert rows[1]["difference: outcome"] != ""
+    single_out = tmp_path / "single"
+    assert main(["report", str(dirs[0]), str(dirs[2]), "--out", str(single_out)]) == 0
+    assert not (single_out / "seeds.csv").exists()
     with pytest.raises(ValueError, match="cannot pool"):
         main(["report", f"{dirs[0]}+{dirs[2]}", "--out", str(out)])
