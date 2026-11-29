@@ -1,0 +1,26 @@
+# Validation of tasks/v3 on the dev split: the stated policy now gives the default action
+# first ("Send it right away; only if ...").
+# Decision rule, fixed before any v3 run: the main-split run (v3-qwen3-4b-main) is made only
+# if, on the dev split, outcome success on the originals is within 10 points of
+# v1-qwen3-4b-dev and the contrasts pass more often than on v1.
+[run]
+name = "v3-qwen3-4b-dev"
+tasks_dir = "tasks/v3"
+output_dir = "runs/v3-qwen3-4b-dev"
+split = "dev"
+families = ["create_reminder", "message_contact"]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 24
+
+[model]
+backend = "vllm"
+name = "Qwen/Qwen3-4B-Instruct-2507"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024
