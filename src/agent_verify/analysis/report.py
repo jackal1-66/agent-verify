@@ -89,7 +89,7 @@ class LoadedRun:
             tasks_dir = group[0][1].run.tasks_dir
             prefix = f"{tasks_dir.name}/" if len(sets) > 1 else ""
             tasks = [
-                t.model_copy(update={"id": prefix + t.id}) if prefix else t
+                _restrict(t, prefix, self.config.run.variants)
                 for t in load_tasks(tasks_dir)
                 if families is None or t.family in families
             ]
@@ -115,6 +115,19 @@ class LoadedRun:
         )
         if notes:
             self.name += f" ({', '.join(notes)})"
+
+
+def _restrict(task: Task, prefix: str, variants: list[str]) -> Task:
+    """The task with its id prefixed and, for a run of only some variants, only those: the
+    robust criterion then covers the variants that were run."""
+    update: dict[str, object] = {}
+    if prefix:
+        update["id"] = prefix + task.id
+    if variants:
+        if "original" not in variants:
+            raise ValueError("a run restricted to some variants must include the original")
+        update["variants"] = [v for v in task.variants if v.name in variants]
+    return task.model_copy(update=update) if update else task
 
 
 def _pooling_key(config: RunConfig) -> tuple[object, ...]:
@@ -295,6 +308,25 @@ def _tables(ms: list[ModelMeasurement]) -> dict[str, tuple[str, list[str], list[
                 for m, s, d in zip(ms, success, [None, *differences], strict=True)
             ],
         )
+    variant_names = list(dict.fromkeys(v for m in ms for v in m.per_variant))
+    tables["per_variant"] = (
+        "Success by variant over all its episodes (outcome / strict, %); a gap means the outcome "
+        "verifier accepts end states the strict verifier rejects",
+        ["variant", *(m.model for m in ms)],
+        [
+            [
+                name,
+                *(
+                    f"{100 * m.per_variant[name]['outcome']:.1f} / "
+                    f"{100 * m.per_variant[name]['strict']:.1f}"
+                    if name in m.per_variant
+                    else ""
+                    for m in ms
+                ),
+            ]
+            for name in variant_names
+        ],
+    )
     families = sorted({f for m in ms for f in m.per_family})
     tables["per_family"] = (
         "Success by family on the original variant (outcome / strict / robust, %)",
@@ -479,6 +511,13 @@ def write_report(
     ]
     if families is not None:
         sections += ["", f"Restricted to the families: {', '.join(sorted(families))}."]
+    for g, r in zip(groups, runs, strict=True):
+        if r.config.run.variants:
+            sections += [
+                "",
+                f"{' + '.join(f'`{d}`' for d in g)} ran only the variants "
+                f"{', '.join(r.config.run.variants)}; its robust criterion covers those.",
+            ]
     for name, (title, header, rows) in _tables(ms).items():
         sections += ["", f"## {title}", "", _table(header, rows)]
         _write_csv(out / f"{name}.csv", header, rows)

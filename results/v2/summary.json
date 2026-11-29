@@ -216,6 +216,43 @@
         "robust": 0.0
       }
     },
+    "per_variant": {
+      "original": {
+        "outcome": 0.6875,
+        "strict": 0.6875,
+        "episodes": 160.0
+      },
+      "contrast": {
+        "outcome": 0.50625,
+        "strict": 0.00625,
+        "episodes": 160.0
+      },
+      "date_shift": {
+        "outcome": 0.71875,
+        "strict": 0.71875,
+        "episodes": 160.0
+      },
+      "distractor": {
+        "outcome": 0.69375,
+        "strict": 0.69375,
+        "episodes": 160.0
+      },
+      "rename": {
+        "outcome": 0.7,
+        "strict": 0.7,
+        "episodes": 160.0
+      },
+      "reorder": {
+        "outcome": 0.6875,
+        "strict": 0.6875,
+        "episodes": 160.0
+      },
+      "repeat": {
+        "outcome": 0.7,
+        "strict": 0.7,
+        "episodes": 160.0
+      }
+    },
     "per_task": {
       "create_reminder-001": {
         "outcome": 1.0,
@@ -674,6 +711,43 @@
         "outcome": 0.2,
         "strict": 0.2,
         "robust": 0.0375
+      }
+    },
+    "per_variant": {
+      "original": {
+        "outcome": 0.1875,
+        "strict": 0.1875,
+        "episodes": 160.0
+      },
+      "contrast": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "episodes": 160.0
+      },
+      "date_shift": {
+        "outcome": 0.18125,
+        "strict": 0.18125,
+        "episodes": 160.0
+      },
+      "distractor": {
+        "outcome": 0.1125,
+        "strict": 0.1125,
+        "episodes": 160.0
+      },
+      "rename": {
+        "outcome": 0.2,
+        "strict": 0.2,
+        "episodes": 160.0
+      },
+      "reorder": {
+        "outcome": 0.1625,
+        "strict": 0.1625,
+        "episodes": 160.0
+      },
+      "repeat": {
+        "outcome": 0.225,
+        "strict": 0.225,
+        "episodes": 160.0
       }
     },
     "per_task": {

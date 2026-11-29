@@ -66,6 +66,18 @@ Restricted to the families: create_reminder, message_contact.
 |---|---|---|---|---|
 | Qwen/Qwen3-4B-Instruct-2507 | 40 | -50.0 [-63.1, -36.2] | -50.0 [-63.1, -36.2] | 3.1 [0.0, 8.1] |
 
+## Success by variant over all its episodes (outcome / strict, %); a gap means the outcome verifier accepts end states the strict verifier rejects
+
+| variant | Qwen/Qwen3-4B-Instruct-2507 | Qwen/Qwen3-4B-Instruct-2507 |
+|---|---|---|
+| original | 68.8 / 68.8 | 18.8 / 18.8 |
+| contrast | 50.6 / 0.6 | 100.0 / 100.0 |
+| date_shift | 71.9 / 71.9 | 18.1 / 18.1 |
+| distractor | 69.4 / 69.4 | 11.2 / 11.2 |
+| rename | 70.0 / 70.0 | 20.0 / 20.0 |
+| reorder | 68.8 / 68.8 | 16.2 / 16.2 |
+| repeat | 70.0 / 70.0 | 22.5 / 22.5 |
+
 ## Success by family on the original variant (outcome / strict / robust, %)
 
 | family | Qwen/Qwen3-4B-Instruct-2507 | Qwen/Qwen3-4B-Instruct-2507 |

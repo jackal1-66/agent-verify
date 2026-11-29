@@ -1,0 +1,8 @@
+variant,Qwen/Qwen3-4B-Instruct-2507,ibm-granite/granite-4.0-micro,ibm-granite/granite-3.3-8b-instruct
+original,52.0 / 50.0,33.0 / 30.6,10.0 / 10.0
+contrast,67.1 / 51.8,42.0 / 25.4,60.2 / 50.9
+date_shift,47.2 / 45.5,31.1 / 28.4,10.0 / 10.0
+distractor,40.3 / 39.9,24.4 / 23.8,0.0 / 0.0
+rename,52.8 / 50.9,34.8 / 31.6,10.1 / 10.1
+reorder,50.5 / 48.6,34.8 / 32.5,10.0 / 10.0
+repeat,52.2 / 50.0,34.6 / 33.1,10.0 / 10.0

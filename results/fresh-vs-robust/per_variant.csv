@@ -1,0 +1,8 @@
+variant,qwen3-4b-rft-robust (pooled over 3 runs),qwen3-4b-rft-outcome (pooled over 3 runs),qwen3-4b-rft-outcome-matched (pooled over 3 runs)
+original,56.9 / 54.8,58.1 / 55.1,55.0 / 52.8
+contrast,66.8 / 41.8,68.3 / 43.3,66.9 / 41.9
+date_shift,54.8 / 53.1,54.1 / 51.0,52.5 / 50.7
+distractor,47.8 / 46.3,46.2 / 44.5,42.2 / 40.7
+rename,58.2 / 56.2,58.6 / 55.7,55.8 / 53.4
+reorder,58.3 / 55.9,58.3 / 54.8,54.5 / 51.8
+repeat,57.1 / 54.9,57.9 / 54.6,54.8 / 52.7

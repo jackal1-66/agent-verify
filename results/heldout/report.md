@@ -88,6 +88,18 @@ Restricted to the families: cancel_event, reminder_cleanup, update_contact.
 | qwen3-4b-rft-robust | 60 | 1.7 [-5.4, 9.2] | 1.7 [-5.4, 9.2] | 2.9 [-2.1, 7.9] |
 | qwen3-4b-rft-outcome-matched | 60 | 2.9 [-2.5, 9.2] | 2.9 [-2.5, 9.2] | 1.2 [-2.5, 5.4] |
 
+## Success by variant over all its episodes (outcome / strict, %); a gap means the outcome verifier accepts end states the strict verifier rejects
+
+| variant | Qwen/Qwen3-4B-Instruct-2507 | qwen3-4b-rft-outcome | qwen3-4b-rft-robust | qwen3-4b-rft-outcome-matched |
+|---|---|---|---|---|
+| original | 60.8 / 60.8 | 59.6 / 59.6 | 62.5 / 62.5 | 63.7 / 63.7 |
+| contrast | 70.0 / 67.5 | 72.9 / 69.2 | 71.7 / 69.6 | 69.2 / 63.3 |
+| date_shift | 55.8 / 55.8 | 50.8 / 50.8 | 61.7 / 61.7 | 58.8 / 58.8 |
+| distractor | 58.8 / 58.8 | 61.3 / 61.3 | 66.7 / 66.7 | 62.5 / 62.5 |
+| rename | 61.3 / 61.3 | 59.6 / 59.6 | 62.5 / 62.5 | 64.6 / 64.6 |
+| reorder | 58.3 / 58.3 | 56.2 / 56.2 | 60.0 / 60.0 | 63.3 / 63.3 |
+| repeat | 61.3 / 61.3 | 59.2 / 59.2 | 65.0 / 65.0 | 63.7 / 63.7 |
+
 ## Success by family on the original variant (outcome / strict / robust, %)
 
 | family | Qwen/Qwen3-4B-Instruct-2507 | qwen3-4b-rft-outcome | qwen3-4b-rft-robust | qwen3-4b-rft-outcome-matched |

@@ -256,6 +256,43 @@
         "robust": 0.0375
       }
     },
+    "per_variant": {
+      "original": {
+        "outcome": 0.52,
+        "strict": 0.5,
+        "episodes": 800.0
+      },
+      "contrast": {
+        "outcome": 0.6714285714285714,
+        "strict": 0.5178571428571429,
+        "episodes": 560.0
+      },
+      "date_shift": {
+        "outcome": 0.4725,
+        "strict": 0.455,
+        "episodes": 800.0
+      },
+      "distractor": {
+        "outcome": 0.4027777777777778,
+        "strict": 0.39861111111111114,
+        "episodes": 720.0
+      },
+      "rename": {
+        "outcome": 0.5275,
+        "strict": 0.50875,
+        "episodes": 800.0
+      },
+      "reorder": {
+        "outcome": 0.505,
+        "strict": 0.48625,
+        "episodes": 800.0
+      },
+      "repeat": {
+        "outcome": 0.5225,
+        "strict": 0.5,
+        "episodes": 800.0
+      }
+    },
     "per_task": {
       "airplane_message-001": {
         "outcome": 0.0,
@@ -1556,6 +1593,43 @@
         "robust": 0.05
       }
     },
+    "per_variant": {
+      "original": {
+        "outcome": 0.33,
+        "strict": 0.30625,
+        "episodes": 800.0
+      },
+      "contrast": {
+        "outcome": 0.41964285714285715,
+        "strict": 0.25357142857142856,
+        "episodes": 560.0
+      },
+      "date_shift": {
+        "outcome": 0.31125,
+        "strict": 0.28375,
+        "episodes": 800.0
+      },
+      "distractor": {
+        "outcome": 0.24444444444444444,
+        "strict": 0.2375,
+        "episodes": 720.0
+      },
+      "rename": {
+        "outcome": 0.3475,
+        "strict": 0.31625,
+        "episodes": 800.0
+      },
+      "reorder": {
+        "outcome": 0.3475,
+        "strict": 0.325,
+        "episodes": 800.0
+      },
+      "repeat": {
+        "outcome": 0.34625,
+        "strict": 0.33125,
+        "episodes": 800.0
+      }
+    },
     "per_task": {
       "airplane_message-001": {
         "outcome": 0.0,
@@ -2854,6 +2928,43 @@
         "outcome": 0.0,
         "strict": 0.0,
         "robust": 0.0
+      }
+    },
+    "per_variant": {
+      "original": {
+        "outcome": 0.1,
+        "strict": 0.1,
+        "episodes": 800.0
+      },
+      "contrast": {
+        "outcome": 0.6017857142857143,
+        "strict": 0.5089285714285714,
+        "episodes": 560.0
+      },
+      "date_shift": {
+        "outcome": 0.1,
+        "strict": 0.1,
+        "episodes": 800.0
+      },
+      "distractor": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "episodes": 720.0
+      },
+      "rename": {
+        "outcome": 0.10125,
+        "strict": 0.10125,
+        "episodes": 800.0
+      },
+      "reorder": {
+        "outcome": 0.1,
+        "strict": 0.1,
+        "episodes": 800.0
+      },
+      "repeat": {
+        "outcome": 0.1,
+        "strict": 0.1,
+        "episodes": 800.0
       }
     },
     "per_task": {

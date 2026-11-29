@@ -114,6 +114,8 @@ class ModelMeasurement(BaseModel):
     """P(variant fails strict | original passes strict), per variant; `repeat` is the control."""
     labels: dict[str, int]
     per_family: dict[str, dict[str, float]]
+    per_variant: dict[str, dict[str, float]] = Field(default_factory=dict)
+    """Per variant: outcome and strict success over all its episodes, and the episode count."""
     per_task: dict[str, dict[str, float]]
     """Per task id and criterion: success rate over the task's samples."""
     informative_groups: dict[str, Estimate]
@@ -232,6 +234,21 @@ def measure(
         for family, rs in sorted(families.items())
     }
     labels = Counter(r.label for r in results)
+    measured = {r.task_id for r in results}
+    by_variant: dict[str, list[ScoredEpisode]] = defaultdict(list)
+    for e in scored:
+        if e.record.task_id in measured:
+            by_variant[e.record.variant].append(e)
+    per_variant = {
+        name: {
+            "outcome": sum(e.outcome for e in es) / len(es),
+            "strict": sum(e.strict for e in es) / len(es),
+            "episodes": float(len(es)),
+        }
+        for name, es in sorted(
+            by_variant.items(), key=lambda item: (item[0] != "original", item[0])
+        )
+    }
     informative = {}
     variance = {}
     for c in CRITERIA:
@@ -255,6 +272,7 @@ def measure(
         variant_failure_given_strict=conditional,
         labels={name: labels.get(name, 0) for name in LABELS},
         per_family=per_family,
+        per_variant=per_variant,
         per_task={
             task_id: {c: sum(getattr(r, c) for r in g) / len(g) for c in CRITERIA}
             for task_id, g in zip(task_ids, groups, strict=True)

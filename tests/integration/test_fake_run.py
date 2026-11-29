@@ -21,6 +21,7 @@ def write_config(tmp_path: Path, **overrides: str) -> Path:
         "samples": "2",
         "temperature": "0.7",
         "tasks": "v1",
+        "variants": "[]",
     } | overrides
     path = tmp_path / "fake.toml"
     path.write_text(
@@ -31,6 +32,7 @@ tasks_dir = "{ROOT / "tasks" / values["tasks"]}"
 output_dir = "{values["output_dir"]}"
 split = "dev"
 families = ["cancel_event", "noop_or_refuse"]
+variants = {values["variants"]}
 samples = {values["samples"]}
 max_steps = 4
 max_retries = 2
@@ -148,3 +150,26 @@ def test_report_concatenates_runs_on_different_task_sets(tmp_path: Path) -> None
         main(["report", f"{dirs['v1']}+{dirs['v2']}", "--out", str(out)])
     with pytest.raises(ValueError, match="same number of runs"):
         main(["report", f"{dirs['v1']}+{dirs['v1']}+{dirs['v1-seed1']}", "--out", str(out)])
+
+
+def test_report_on_a_run_of_some_variants(tmp_path: Path) -> None:
+    run_dir = tmp_path / "faults"
+    variants = '["original", "repeat", "transient_error", "ambiguous_error"]'
+    config = write_config(tmp_path, output_dir=str(run_dir), tasks="v4", variants=variants)
+    assert main(["run", str(config)]) == 0
+    out = tmp_path / "out"
+    assert main(["report", str(run_dir), "--out", str(out)]) == 0
+    report = (out / "report.md").read_text()
+    assert "ran only the variants original, repeat, transient_error, ambiguous_error" in report
+    with (out / "per_variant.csv").open() as handle:
+        rows = list(csv.DictReader(handle))
+    # noop_or_refuse has no fault variants, cancel_event has both.
+    assert [r["variant"] for r in rows] == [
+        "original",
+        "ambiguous_error",
+        "repeat",
+        "transient_error",
+    ]
+    with (out / "variant_failures.csv").open() as handle:
+        (failures,) = list(csv.DictReader(handle))
+    assert set(failures) == {"model", "ambiguous_error", "repeat", "transient_error"}

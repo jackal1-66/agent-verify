@@ -1,0 +1,8 @@
+variant,Qwen/Qwen3-4B-Instruct-2507,qwen3-4b-rft-outcome (pooled over 3 runs),qwen3-4b-rft-robust (pooled over 3 runs),qwen3-4b-rft-outcome-matched (pooled over 3 runs)
+original,60.8 / 60.8,59.2 / 59.2,61.5 / 61.5,61.5 / 61.5
+contrast,70.0 / 67.5,70.0 / 66.5,75.0 / 71.9,72.9 / 68.5
+date_shift,55.8 / 55.8,54.9 / 54.9,58.1 / 58.1,57.9 / 57.9
+distractor,58.8 / 58.8,62.1 / 62.1,59.6 / 59.4,56.5 / 56.0
+rename,61.3 / 61.3,60.4 / 60.4,59.3 / 59.3,61.9 / 61.9
+reorder,58.3 / 58.3,59.6 / 59.6,59.3 / 59.3,60.6 / 60.6
+repeat,61.3 / 61.3,58.2 / 58.2,60.8 / 60.8,62.1 / 62.1

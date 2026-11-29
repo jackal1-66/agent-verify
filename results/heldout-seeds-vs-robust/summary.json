@@ -365,6 +365,43 @@
         "robust": 0.020833333333333332
       }
     },
+    "per_variant": {
+      "original": {
+        "outcome": 0.6152777777777778,
+        "strict": 0.6152777777777778,
+        "episodes": 720.0
+      },
+      "contrast": {
+        "outcome": 0.75,
+        "strict": 0.7194444444444444,
+        "episodes": 720.0
+      },
+      "date_shift": {
+        "outcome": 0.5805555555555556,
+        "strict": 0.5805555555555556,
+        "episodes": 720.0
+      },
+      "distractor": {
+        "outcome": 0.5958333333333333,
+        "strict": 0.5944444444444444,
+        "episodes": 720.0
+      },
+      "rename": {
+        "outcome": 0.5930555555555556,
+        "strict": 0.5930555555555556,
+        "episodes": 720.0
+      },
+      "reorder": {
+        "outcome": 0.5930555555555556,
+        "strict": 0.5930555555555556,
+        "episodes": 720.0
+      },
+      "repeat": {
+        "outcome": 0.6083333333333333,
+        "strict": 0.6083333333333333,
+        "episodes": 720.0
+      }
+    },
     "per_task": {
       "cancel_event-001": {
         "outcome": 0.25,
@@ -1074,6 +1111,43 @@
         "robust": 0.04583333333333333
       }
     },
+    "per_variant": {
+      "original": {
+        "outcome": 0.5916666666666667,
+        "strict": 0.5916666666666667,
+        "episodes": 720.0
+      },
+      "contrast": {
+        "outcome": 0.7,
+        "strict": 0.6652777777777777,
+        "episodes": 720.0
+      },
+      "date_shift": {
+        "outcome": 0.5486111111111112,
+        "strict": 0.5486111111111112,
+        "episodes": 720.0
+      },
+      "distractor": {
+        "outcome": 0.6208333333333333,
+        "strict": 0.6208333333333333,
+        "episodes": 720.0
+      },
+      "rename": {
+        "outcome": 0.6041666666666666,
+        "strict": 0.6041666666666666,
+        "episodes": 720.0
+      },
+      "reorder": {
+        "outcome": 0.5958333333333333,
+        "strict": 0.5958333333333333,
+        "episodes": 720.0
+      },
+      "repeat": {
+        "outcome": 0.5819444444444445,
+        "strict": 0.5819444444444445,
+        "episodes": 720.0
+      }
+    },
     "per_task": {
       "cancel_event-001": {
         "outcome": 0.3333333333333333,
@@ -1781,6 +1855,43 @@
         "outcome": 0.6375,
         "strict": 0.6375,
         "robust": 0.0125
+      }
+    },
+    "per_variant": {
+      "original": {
+        "outcome": 0.6152777777777778,
+        "strict": 0.6152777777777778,
+        "episodes": 720.0
+      },
+      "contrast": {
+        "outcome": 0.7291666666666666,
+        "strict": 0.6847222222222222,
+        "episodes": 720.0
+      },
+      "date_shift": {
+        "outcome": 0.5791666666666667,
+        "strict": 0.5791666666666667,
+        "episodes": 720.0
+      },
+      "distractor": {
+        "outcome": 0.5652777777777778,
+        "strict": 0.5597222222222222,
+        "episodes": 720.0
+      },
+      "rename": {
+        "outcome": 0.6194444444444445,
+        "strict": 0.6194444444444445,
+        "episodes": 720.0
+      },
+      "reorder": {
+        "outcome": 0.6055555555555555,
+        "strict": 0.6055555555555555,
+        "episodes": 720.0
+      },
+      "repeat": {
+        "outcome": 0.6208333333333333,
+        "strict": 0.6208333333333333,
+        "episodes": 720.0
       }
     },
     "per_task": {

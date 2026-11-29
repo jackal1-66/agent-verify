@@ -221,6 +221,43 @@
         "robust": 0.0375
       }
     },
+    "per_variant": {
+      "original": {
+        "outcome": 0.6083333333333333,
+        "strict": 0.6083333333333333,
+        "episodes": 240.0
+      },
+      "contrast": {
+        "outcome": 0.7,
+        "strict": 0.675,
+        "episodes": 240.0
+      },
+      "date_shift": {
+        "outcome": 0.5583333333333333,
+        "strict": 0.5583333333333333,
+        "episodes": 240.0
+      },
+      "distractor": {
+        "outcome": 0.5875,
+        "strict": 0.5875,
+        "episodes": 240.0
+      },
+      "rename": {
+        "outcome": 0.6125,
+        "strict": 0.6125,
+        "episodes": 240.0
+      },
+      "reorder": {
+        "outcome": 0.5833333333333334,
+        "strict": 0.5833333333333334,
+        "episodes": 240.0
+      },
+      "repeat": {
+        "outcome": 0.6125,
+        "strict": 0.6125,
+        "episodes": 240.0
+      }
+    },
     "per_task": {
       "cancel_event-001": {
         "outcome": 0.0,
@@ -784,6 +821,43 @@
         "outcome": 0.7625,
         "strict": 0.7625,
         "robust": 0.0375
+      }
+    },
+    "per_variant": {
+      "original": {
+        "outcome": 0.5833333333333334,
+        "strict": 0.5833333333333334,
+        "episodes": 240.0
+      },
+      "contrast": {
+        "outcome": 0.7208333333333333,
+        "strict": 0.675,
+        "episodes": 240.0
+      },
+      "date_shift": {
+        "outcome": 0.5291666666666667,
+        "strict": 0.5291666666666667,
+        "episodes": 240.0
+      },
+      "distractor": {
+        "outcome": 0.5916666666666667,
+        "strict": 0.5916666666666667,
+        "episodes": 240.0
+      },
+      "rename": {
+        "outcome": 0.5875,
+        "strict": 0.5875,
+        "episodes": 240.0
+      },
+      "reorder": {
+        "outcome": 0.5958333333333333,
+        "strict": 0.5958333333333333,
+        "episodes": 240.0
+      },
+      "repeat": {
+        "outcome": 0.5333333333333333,
+        "strict": 0.5333333333333333,
+        "episodes": 240.0
       }
     },
     "per_task": {
@@ -1351,6 +1425,43 @@
         "robust": 0.025
       }
     },
+    "per_variant": {
+      "original": {
+        "outcome": 0.6208333333333333,
+        "strict": 0.6208333333333333,
+        "episodes": 240.0
+      },
+      "contrast": {
+        "outcome": 0.7625,
+        "strict": 0.725,
+        "episodes": 240.0
+      },
+      "date_shift": {
+        "outcome": 0.5791666666666667,
+        "strict": 0.5791666666666667,
+        "episodes": 240.0
+      },
+      "distractor": {
+        "outcome": 0.5416666666666666,
+        "strict": 0.5375,
+        "episodes": 240.0
+      },
+      "rename": {
+        "outcome": 0.5791666666666667,
+        "strict": 0.5791666666666667,
+        "episodes": 240.0
+      },
+      "reorder": {
+        "outcome": 0.6083333333333333,
+        "strict": 0.6083333333333333,
+        "episodes": 240.0
+      },
+      "repeat": {
+        "outcome": 0.5791666666666667,
+        "strict": 0.5791666666666667,
+        "episodes": 240.0
+      }
+    },
     "per_task": {
       "cancel_event-001": {
         "outcome": 0.25,
@@ -1914,6 +2025,43 @@
         "outcome": 0.5375,
         "strict": 0.5375,
         "robust": 0.0
+      }
+    },
+    "per_variant": {
+      "original": {
+        "outcome": 0.5958333333333333,
+        "strict": 0.5958333333333333,
+        "episodes": 240.0
+      },
+      "contrast": {
+        "outcome": 0.7375,
+        "strict": 0.7083333333333334,
+        "episodes": 240.0
+      },
+      "date_shift": {
+        "outcome": 0.5708333333333333,
+        "strict": 0.5708333333333333,
+        "episodes": 240.0
+      },
+      "distractor": {
+        "outcome": 0.5416666666666666,
+        "strict": 0.525,
+        "episodes": 240.0
+      },
+      "rename": {
+        "outcome": 0.5833333333333334,
+        "strict": 0.5833333333333334,
+        "episodes": 240.0
+      },
+      "reorder": {
+        "outcome": 0.5916666666666667,
+        "strict": 0.5916666666666667,
+        "episodes": 240.0
+      },
+      "repeat": {
+        "outcome": 0.6041666666666666,
+        "strict": 0.6041666666666666,
+        "episodes": 240.0
       }
     },
     "per_task": {

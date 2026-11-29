@@ -85,6 +85,18 @@ Restricted to the families: cancel_event, reminder_cleanup, update_contact.
 | qwen3-4b-rft-outcome (pooled over 3 runs) | 3 | 59.2 [48.8, 69.2] | 59.2 [48.8, 69.2] | 23.2 [14.0, 32.8] | -2.4 [-9.0, 4.6] | -2.4 [-9.0, 4.6] | -3.5 [-8.6, 0.7] |
 | qwen3-4b-rft-outcome-matched (pooled over 3 runs) | 3 | 61.5 [50.8, 71.7] | 61.5 [50.8, 71.7] | 26.2 [16.0, 36.7] | 0.0 [-5.8, 6.2] | 0.0 [-5.8, 6.2] | -0.4 [-4.0, 3.5] |
 
+## Success by variant over all its episodes (outcome / strict, %); a gap means the outcome verifier accepts end states the strict verifier rejects
+
+| variant | qwen3-4b-rft-robust (pooled over 3 runs) | qwen3-4b-rft-outcome (pooled over 3 runs) | qwen3-4b-rft-outcome-matched (pooled over 3 runs) |
+|---|---|---|---|
+| original | 61.5 / 61.5 | 59.2 / 59.2 | 61.5 / 61.5 |
+| contrast | 75.0 / 71.9 | 70.0 / 66.5 | 72.9 / 68.5 |
+| date_shift | 58.1 / 58.1 | 54.9 / 54.9 | 57.9 / 57.9 |
+| distractor | 59.6 / 59.4 | 62.1 / 62.1 | 56.5 / 56.0 |
+| rename | 59.3 / 59.3 | 60.4 / 60.4 | 61.9 / 61.9 |
+| reorder | 59.3 / 59.3 | 59.6 / 59.6 | 60.6 / 60.6 |
+| repeat | 60.8 / 60.8 | 58.2 / 58.2 | 62.1 / 62.1 |
+
 ## Success by family on the original variant (outcome / strict / robust, %)
 
 | family | qwen3-4b-rft-robust (pooled over 3 runs) | qwen3-4b-rft-outcome (pooled over 3 runs) | qwen3-4b-rft-outcome-matched (pooled over 3 runs) |

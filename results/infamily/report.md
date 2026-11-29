@@ -88,6 +88,18 @@ Restricted to the families: airplane_message, create_reminder, forward_event_det
 | qwen3-4b-rft-robust | 140 | 6.8 [3.9, 10.2] | 6.1 [3.4, 9.5] | 6.4 [3.0, 10.4] |
 | qwen3-4b-rft-outcome-matched | 140 | 5.9 [2.9, 9.3] | 3.9 [1.2, 6.6] | 5.0 [2.5, 7.9] |
 
+## Success by variant over all its episodes (outcome / strict, %); a gap means the outcome verifier accepts end states the strict verifier rejects
+
+| variant | Qwen/Qwen3-4B-Instruct-2507 | qwen3-4b-rft-outcome | qwen3-4b-rft-robust | qwen3-4b-rft-outcome-matched |
+|---|---|---|---|---|
+| original | 48.2 / 45.4 | 59.1 / 55.4 | 55.0 / 51.4 | 54.1 / 49.3 |
+| contrast | 65.0 / 40.0 | 67.5 / 42.5 | 67.2 / 42.2 | 65.0 / 40.0 |
+| date_shift | 43.6 / 41.1 | 51.4 / 48.9 | 51.4 / 48.6 | 48.9 / 45.5 |
+| distractor | 31.0 / 30.4 | 47.7 / 45.4 | 46.7 / 43.8 | 43.3 / 40.8 |
+| rename | 49.1 / 46.4 | 59.8 / 55.2 | 54.1 / 50.9 | 53.6 / 48.9 |
+| reorder | 47.1 / 44.5 | 59.5 / 55.4 | 54.3 / 51.2 | 54.1 / 48.8 |
+| repeat | 48.4 / 45.2 | 58.2 / 54.5 | 54.1 / 51.8 | 53.9 / 49.5 |
+
 ## Success by family on the original variant (outcome / strict / robust, %)
 
 | family | Qwen/Qwen3-4B-Instruct-2507 | qwen3-4b-rft-outcome | qwen3-4b-rft-robust | qwen3-4b-rft-outcome-matched |
