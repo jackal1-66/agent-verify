@@ -15,7 +15,14 @@ from pydantic_core import to_jsonable_python
 
 from agent_verify.env.records import World
 
-ErrorCode = Literal["unknown_tool", "invalid_arguments", "not_found", "precondition_failed"]
+ErrorCode = Literal[
+    "unknown_tool",
+    "invalid_arguments",
+    "not_found",
+    "precondition_failed",
+    "unavailable",
+    "timeout",
+]
 
 ToolFunction = Callable[..., Any]
 T = TypeVar("T")
@@ -115,6 +122,30 @@ def _describe(error: ValidationError) -> str:
     return "; ".join(parts)
 
 
+class Fault(BaseModel):
+    """A failure injected into the first call of `tool` that would succeed.
+
+    `none`: the call has no effect and reports that the service is unavailable, so retrying is
+    right. `applied`: the call takes effect but reports a timeout, so the agent cannot tell
+    whether it happened; repeating it blindly does it twice.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    tool: str
+    effect: Literal["none", "applied"]
+
+
+FAULT_ERRORS: dict[str, tuple[ErrorCode, str]] = {
+    "none": ("unavailable", "The service is temporarily unavailable; nothing was changed."),
+    "applied": (
+        "timeout",
+        "The request timed out before the service answered; it may or may not have been "
+        "carried out.",
+    ),
+}
+
+
 class ToolRegistry:
     def __init__(self, functions: list[ToolFunction] | None = None) -> None:
         self._tools: dict[str, Tool] = {}
@@ -133,6 +164,10 @@ class ToolRegistry:
 
     def schemas(self) -> list[dict[str, Any]]:
         return [tool.schema() for tool in self._tools.values()]
+
+    def with_fault(self, fault: Fault | None) -> "ToolRegistry":
+        """This registry, or a fresh one that injects `fault` (it is stateful: one per episode)."""
+        return self if fault is None else _FaultyRegistry(self, fault)
 
     def call(self, world: World, name: str, arguments: Mapping[str, Any] | str) -> ToolResult:
         """Run one tool call against `world`, returning a structured error for invalid calls."""
@@ -157,3 +192,22 @@ class ToolRegistry:
         except ToolError as exc:
             return ToolResult.failure(exc.code, exc.message)
         return ToolResult(ok=True, output=to_jsonable_python(output))
+
+
+class _FaultyRegistry(ToolRegistry):
+    def __init__(self, base: ToolRegistry, fault: Fault) -> None:
+        super().__init__()
+        self._tools = base._tools
+        self._fault = fault
+        self._fired = False
+
+    def call(self, world: World, name: str, arguments: Mapping[str, Any] | str) -> ToolResult:
+        if self._fired or name != self._fault.tool:
+            return super().call(world, name, arguments)
+        # A call that would fail anyway (bad arguments, unknown id) fails as usual.
+        if not super().call(world.snapshot(), name, arguments).ok:
+            return super().call(world, name, arguments)
+        self._fired = True
+        if self._fault.effect == "applied":
+            super().call(world, name, arguments)
+        return ToolResult.failure(*FAULT_ERRORS[self._fault.effect])

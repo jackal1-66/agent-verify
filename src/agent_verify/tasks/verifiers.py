@@ -143,7 +143,7 @@ def replay(
     variant: Variant, calls: Sequence[ToolCall], registry: ToolRegistry | None = None
 ) -> tuple[World, list[ToolResult]]:
     """Apply tool calls to a copy of the variant's initial state."""
-    registry = registry or default_registry()
+    registry = (registry or default_registry()).with_fault(variant.fault)
     world = variant.initial_state.snapshot()
     results = [registry.call(world, call.name, call.arguments) for call in calls]
     return world, results

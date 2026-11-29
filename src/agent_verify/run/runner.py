@@ -103,7 +103,7 @@ def run(config: RunConfig, backend: Backend, *, limit: int | None = None) -> int
         started_at = datetime.now(UTC).isoformat(timespec="seconds")
         episode = run_episode(
             backend,
-            registry,
+            registry.with_fault(item.variant.fault),
             item.variant.initial_state,
             item.variant.instruction,
             sampling=config.sampling,

@@ -53,7 +53,7 @@ def test_task_validation_rejects_malformed_tasks() -> None:
 TASKS_ROOT = Path(__file__).resolve().parents[3] / "tasks"
 
 
-@pytest.mark.parametrize("directory", ["v1", "v1-seed1", "v2", "v3"])
+@pytest.mark.parametrize("directory", ["v1", "v1-seed1", "v2", "v3", "v4"])
 def test_committed_task_sets_are_reproduced_by_their_generator(
     directory: str, tmp_path: Path
 ) -> None:
@@ -80,4 +80,34 @@ def test_later_versions_only_state_the_two_contrast_policies(version: int) -> No
             assert b.instruction == expected
             assert b.model_copy(update={"instruction": a.instruction}) == a
     with pytest.raises(ValueError, match="generator version"):
-        build_task("cancel_event", 0, 0, version=4)
+        build_task("cancel_event", 0, 0, version=5)
+
+
+def test_version_4_adds_tool_failure_variants_to_version_1() -> None:
+    v1 = generate(per_family=5, seed=0, version=1)
+    v4 = generate(per_family=5, seed=0, version=4)
+    for old, new in zip(v1, v4, strict=True):
+        assert new.variants[: len(old.variants)] == old.variants
+        extra = new.variants[len(old.variants) :]
+        if old.family == "noop_or_refuse":
+            assert extra == []
+            continue
+        transient, ambiguous = extra
+        assert (transient.name, ambiguous.name) == ("transient_error", "ambiguous_error")
+        assert transient.fault and ambiguous.fault
+        assert (transient.fault.effect, ambiguous.fault.effect) == ("none", "applied")
+        assert transient.expected == ambiguous.expected == old.original.expected
+        assert len(transient.reference) == len(old.original.reference) + 1
+        assert ambiguous.reference == old.original.reference
+        assert check_task(new) == []
+    # Variants without a fault serialise exactly as before faults existed.
+    assert "fault" not in v1[0].model_dump_json()
+    assert '"fault":{"tool":' in v4[0].model_dump_json()
+
+
+def test_check_flags_a_fault_that_never_fires() -> None:
+    task = next(t for t in generate(per_family=1, seed=0, version=4) if t.family == "cancel_event")
+    broken = task.variant("transient_error").model_copy(update={"reference": []})
+    variants = [broken if v.name == "transient_error" else v for v in task.variants]
+    problems = check_task(task.model_copy(update={"variants": variants}))
+    assert any("did not fire" in p for p in problems)

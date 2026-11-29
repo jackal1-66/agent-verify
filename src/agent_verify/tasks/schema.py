@@ -2,9 +2,17 @@
 
 from typing import Annotated, Any, Final, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from agent_verify.env.records import World
+from agent_verify.env.tools import Fault
 
 TASK_SCHEMA_VERSION: Final = 1
 
@@ -104,6 +112,16 @@ class Variant(Spec):
     outcome: list[RecordCheck]
     expected: ExpectedDiff
     reference: list[ToolCall]
+    fault: Fault | None = None
+    """A tool failure injected while this variant runs, and when its traces are replayed."""
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_fault(self, handler: SerializerFunctionWrapHandler) -> Any:
+        # Task files without faults stay byte-identical to those written before faults existed.
+        data = handler(self)
+        if isinstance(data, dict) and data.get("fault") is None:
+            data.pop("fault", None)
+        return data
 
 
 class Task(Spec):

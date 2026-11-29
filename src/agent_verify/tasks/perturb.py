@@ -7,6 +7,9 @@ from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from agent_verify.env.diff import diff
+from agent_verify.env.toolbox import default_registry
+from agent_verify.env.tools import Fault
 from agent_verify.tasks.schema import Variant
 from agent_verify.tasks.worldgen import FIRST_NAMES, SURNAMES
 
@@ -96,3 +99,49 @@ def date_shift(original: Variant, rng: random.Random) -> Variant:
     """Move every date and time by the same offset so that "now" is at the end of a month."""
     days = month_end_shift(original.initial_state.now.date(), rng)
     return _rewrite(original, "date_shift", lambda s: _shift(s, days))
+
+
+def _first_change(variant: Variant) -> int | None:
+    """Index of the first reference call that changes the state, or None if none does."""
+    registry = default_registry()
+    world = variant.initial_state.snapshot()
+    for index, call in enumerate(variant.reference):
+        if registry.call(world, call.name, call.arguments).ok and diff(
+            variant.initial_state, world
+        ):
+            return index
+    return None
+
+
+def faults(original: Variant) -> list[Variant]:
+    """Tool failures on the first state-changing call of the reference; same correct end state.
+
+    `transient_error`: that call fails with no effect, so the reference retries it.
+    `ambiguous_error`: it takes effect but reports a timeout, so the reference does not repeat
+    it; an agent that retries without checking does it twice. Tasks whose reference changes
+    nothing (refusals, no-ops) get no fault variants.
+    """
+    index = _first_change(original)
+    if index is None:
+        return []
+    target = original.reference[index]
+    retried = [*original.reference[: index + 1], *original.reference[index:]]
+    return [
+        original.model_copy(
+            update={
+                "name": "transient_error",
+                "kind": "invariant",
+                "fault": Fault(tool=target.name, effect="none"),
+                "reference": retried,
+            },
+            deep=True,
+        ),
+        original.model_copy(
+            update={
+                "name": "ambiguous_error",
+                "kind": "invariant",
+                "fault": Fault(tool=target.name, effect="applied"),
+            },
+            deep=True,
+        ),
+    ]

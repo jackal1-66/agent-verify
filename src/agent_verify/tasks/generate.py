@@ -3,12 +3,13 @@
 import random
 
 from agent_verify.tasks.families import FAMILIES
-from agent_verify.tasks.perturb import date_shift, rename, reorder, repeat
+from agent_verify.tasks.perturb import date_shift, faults, rename, reorder, repeat
 from agent_verify.tasks.schema import Task
 
-GENERATOR_VERSION = 3
+GENERATOR_VERSION = 4
 """Bump when a change to the generators changes the tasks produced for a given seed. Older
-versions stay reproducible through the `version` argument of `generate` and `build_task`."""
+versions stay reproducible through the `version` argument of `generate` and `build_task`.
+Version 4 is version 1 plus the tool-failure variants (`faults`)."""
 
 STATED_POLICIES: dict[int, dict[str, str]] = {
     1: {},
@@ -23,11 +24,13 @@ STATED_POLICIES: dict[int, dict[str, str]] = {
         "create_reminder": "Go ahead and add it without asking me, unless I already have an open "
         "reminder for this.",
     },
+    4: {},
 }
 """Per generator version: sentences appended to every variant's instruction, so that the
 behaviour these families' contrast variants expect (version 1 left it implicit) is part of the
 request. Version 2 states the exception alone, which made Qwen3-4B ask for confirmation or stop
-after checking even when no exception applied; version 3 states the default action first."""
+after checking even when no exception applied; version 3 states the default action first.
+Version 4, like version 1, states none."""
 
 DEV_EVERY = 5
 """Every DEV_EVERY-th task of each family goes to the dev split."""
@@ -47,6 +50,8 @@ def build_task(family: str, index: int, seed: int, version: int = GENERATOR_VERS
         date_shift(original, rng),
         *specific,
     ]
+    if version >= 4:
+        variants += faults(original)
     if policy := STATED_POLICIES[version].get(family):
         variants = [
             v.model_copy(update={"instruction": f"{v.instruction} {policy}"}) for v in variants

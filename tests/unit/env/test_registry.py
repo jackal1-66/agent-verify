@@ -1,10 +1,10 @@
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
 from agent_verify.env.diff import diff
 from agent_verify.env.records import World
-from agent_verify.env.tools import ToolError, ToolRegistry
+from agent_verify.env.tools import FAULT_ERRORS, Fault, ToolError, ToolRegistry
 
 
 def test_schemas_are_complete_and_hide_world(registry: ToolRegistry) -> None:
@@ -92,3 +92,23 @@ def test_registration_errors() -> None:
 
     with pytest.raises(ValueError, match="duplicate"):
         ToolRegistry([dup, dup])
+
+
+@pytest.mark.parametrize(("effect", "sent"), [("none", 0), ("applied", 1)])
+def test_fault_fires_once_on_the_first_call_that_would_succeed(
+    world: World, registry: ToolRegistry, effect: Literal["none", "applied"], sent: int
+) -> None:
+    faulty = registry.with_fault(Fault(tool="send_message", effect=effect))
+    before = len(world.messages)
+    # A call that fails anyway is not the one the fault replaces.
+    bad = faulty.call(world, "send_message", {"contact_id": "nobody", "body": "hi"})
+    assert bad.error is not None and bad.error.code == "not_found"
+    hit = faulty.call(world, "send_message", {"contact_id": "c1", "body": "hi"})
+    assert hit.error is not None and hit.error.code == FAULT_ERRORS[effect][0]
+    assert len(world.messages) == before + sent
+    again = faulty.call(world, "send_message", {"contact_id": "c1", "body": "hi"})
+    assert again.ok and len(world.messages) == before + sent + 1
+    # Each episode gets its own faulty registry; the base registry never injects.
+    assert registry.with_fault(None) is registry
+    assert registry.call(world, "send_message", {"contact_id": "c1", "body": "x"}).ok
+    assert faulty.names == registry.names

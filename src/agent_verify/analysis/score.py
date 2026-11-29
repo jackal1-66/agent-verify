@@ -24,6 +24,7 @@ def replay_trace(
     record: TraceRecord, variant: Variant, registry: ToolRegistry
 ) -> tuple[World, list[ToolResult]]:
     world = variant.initial_state.snapshot()
+    registry = registry.with_fault(variant.fault)
     results = [
         registry.call(world, call.name, call.arguments)
         for message in record.messages
