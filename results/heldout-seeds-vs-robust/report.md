@@ -77,6 +77,14 @@ Restricted to the families: cancel_event, reminder_cleanup, update_contact.
 | qwen3-4b-rft-outcome (pooled over 3 runs) | 60 | -2.4 [-8.2, 3.1] | -2.4 [-8.2, 3.1] | -3.5 [-7.8, 0.1] |
 | qwen3-4b-rft-outcome-matched (pooled over 3 runs) | 60 | -0.0 [-4.0, 4.3] | -0.0 [-4.0, 4.3] | -0.4 [-3.1, 2.5] |
 
+## Success on the original variant and difference from qwen3-4b-rft-robust (pooled over 3 runs) (percentage points), with 95% bootstrap CIs over tasks and over the pooled runs (training seeds); differences are on shared tasks
+
+| model | runs | success: outcome | success: strict | success: robust | difference: outcome | difference: strict | difference: robust |
+|---|---|---|---|---|---|---|---|
+| qwen3-4b-rft-robust (pooled over 3 runs) | 3 | 61.5 [51.2, 71.4] | 61.5 [51.2, 71.4] | 26.7 [16.1, 37.1] |  |  |  |
+| qwen3-4b-rft-outcome (pooled over 3 runs) | 3 | 59.2 [48.8, 69.2] | 59.2 [48.8, 69.2] | 23.2 [14.0, 32.8] | -2.4 [-9.0, 4.6] | -2.4 [-9.0, 4.6] | -3.5 [-8.6, 0.7] |
+| qwen3-4b-rft-outcome-matched (pooled over 3 runs) | 3 | 61.5 [50.8, 71.7] | 61.5 [50.8, 71.7] | 26.2 [16.0, 36.7] | 0.0 [-5.8, 6.2] | 0.0 [-5.8, 6.2] | -0.4 [-4.0, 3.5] |
+
 ## Success by family on the original variant (outcome / strict / robust, %)
 
 | family | qwen3-4b-rft-robust (pooled over 3 runs) | qwen3-4b-rft-outcome (pooled over 3 runs) | qwen3-4b-rft-outcome-matched (pooled over 3 runs) |

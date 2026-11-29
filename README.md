@@ -54,21 +54,21 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   exploitation.** LoRA rejection-sampling fine-tuning of Qwen3-4B on its own trajectories from
   the seven training families, three training sets, each trained with three seeds. Differences
   from the base model in percentage points, paired over tasks, with the three seeds pooled
-  (k = 12): on new instances of the training families (140 tasks from `tasks/v1-seed1`, none
+  (k = 12) and 95% intervals that resample both tasks and training seeds: on new instances of the training families (140 tasks from `tasks/v1-seed1`, none
   of which training saw; [`results/fresh/`](results/fresh/report.md)) and on the three held-out
   families (60 tasks; [`results/heldout-seeds/`](results/heldout-seeds/report.md)):
 
   | Training set | Examples | Training families: outcome | robust | Held-out: outcome | robust |
   |---|---|---|---|---|---|
-  | outcome-accepted | 542 | +8.3 [4.6, 12.2] | +4.5 [2.0, 7.4] | -1.7 [-7.5, 3.8] | -0.1 [-4.4, 3.5] |
-  | strict + robust-accepted | 130 | +7.1 [3.3, 11.1] | +5.9 [3.2, 8.9] | +0.7 [-3.9, 5.6] | +3.3 [-0.6, 7.2] |
-  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.2 [2.2, 8.4] | +5.9 [3.2, 8.8] | +0.7 [-5.1, 6.7] | +2.9 [-0.8, 7.1] |
+  | outcome-accepted | 542 | +8.3 [4.2, 13.0] | +4.5 [1.8, 7.7] | -1.7 [-8.1, 4.3] | -0.1 [-4.7, 3.6] |
+  | strict + robust-accepted | 130 | +7.1 [3.2, 11.3] | +5.9 [2.9, 9.7] | +0.7 [-5.1, 6.2] | +3.3 [-1.0, 7.8] |
+  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.2 [1.8, 9.0] | +5.9 [2.9, 9.9] | +0.7 [-6.4, 7.4] | +2.9 [-1.0, 7.6] |
 
   On new training-family instances every model gains, and the share of outcome passes that are
   wrong falls (72.8% for the base model, 65-69% after fine-tuning) rather than rising. The
   three training sets do not differ from each other: against the robust-trained model, the
-  outcome-trained one is +1.2 [-1.4, 3.9] on outcome and -1.4 [-4.3, 1.4] on robust success,
-  the matched one -1.9 [-4.6, 0.7] and -0.0 [-1.8, 1.8]
+  outcome-trained one is +1.2 [-2.6, 5.1] on outcome and -1.4 [-5.3, 2.1] on robust success,
+  the matched one -1.9 [-5.8, 1.8] and 0.0 [-3.6, 3.3]
   ([`results/fresh-vs-robust/`](results/fresh-vs-robust/report.md)). The seeds agree:
   within a training set, per-seed differences from the base model on held-out families vary by
   at most 4.1 points on outcome and 3.0 on robust success, well inside the intervals over tasks
@@ -157,7 +157,8 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main \
   seeds each, evaluated on new instances of the training families and on the three held-out
   families. `agent-verify report a+b+c` pools the seeds of a training set into one model.
 
-Every number in this README is produced by `agent-verify report` from the traces in `runs/`.
+Every number in this README is produced by `agent-verify report` from the traces in `runs/`;
+`scripts/reports.sh` regenerates every directory under `results/`.
 
 ## Evaluating a new model
 
@@ -206,9 +207,9 @@ Details, including the rules that keep the generic perturbations valid, are in
   though the system prompt allows it (6% on that family).
 - **Fine-tuning scale.** Three seeds per training set, LoRA rank 16, two epochs,
   hyperparameters not tuned; held-out evaluation on 60 tasks, so held-out effects smaller than
-  about 4-7 points cannot be ruled out. Pooling seeds (k = 12) treats the seeds as extra
-  samples; the bootstrap is over tasks only, so the intervals do not include training-seed
-  variation, which the per-seed reports show to be small. New instances share templates with
+  about 4-7 points cannot be ruled out. Intervals for pooled seeds resample the three seeds as
+  well as tasks; with three seeds that understates their variance by about a third, so these
+  intervals are, if anything, still too narrow. New instances share templates with
   the training tasks (32 of 200 main-split instructions repeat word for word), so they test
   new states and names more than new wording.
 
