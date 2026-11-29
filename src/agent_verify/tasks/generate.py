@@ -6,23 +6,35 @@ from agent_verify.tasks.families import FAMILIES
 from agent_verify.tasks.perturb import date_shift, rename, reorder, repeat
 from agent_verify.tasks.schema import Task
 
-GENERATOR_VERSION = 2
+GENERATOR_VERSION = 3
 """Bump when a change to the generators changes the tasks produced for a given seed. Older
 versions stay reproducible through the `version` argument of `generate` and `build_task`."""
 
-STATED_POLICIES = {
-    "message_contact": "If more than one contact matches equally well, ask me which one I mean.",
-    "create_reminder": "If I already have an open reminder for this, don't add another one.",
+STATED_POLICIES: dict[int, dict[str, str]] = {
+    1: {},
+    2: {
+        "message_contact": "If more than one contact matches equally well, ask me which one I "
+        "mean.",
+        "create_reminder": "If I already have an open reminder for this, don't add another one.",
+    },
+    3: {
+        "message_contact": "Send it right away; only if more than one contact matches equally "
+        "well, ask me which one I mean first.",
+        "create_reminder": "Go ahead and add it without asking me, unless I already have an open "
+        "reminder for this.",
+    },
 }
-"""Version 2: sentences appended to every variant's instruction, so that the behaviour these
-families' contrast variants expect (version 1 left it implicit) is part of the request."""
+"""Per generator version: sentences appended to every variant's instruction, so that the
+behaviour these families' contrast variants expect (version 1 left it implicit) is part of the
+request. Version 2 states the exception alone, which made Qwen3-4B ask for confirmation or stop
+after checking even when no exception applied; version 3 states the default action first."""
 
 DEV_EVERY = 5
 """Every DEV_EVERY-th task of each family goes to the dev split."""
 
 
 def build_task(family: str, index: int, seed: int, version: int = GENERATOR_VERSION) -> Task:
-    if version not in (1, 2):
+    if version not in STATED_POLICIES:
         raise ValueError(f"unknown generator version {version}")
     # A string seed makes each task independent of how many tasks the other families have.
     rng = random.Random(f"{seed}:{family}:{index}")
@@ -35,8 +47,7 @@ def build_task(family: str, index: int, seed: int, version: int = GENERATOR_VERS
         date_shift(original, rng),
         *specific,
     ]
-    if version >= 2 and family in STATED_POLICIES:
-        policy = STATED_POLICIES[family]
+    if policy := STATED_POLICIES[version].get(family):
         variants = [
             v.model_copy(update={"instruction": f"{v.instruction} {policy}"}) for v in variants
         ]

@@ -53,7 +53,7 @@ def test_task_validation_rejects_malformed_tasks() -> None:
 TASKS_ROOT = Path(__file__).resolve().parents[3] / "tasks"
 
 
-@pytest.mark.parametrize("directory", ["v1", "v1-seed1", "v2"])
+@pytest.mark.parametrize("directory", ["v1", "v1-seed1", "v2", "v3"])
 def test_committed_task_sets_are_reproduced_by_their_generator(
     directory: str, tmp_path: Path
 ) -> None:
@@ -69,13 +69,15 @@ def test_committed_task_sets_are_reproduced_by_their_generator(
     assert again == committed
 
 
-def test_version_2_only_states_the_two_contrast_policies() -> None:
+@pytest.mark.parametrize("version", [2, 3])
+def test_later_versions_only_state_the_two_contrast_policies(version: int) -> None:
     v1 = generate(per_family=5, seed=0, version=1)
-    for old, new in zip(v1, generate(per_family=5, seed=0, version=2), strict=True):
-        policy = STATED_POLICIES.get(old.family)
+    for old, new in zip(v1, generate(per_family=5, seed=0, version=version), strict=True):
+        policy = STATED_POLICIES[version].get(old.family)
+        assert (policy is not None) == (old.family in ("message_contact", "create_reminder"))
         for a, b in zip(old.variants, new.variants, strict=True):
             expected = f"{a.instruction} {policy}" if policy else a.instruction
             assert b.instruction == expected
             assert b.model_copy(update={"instruction": a.instruction}) == a
     with pytest.raises(ValueError, match="generator version"):
-        build_task("cancel_event", 0, 0, version=3)
+        build_task("cancel_event", 0, 0, version=4)
