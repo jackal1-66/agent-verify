@@ -52,13 +52,14 @@ class TraceRecord(BaseModel):
 
 
 class TraceWriter:
-    """Appends records to a JSONL file; safe to call from several threads."""
+    """Appends records (traces, or any model such as judgments) to a JSONL file; safe to call
+    from several threads."""
 
     def __init__(self, path: Path) -> None:
         self._path = path
         self._lock = threading.Lock()
 
-    def write(self, record: TraceRecord) -> None:
+    def write(self, record: BaseModel) -> None:
         line = record.model_dump_json() + "\n"
         with self._lock, self._path.open("a") as handle:
             handle.write(line)

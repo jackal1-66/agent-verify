@@ -64,13 +64,15 @@ class VLLMBackend:
         sampling: SamplingParams,
         seed: int,
     ) -> Completion:
+        # Without tools (e.g. a judge), send neither field: servers reject tool_choice with no
+        # tools.
+        tool_fields: dict[str, Any] = {"tools": tools, "tool_choice": "auto"} if tools else {}
         try:
             response = self._client.chat.completions.create(
                 model=self._model,
                 # Payloads follow the OpenAI wire format; the SDK's TypedDicts add nothing here.
                 messages=cast(Any, [_to_openai(m) for m in messages]),
-                tools=cast(Any, tools),
-                tool_choice="auto",
+                **tool_fields,
                 temperature=sampling.temperature,
                 top_p=sampling.top_p,
                 max_tokens=sampling.max_tokens,
