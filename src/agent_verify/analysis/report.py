@@ -42,43 +42,79 @@ MUTED = "#898781"
 class LoadedRun:
     """A run's config, tasks and scored traces, optionally restricted to some families.
 
-    Several directories are pooled into one run: they must be runs of the same model setup on
-    the same tasks (e.g. models fine-tuned with different seeds), and their samples are
-    renumbered so that sample `i` of the `n`-th directory becomes `n * samples + i`.
+    Several directories are combined into one run of one model setup:
+
+    - directories on the same task set are pooled: they must be runs of the same setup on the
+      same tasks (e.g. models fine-tuned with different seeds), and sample `i` of the `n`-th
+      directory becomes `n * samples + i`;
+    - directories on different task sets (e.g. `tasks/v1` and new instances in
+      `tasks/v1-seed1`) are concatenated: each set's task ids are prefixed with its directory
+      name (`v1-seed1/cancel_event-001`), and every set needs the same number of pooled runs.
     """
 
     def __init__(self, directories: Sequence[Path], families: frozenset[str] | None = None) -> None:
         if not directories:
             raise ValueError("a run needs at least one directory")
-        configs = [
-            RunConfig.model_validate(json.loads((d / RUN_FILE).read_text())["config"])
-            for d in directories
-        ]
-        self.config = configs[0]
-        for directory, config in zip(directories[1:], configs[1:], strict=True):
-            if _pooling_key(config) != _pooling_key(self.config):
+        by_set: dict[Path, list[tuple[Path, RunConfig]]] = {}
+        for directory in directories:
+            config = RunConfig.model_validate(
+                json.loads((directory / RUN_FILE).read_text())["config"]
+            )
+            by_set.setdefault(config.run.tasks_dir, []).append((directory, config))
+        sets = list(by_set.values())
+        first_dir, self.config = sets[0][0]
+        for group in sets:
+            group_dir, group_config = group[0]
+            for directory, config in group[1:]:
+                if _pooling_key(config) != _pooling_key(group_config):
+                    raise ValueError(
+                        f"cannot pool {directory} with {group_dir}: tasks, split, families, "
+                        "variants, samples or sampling differ"
+                    )
+            if _concat_key(group_config) != _concat_key(self.config):
                 raise ValueError(
-                    f"cannot pool {directory} with {directories[0]}: tasks, split, families, "
-                    "variants, samples or sampling differ"
+                    f"cannot combine {group_dir} with {first_dir}: split, variants, samples or "
+                    "sampling differ"
                 )
-        self.tasks: list[Task] = [
-            t
-            for t in load_tasks(self.config.run.tasks_dir)
-            if families is None or t.family in families
-        ]
-        kept = {t.id for t in self.tasks}
+            if len(group) != len(sets[0]):
+                raise ValueError(
+                    f"every task set needs the same number of runs, got {len(group)} on "
+                    f"{group_config.run.tasks_dir} and {len(sets[0])} on "
+                    f"{self.config.run.tasks_dir}"
+                )
         samples = self.config.run.samples
-        records = [
-            r if n == 0 else r.model_copy(update={"sample": n * samples + r.sample})
-            for n, directory in enumerate(directories)
-            for r in read_traces(directory / TRACES_FILE)
-            if r.task_id in kept
-        ]
+        self.tasks: list[Task] = []
+        records = []
+        for group in sets:
+            tasks_dir = group[0][1].run.tasks_dir
+            prefix = f"{tasks_dir.name}/" if len(sets) > 1 else ""
+            tasks = [
+                t.model_copy(update={"id": prefix + t.id}) if prefix else t
+                for t in load_tasks(tasks_dir)
+                if families is None or t.family in families
+            ]
+            kept = {t.id for t in tasks}
+            for n, (directory, _) in enumerate(group):
+                for r in read_traces(directory / TRACES_FILE):
+                    update: dict[str, object] = {}
+                    if prefix:
+                        update["task_id"] = prefix + r.task_id
+                    if n:
+                        update["sample"] = n * samples + r.sample
+                    if update:
+                        r = r.model_copy(update=update)
+                    if r.task_id in kept:
+                        records.append(r)
+            self.tasks += tasks
         self.scored: list[ScoredEpisode] = score_all(records, self.tasks)
-        self.samples_per_run = samples if len(directories) > 1 else None
+        runs = len(sets[0])
+        self.samples_per_run = samples if runs > 1 else None
         self.name = self.config.model.name
-        if len(directories) > 1:
-            self.name += f" (pooled over {len(directories)} runs)"
+        notes = [f"pooled over {runs} runs"] * (runs > 1) + [f"on {len(sets)} task sets"] * (
+            len(sets) > 1
+        )
+        if notes:
+            self.name += f" ({', '.join(notes)})"
 
 
 def _pooling_key(config: RunConfig) -> tuple[object, ...]:
@@ -91,6 +127,11 @@ def _pooling_key(config: RunConfig) -> tuple[object, ...]:
         run.samples,
         config.sampling,
     )
+
+
+def _concat_key(config: RunConfig) -> tuple[object, ...]:
+    run = config.run
+    return (run.split, tuple(run.variants), run.samples, config.sampling)
 
 
 def _table(header: list[str], rows: list[list[str]]) -> str:

@@ -20,13 +20,14 @@ def write_config(tmp_path: Path, **overrides: str) -> Path:
         "output_dir": str(tmp_path / "run"),
         "samples": "2",
         "temperature": "0.7",
+        "tasks": "v1",
     } | overrides
     path = tmp_path / "fake.toml"
     path.write_text(
         f"""
 [run]
 name = "it"
-tasks_dir = "{ROOT / "tasks" / "v1"}"
+tasks_dir = "{ROOT / "tasks" / values["tasks"]}"
 output_dir = "{values["output_dir"]}"
 split = "dev"
 families = ["cancel_event", "noop_or_refuse"]
@@ -128,3 +129,22 @@ def test_report_pools_runs_joined_with_plus(tmp_path: Path) -> None:
     assert not (single_out / "seeds.csv").exists()
     with pytest.raises(ValueError, match="cannot pool"):
         main(["report", f"{dirs[0]}+{dirs[2]}", "--out", str(out)])
+
+
+def test_report_concatenates_runs_on_different_task_sets(tmp_path: Path) -> None:
+    dirs = {}
+    for tasks, samples in [("v1", "1"), ("v1-seed1", "1"), ("v2", "2")]:
+        dirs[tasks] = tmp_path / tasks
+        config = write_config(tmp_path, output_dir=str(dirs[tasks]), samples=samples, tasks=tasks)
+        assert main(["run", str(config)]) == 0
+    out = tmp_path / "combined"
+    assert main(["report", f"{dirs['v1']}+{dirs['v1-seed1']}", "--out", str(out)]) == 0
+    (combined,) = json.loads((out / "summary.json").read_text())
+    assert combined["model"] == "fake/smoke (on 2 task sets)"
+    assert combined["samples_per_task"] == 1
+    ids = set(combined["per_task"])
+    assert any(i.startswith("v1/") for i in ids) and any(i.startswith("v1-seed1/") for i in ids)
+    with pytest.raises(ValueError, match="cannot combine"):
+        main(["report", f"{dirs['v1']}+{dirs['v2']}", "--out", str(out)])
+    with pytest.raises(ValueError, match="same number of runs"):
+        main(["report", f"{dirs['v1']}+{dirs['v1']}+{dirs['v1-seed1']}", "--out", str(out)])

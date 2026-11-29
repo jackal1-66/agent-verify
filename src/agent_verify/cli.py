@@ -99,8 +99,9 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument(
         "runs",
         nargs="+",
-        help="run output directories; join several with '+' to pool them into one model, "
-        "e.g. the same model fine-tuned with different seeds",
+        help="run output directories; join several with '+' to combine them into one model: "
+        "runs on the same task set are pooled (e.g. different training seeds), runs on "
+        "different task sets are concatenated",
     )
     report.add_argument("--out", type=Path, default=Path("results"))
     report.add_argument(
