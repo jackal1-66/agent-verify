@@ -1,9 +1,10 @@
 # LLM judge: Qwen3-4B-Instruct-2507 (Apache-2.0), the agent model itself, grades every
-# trajectory of the three main-split runs from the transcript alone. Greedy decoding.
+# trajectory of the Qwen3-4B and Granite-4.0-micro main-split runs from the transcript alone.
+# Greedy decoding.
 [judge]
 name = "judge-qwen3-4b"
 output_dir = "runs/judge-qwen3-4b"
-runs = ["runs/qwen3-4b-main", "runs/granite-4.0-micro-main", "runs/granite-3.3-8b-main"]
+runs = ["runs/qwen3-4b-main", "runs/granite-4.0-micro-main"]
 seed = 0
 max_retries = 2
 workers = 32

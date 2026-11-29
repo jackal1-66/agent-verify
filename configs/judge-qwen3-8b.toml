@@ -1,10 +1,11 @@
 # LLM judge: Qwen3-8B (Apache-2.0), a larger model in its reasoning ("thinking") mode, grades
-# every trajectory of the three main-split runs from the transcript alone. Sampling follows the
-# model card's recommendation for thinking mode; the token budget covers the reasoning.
+# every trajectory of the Qwen3-4B and Granite-4.0-micro main-split runs from the transcript
+# alone. Sampling follows the model card's recommendation for thinking mode; the token budget
+# covers the reasoning.
 [judge]
 name = "judge-qwen3-8b"
 output_dir = "runs/judge-qwen3-8b"
-runs = ["runs/qwen3-4b-main", "runs/granite-4.0-micro-main", "runs/granite-3.3-8b-main"]
+runs = ["runs/qwen3-4b-main", "runs/granite-4.0-micro-main"]
 seed = 0
 max_retries = 2
 workers = 32
