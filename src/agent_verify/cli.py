@@ -5,7 +5,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from agent_verify.analysis.judge import write_judge_report
 from agent_verify.analysis.report import write_report
+from agent_verify.judge.runner import load_judge_config, make_judge_backend, run_judge
 from agent_verify.log import setup_logging
 from agent_verify.run.config import load_config
 from agent_verify.run.runner import make_backend, run
@@ -53,6 +55,22 @@ def _report(args: argparse.Namespace) -> int:
     families = frozenset(args.families.split(",")) if args.families else None
     runs = [[Path(part) for part in spec.split("+")] for spec in args.runs]
     write_report(runs, args.out, families)
+    print(f"wrote {args.out / 'report.md'}")
+    return 0
+
+
+def _judge(args: argparse.Namespace) -> int:
+    config = load_judge_config(args.config)
+    if args.workers is not None:
+        config.judge.workers = args.workers
+    count = run_judge(config, make_judge_backend(config), limit=args.limit)
+    print(f"judged {count} trajectories into {config.judge.output_dir}")
+    return 0
+
+
+def _judge_report(args: argparse.Namespace) -> int:
+    families = frozenset(args.families.split(",")) if args.families else None
+    write_judge_report(args.judge, args.runs, args.out, families)
     print(f"wrote {args.out / 'report.md'}")
     return 0
 
@@ -108,6 +126,23 @@ def build_parser() -> argparse.ArgumentParser:
         "--families", help="comma-separated families to restrict every run to (default: all)"
     )
     report.set_defaults(handler=_report)
+
+    judge = commands.add_parser("judge", help="grade trajectories with an LLM judge (resumable)")
+    judge.add_argument("config", type=Path)
+    judge.add_argument("--workers", type=int, help="override judge.workers")
+    judge.add_argument("--limit", type=int, help="judge at most this many new trajectories")
+    judge.set_defaults(handler=_judge)
+
+    judge_report = commands.add_parser(
+        "judge-report", help="compare LLM-judge verdicts with the state-based verifiers"
+    )
+    judge_report.add_argument("runs", nargs="+", type=Path, help="judged run directories")
+    judge_report.add_argument(
+        "--judge", action="append", type=Path, required=True, help="judge output directory"
+    )
+    judge_report.add_argument("--out", type=Path, default=Path("results/judge"))
+    judge_report.add_argument("--families", help="comma-separated families to restrict to")
+    judge_report.set_defaults(handler=_judge_report)
 
     train_parser = commands.add_parser("train", help="LoRA fine-tuning on accepted trajectories")
     train_parser.add_argument("config", type=Path)
