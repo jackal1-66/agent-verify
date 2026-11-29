@@ -1,0 +1,23 @@
+# Base model on new instances of the held-out families (tasks/v1-seed1); the reference for the
+# fine-tuned models' fresh-heldout-* runs. Same samples and seed as every other evaluation.
+[run]
+name = "fresh-heldout-qwen3-4b"
+tasks_dir = "tasks/v1-seed1"
+output_dir = "runs/fresh-heldout-qwen3-4b"
+split = "main"
+families = ["cancel_event", "reminder_cleanup", "update_contact"]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 24
+
+[model]
+backend = "vllm"
+name = "Qwen/Qwen3-4B-Instruct-2507"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024

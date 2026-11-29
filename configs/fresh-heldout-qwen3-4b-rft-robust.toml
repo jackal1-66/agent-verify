@@ -1,0 +1,23 @@
+# New instances of the held-out families (tasks/v1-seed1), for heldout-qwen3-4b-rft-robust.
+# Together with the tasks/v1 run they give 120 held-out tasks instead of 60.
+[run]
+name = "fresh-heldout-qwen3-4b-rft-robust"
+tasks_dir = "tasks/v1-seed1"
+output_dir = "runs/fresh-heldout-qwen3-4b-rft-robust"
+split = "main"
+families = ["cancel_event", "reminder_cleanup", "update_contact"]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 24
+
+[model]
+backend = "vllm"
+name = "qwen3-4b-rft-robust"
+revision = "67ffdef0fe51b2c5033313f19899bbda270e30463d5c1071d2748dc3e0bc02ed"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024
