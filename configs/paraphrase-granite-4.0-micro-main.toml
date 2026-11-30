@@ -1,0 +1,23 @@
+# Paraphrased instructions (tasks/v5, generator version 5 = tasks/v1 plus a paraphrase
+# variant) on the main split: the original, the repeat control and the paraphrase only.
+[run]
+name = "paraphrase-granite-4.0-micro-main"
+tasks_dir = "tasks/v5"
+output_dir = "runs/paraphrase-granite-4.0-micro-main"
+split = "main"
+variants = ["original", "repeat", "paraphrase"]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 16
+
+[model]
+backend = "vllm"
+name = "ibm-granite/granite-4.0-micro"
+revision = "56111ae135df9c53a78c99028e7bc24035a9e979"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024
