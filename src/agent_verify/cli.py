@@ -84,6 +84,14 @@ def _train(args: argparse.Namespace) -> int:
     return 0
 
 
+def _grpo(args: argparse.Namespace) -> int:
+    from agent_verify.train.grpo import load_grpo_config, train_grpo
+
+    merged = train_grpo(load_grpo_config(args.config))
+    print(f"merged model written to {merged}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="agent-verify")
     parser.add_argument("--log-level", default="INFO")
@@ -147,6 +155,12 @@ def build_parser() -> argparse.ArgumentParser:
     train_parser = commands.add_parser("train", help="LoRA fine-tuning on accepted trajectories")
     train_parser.add_argument("config", type=Path)
     train_parser.set_defaults(handler=_train)
+
+    grpo = commands.add_parser(
+        "grpo", help="online RL with group-relative advantages (LoRA; starts its own vLLM)"
+    )
+    grpo.add_argument("config", type=Path)
+    grpo.set_defaults(handler=_grpo)
     return parser
 
 

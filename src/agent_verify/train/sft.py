@@ -267,15 +267,15 @@ def train(config: TrainConfig) -> Path:
     (out / "train_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     del model
     torch.cuda.empty_cache()
-    return merge(config, out / "adapter", out / "merged")
+    return merge(config.base_model, config.revision, out / "adapter", out / "merged")
 
 
-def merge(config: TrainConfig, adapter: Path, out: Path) -> Path:
+def merge(base_model: str, revision: str, adapter: Path, out: Path) -> Path:
     """Fold the LoRA correction into the base weights, so vLLM can serve a plain model."""
     base = AutoModelForCausalLM.from_pretrained(
-        config.base_model, revision=config.revision, torch_dtype=torch.float16
+        base_model, revision=revision, torch_dtype=torch.float16
     )
     merged = PeftModel.from_pretrained(base, str(adapter)).merge_and_unload()
     merged.save_pretrained(out, safe_serialization=True)
-    load_tokenizer(config.base_model, config.revision).save_pretrained(out)
+    load_tokenizer(base_model, revision).save_pretrained(out)
     return out

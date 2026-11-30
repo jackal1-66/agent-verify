@@ -1,0 +1,20 @@
+# Online RL (GRPO-style, LoRA) of Qwen3-4B with the strict verifier as the reward, on every
+# variant of the seven training families (tasks/v1, main split). The two GRPO configs differ
+# only in the reward. 60 iterations of 16 prompts x 8 rollouts; hyperparameters not tuned.
+name = "qwen3-4b-grpo-strict"
+tasks_dir = "tasks/v1"
+split = "main"
+reward = "strict"
+output_dir = "checkpoints/qwen3-4b-grpo-strict"
+base_model = "Qwen/Qwen3-4B-Instruct-2507"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+iterations = 60
+prompts_per_iteration = 16
+group_size = 8
+lora_rank = 16
+lora_alpha = 32
+learning_rate = 5e-5
+seed = 0
+# vLLM 0.9.2 fails to compile its LoRA kernels on the V100 (Triton "PassManager::run failed"),
+# so each iteration merges the adapter and restarts the server.
+serving = "merged"
