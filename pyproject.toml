@@ -66,6 +66,9 @@ explicit = true
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+agent_verify = ["py.typed", "tasks/data/*.jsonl"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

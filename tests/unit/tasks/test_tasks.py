@@ -80,7 +80,7 @@ def test_later_versions_only_state_the_two_contrast_policies(version: int) -> No
             assert b.instruction == expected
             assert b.model_copy(update={"instruction": a.instruction}) == a
     with pytest.raises(ValueError, match="generator version"):
-        build_task("cancel_event", 0, 0, version=5)
+        build_task("cancel_event", 0, 0, version=6)
 
 
 def test_version_4_adds_tool_failure_variants_to_version_1() -> None:

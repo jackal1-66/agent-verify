@@ -3,16 +3,24 @@
 import argparse
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from agent_verify.analysis.judge import write_judge_report
 from agent_verify.analysis.report import write_report
 from agent_verify.judge.runner import load_judge_config, make_judge_backend, run_judge
 from agent_verify.log import setup_logging
-from agent_verify.run.config import load_config
+from agent_verify.run.config import ModelSection, load_config
 from agent_verify.run.runner import make_backend, run
 from agent_verify.tasks.check import check_task
 from agent_verify.tasks.generate import GENERATOR_VERSION, generate
+from agent_verify.tasks.paraphrase import (
+    PARAPHRASE_FILE,
+    Paraphrase,
+    load_paraphrases,
+    paraphrase_task,
+    write_paraphrases,
+)
 from agent_verify.tasks.store import load_tasks, write_tasks
 
 
@@ -40,6 +48,34 @@ def _tasks_check(args: argparse.Namespace) -> int:
     per_family = Counter(t.family for t in tasks)
     print(f"checked {len(tasks)} tasks in {len(per_family)} families: {failures} problems")
     return 1 if failures else 0
+
+
+def _tasks_paraphrase(args: argparse.Namespace) -> int:
+    model = ModelSection(backend="vllm", name=args.model, revision=args.revision)
+    backend = make_backend(model)
+    tasks = load_tasks(args.dir)
+    written: list[Paraphrase] = []
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        for task, (found, rejected) in zip(
+            tasks,
+            pool.map(lambda t: paraphrase_task(t, backend, args.model, args.revision), tasks),
+            strict=True,
+        ):
+            for reason in rejected:
+                print(f"{task.id}: rejected: {reason}")
+            if found is None:
+                print(f"{task.id}: no acceptable paraphrase")
+            else:
+                written.append(found)
+    # Keep the review of a paraphrase the model wrote again word for word.
+    reviewed = load_paraphrases(args.out) if args.out.exists() else {}
+    for i, p in enumerate(written):
+        old = reviewed.get(p.task_id)
+        if old is not None and old.paraphrase == p.paraphrase:
+            written[i] = p.model_copy(update={"rejected": old.rejected})
+    write_paraphrases(args.out, written)
+    print(f"wrote {len(written)} paraphrases of {len(tasks)} tasks to {args.out}")
+    return 0
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -114,6 +150,15 @@ def build_parser() -> argparse.ArgumentParser:
     check = task_commands.add_parser("check", help="validate tasks and replay references")
     check.add_argument("--dir", type=Path, default=Path("tasks/v1"))
     check.set_defaults(handler=_tasks_check)
+
+    para = task_commands.add_parser(
+        "paraphrase", help="reword every original instruction with a served chat model"
+    )
+    para.add_argument("--dir", type=Path, default=Path("tasks/v1"))
+    para.add_argument("--out", type=Path, default=PARAPHRASE_FILE)
+    para.add_argument("--model", required=True, help="model name the server serves")
+    para.add_argument("--revision", required=True, help="the served model's revision")
+    para.set_defaults(handler=_tasks_paraphrase)
 
     run_parser = commands.add_parser("run", help="run a model on tasks (resumable)")
     run_parser.add_argument("config", type=Path)
