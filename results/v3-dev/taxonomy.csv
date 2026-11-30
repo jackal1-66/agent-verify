@@ -1,0 +1,3 @@
+model,success,format_error,infra_error,loop_or_step_limit,wrong_tool,collateral_change,hallucinated_entity,wrong_arguments,premature_stop
+Qwen/Qwen3-4B-Instruct-2507,24 (60.0),0 (0.0),0 (0.0),0 (0.0),0 (0.0),0 (0.0),0 (0.0),12 (30.0),4 (10.0)
+Qwen/Qwen3-4B-Instruct-2507,16 (40.0),0 (0.0),0 (0.0),0 (0.0),0 (0.0),0 (0.0),0 (0.0),12 (30.0),12 (30.0)
