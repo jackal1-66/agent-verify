@@ -37,3 +37,18 @@ done
     $(pooled fresh-qwen3-4b-rft-outcome-matched) --out results/fresh-vs-robust
 "$av" report runs/qwen3-4b-main runs/v2-qwen3-4b-main \
     --families create_reminder,message_contact --out results/v2
+# Held-out families on both instance sets (tasks/v1 and tasks/v1-seed1): 120 tasks.
+both() {  # both <run suffix>: the three seeds on tasks/v1, then on tasks/v1-seed1
+    echo "$(pooled heldout-qwen3-4b-rft-$1)+$(pooled fresh-heldout-qwen3-4b-rft-$1)"
+}
+"$av" report runs/qwen3-4b-main+runs/fresh-heldout-qwen3-4b \
+    $(both outcome) $(both robust) $(both outcome-matched) \
+    --families "$heldout" --out results/heldout-120
+"$av" report $(both robust) $(both outcome) $(both outcome-matched) \
+    --families "$heldout" --out results/heldout-120-vs-robust
+"$av" report runs/v1-qwen3-4b-dev runs/v3-qwen3-4b-dev --out results/v3-dev
+"$av" report runs/faults-qwen3-4b-main runs/faults-granite-4.0-micro-main --out results/faults
+for judge in qwen3-4b qwen3-8b; do
+    "$av" judge-report --judge runs/judge-$judge runs/qwen3-4b-main runs/granite-4.0-micro-main \
+        --out results/judge-$judge
+done

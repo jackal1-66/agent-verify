@@ -1,0 +1,4 @@
+family,"qwen3-4b-rft-robust (pooled over 3 runs, on 2 task sets)","qwen3-4b-rft-outcome (pooled over 3 runs, on 2 task sets)","qwen3-4b-rft-outcome-matched (pooled over 3 runs, on 2 task sets)"
+cancel_event,57 / 57 / 35,51 / 51 / 31,59 / 59 / 35
+reminder_cleanup,71 / 71 / 46,58 / 58 / 43,62 / 62 / 44
+update_contact,70 / 70 / 4,85 / 85 / 4,67 / 67 / 4
