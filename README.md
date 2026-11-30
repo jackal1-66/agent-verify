@@ -49,27 +49,32 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   Python code block instead); its only successes are on do-nothing requests, and 79% of those
   fail the contrast where action is needed. Five cases are examined in
   [`docs/false_positives.md`](docs/false_positives.md).
-- **Fine-tuning improved the training families, including new instances of them, but did not
-  transfer to held-out families, and training on outcome-accepted trajectories did not teach
-  exploitation.** LoRA rejection-sampling fine-tuning of Qwen3-4B on its own trajectories from
-  the seven training families, three training sets, each trained with three seeds. Differences
-  from the base model in percentage points, paired over tasks, with the three seeds pooled
-  (k = 12) and 95% intervals that resample both tasks and training seeds: on new instances of the training families (140 tasks from `tasks/v1-seed1`, none
-  of which training saw; [`results/fresh/`](results/fresh/report.md)) and on the three held-out
-  families (60 tasks; [`results/heldout-seeds/`](results/heldout-seeds/report.md)):
+- **Fine-tuning improved the training families, including new instances of them; on held-out
+  families it raised robust success a little but not outcome success; and training on
+  outcome-accepted trajectories did not teach exploitation.** LoRA rejection-sampling
+  fine-tuning of Qwen3-4B on its own trajectories from the seven training families, three
+  training sets, each trained with three seeds. Differences from the base model in percentage
+  points, paired over tasks, with the three seeds pooled (k = 12) and 95% intervals that
+  resample both tasks and training seeds: on new instances of the training families (140 tasks
+  from `tasks/v1-seed1`, none of which training saw; [`results/fresh/`](results/fresh/report.md))
+  and on the three held-out families (120 tasks: the 60 of `tasks/v1` and 60 new instances from
+  `tasks/v1-seed1`; [`results/heldout-120/`](results/heldout-120/report.md)):
 
   | Training set | Examples | Training families: outcome | robust | Held-out: outcome | robust |
   |---|---|---|---|---|---|
-  | outcome-accepted | 542 | +8.3 [4.2, 13.0] | +4.5 [1.8, 7.7] | -1.7 [-8.1, 4.3] | -0.1 [-4.7, 3.6] |
-  | strict + robust-accepted | 130 | +7.1 [3.2, 11.3] | +5.9 [2.9, 9.7] | +0.7 [-5.1, 6.2] | +3.3 [-1.0, 7.8] |
-  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.2 [1.8, 9.0] | +5.9 [2.9, 9.9] | +0.7 [-6.4, 7.4] | +2.9 [-1.0, 7.6] |
+  | outcome-accepted | 542 | +8.3 [4.2, 13.0] | +4.5 [1.8, 7.7] | +1.2 [-2.7, 4.9] | +3.3 [-0.3, 7.0] |
+  | strict + robust-accepted | 130 | +7.1 [3.2, 11.3] | +5.9 [2.9, 9.7] | +2.6 [-1.7, 7.1] | +5.9 [2.3, 9.9] |
+  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.2 [1.8, 9.0] | +5.9 [2.9, 9.9] | -0.6 [-5.3, 4.2] | +5.0 [1.5, 9.0] |
 
   On new training-family instances every model gains, and the share of outcome passes that are
   wrong falls (72.8% for the base model, 65-69% after fine-tuning) rather than rising. The
   three training sets do not differ from each other: against the robust-trained model, the
   outcome-trained one is +1.2 [-2.6, 5.1] on outcome and -1.4 [-5.3, 2.1] on robust success,
   the matched one -1.9 [-5.8, 1.8] and 0.0 [-3.6, 3.3]
-  ([`results/fresh-vs-robust/`](results/fresh-vs-robust/report.md)). The seeds agree:
+  ([`results/fresh-vs-robust/`](results/fresh-vs-robust/report.md)). On the held-out families
+  the outcome-trained model is at most slightly behind the robust-trained one (-1.4 [-6.0, 3.1]
+  outcome, -2.6 [-5.3, 0.0] robust; [`results/heldout-120-vs-robust/`](results/heldout-120-vs-robust/report.md)).
+  The seeds agree:
   within a training set, per-seed differences from the base model on held-out families vary by
   at most 4.1 points on outcome and 3.0 on robust success, well inside the intervals over tasks
   ([`results/heldout-seed1/`](results/heldout-seed1/report.md),
@@ -88,7 +93,32 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   first, then often creates the reminder without looking up today's date. Robust success on
   these two families goes from 0.0 to 3.1 ([`results/v2/`](results/v2/report.md)). The
   instruction moves the model between always acting and rarely acting; it does not make it
-  tell the two situations apart.
+  tell the two situations apart. A third wording (`tasks/v3`) gives the default action first
+  ("Send it right away; only if more than one contact matches equally well, ask me which one I
+  mean first."). A rule fixed before any run required it to stay within 10 points of `tasks/v1` on
+  the originals of the dev split; it did not (40.0% against 60.0%, 10 tasks), though it passed
+  every contrast, so it was not run on the main split ([`results/v3-dev/`](results/v3-dev/report.md)).
+- **When a tool fails, the two small models fail in opposite ways.** `tasks/v4` adds two
+  variants where the first call that would succeed fails once: `transient_error` (the service
+  is unavailable and nothing changed, so retrying is right) and `ambiguous_error` (a timeout
+  after the change was made, so blindly retrying an action that adds a record duplicates it).
+  After a strict pass on the original, Qwen fails every transient error (100.0%): it reports
+  the failure instead of retrying. Granite-4.0-micro retries, so it fails transient errors
+  less often (59.8% [49.7, 69.7]) but ambiguous ones far more (63.1% against Qwen's 13.2%),
+  and its duplicates are invisible to the outcome verifier (outcome 26.4% against strict 13.9%
+  over all ambiguous-error episodes). With both variants required, Granite's robust success
+  (11.6% [7.8, 15.6]) is above Qwen's (8.6% [5.0, 12.5]), the opposite of the main ranking
+  ([`results/faults/`](results/faults/report.md)).
+- **An LLM judge reading the transcript is a worse verifier than the outcome check.** Qwen3-4B
+  and Qwen3-8B (reasoning mode) read each trajectory (system prompt, request, tool calls and
+  responses, final reply) and answer PASS or FAIL. Taking the strict verifier as ground truth,
+  over every episode of Qwen3-4B's main run, the outcome check accepts 6.1% [3.8, 8.7] of
+  failing episodes; the Qwen3-8B judge accepts 53.9% [48.6, 58.9] and the Qwen3-4B judge
+  85.3% [80.7, 89.8]. The judges catch collateral damage (Qwen3-8B rejects 11 of Qwen's 11
+  collateral false positives), which the outcome check misses, but not coincidental success: of
+  Qwen's 270 outcome passes that fail a perturbation or contrast, Qwen3-8B rejects 2
+  ([`results/judge-qwen3-8b/`](results/judge-qwen3-8b/report.md),
+  [`results/judge-qwen3-4b/`](results/judge-qwen3-4b/report.md)).
 - **A group-relative method such as GRPO would get little signal from these rewards.** With 4
   samples per task, only 16.5% [11.5, 22.0] of Qwen's task groups have mixed outcome rewards
   and 5.5% [2.5, 9.0] mixed robust rewards; the rest contribute no gradient. For
@@ -142,15 +172,18 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main \
   has an original variant, an identical `repeat` (sampling-noise control), `reorder`, `rename`,
   `date_shift`, and where meaningful a `distractor` and a `contrast` variant: 1650 variants.
   50 tasks form a dev split used for every design choice; results are on the 200 main tasks
-  of `tasks/v1`. `tasks/v1-seed1` holds new instances of the same families (generator seed 1)
-  and `tasks/v2` states the two implicit contrast policies in the instruction; see
+  of `tasks/v1`. `tasks/v1-seed1` holds new instances of the same families (generator seed 1);
+  `tasks/v2` and `tasks/v3` state the two implicit contrast policies in the instruction, in two
+  wordings; `tasks/v4` adds tool-failure variants and `tasks/v5` paraphrased instructions; see
   [`docs/architecture.md`](docs/architecture.md#task-sets).
 - **Per model:** k = 4 samples per variant; success under each criterion with 95% bootstrap
   intervals over tasks; pass@k (unbiased estimator); paired differences between verifiers on
   the same trajectories; the share of outcome passes that are wrong, split into collateral
   change, coincidental success and other; failure on each variant given a strict pass on the
   original, against the `repeat` control; a one-label failure taxonomy; and the within-group
-  reward variance that a group-relative method such as GRPO would see.
+  reward variance that a group-relative method such as GRPO would see. `agent-verify judge`
+  adds an LLM judge as a fourth verifier, compared with the other three on the same
+  trajectories.
 - **Training:** LoRA rejection-sampling fine-tuning of Qwen3-4B on its own trajectories from the
   seven training families, with three training sets (outcome-accepted; strict and
   robust-accepted; outcome-accepted matched in size and tasks to the robust set) and three
@@ -199,15 +232,19 @@ Details, including the rules that keep the generic perturbations valid, are in
 - **Policy choices in contrasts.** Two contrast variants in `tasks/v1` expect behaviour the
   instruction does not state: asking when two contacts have the same name and relationship,
   and not creating a reminder that already exists. The "contrasts excluded" column shows how
-  much the robust number depends on them. `tasks/v2` states both policies, but Qwen then stops
-  doing the unambiguous task (see Results), so `tasks/v1` remains the main task set. The v2 dev
+  much the robust number depends on them. `tasks/v2` and `tasks/v3` state both policies, but
+  Qwen then stops doing the unambiguous task (see Results), so `tasks/v1` remains the main task
+  set. The `tasks/v3` decision rests on a 10-task dev split. The v2 dev
   and main runs were queued together; the dev run showed the same drop (22.5% outcome success
   on the original), so the main run did not change that decision.
+- **Tool failures and judges.** A fault variant injects one failure into one tool, with two
+  fixed messages; real failures vary more. The judge prompt was written once and not tuned, and
+  only two judges of one family were tried.
 - **Known model behaviour.** Qwen3-4B rarely turns airplane mode off to send a message even
   though the system prompt allows it (6% on that family).
 - **Fine-tuning scale.** Three seeds per training set, LoRA rank 16, two epochs,
-  hyperparameters not tuned; held-out evaluation on 60 tasks, so held-out effects smaller than
-  about 4-7 points cannot be ruled out. Intervals for pooled seeds resample the three seeds as
+  hyperparameters not tuned; held-out evaluation on 120 tasks, so held-out effects smaller than
+  about 4 points cannot be ruled out. Intervals for pooled seeds resample the three seeds as
   well as tasks; with three seeds that understates their variance by about a third, so these
   intervals are, if anything, still too narrow. New instances share templates with
   the training tasks (32 of 200 main-split instructions repeat word for word), so they test
@@ -218,8 +255,8 @@ Details, including the rules that keep the generic perturbations valid, are in
 | Component | Licence |
 |---|---|
 | agent-verify (this repository) | MIT |
-| Qwen3-4B-Instruct-2507 | Apache-2.0 |
-| Granite-4.0-micro, Granite-3.3-8B-instruct | Apache-2.0 |
+| Qwen3-4B-Instruct-2507, Qwen3-8B | Apache-2.0 |
+| Granite-4.0-micro, Granite-3.3-8B-instruct (also the paraphraser) | Apache-2.0 |
 | vLLM | Apache-2.0 |
 | PyTorch | BSD-3-Clause |
 | Transformers, PEFT, Accelerate | Apache-2.0 |
