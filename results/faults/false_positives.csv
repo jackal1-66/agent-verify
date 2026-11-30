@@ -1,0 +1,3 @@
+model,outcome passes,collateral,coincidental,other,total
+Qwen/Qwen3-4B-Instruct-2507,417,"2.6 [0.2, 5.6] (11)","79.9 [72.2, 87.3] (333)","1.0 [0.0, 2.3] (4)","83.5 [76.3, 90.2]"
+ibm-granite/granite-4.0-micro,261,"3.4 [0.8, 7.4] (9)","57.9 [48.1, 67.8] (151)","3.1 [0.0, 7.0] (8)","64.4 [55.0, 73.9]"

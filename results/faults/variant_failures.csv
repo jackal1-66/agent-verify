@@ -1,0 +1,3 @@
+model,ambiguous_error,repeat,transient_error
+Qwen/Qwen3-4B-Instruct-2507,"13.2 [8.1, 18.7]","8.7 [5.8, 12.0]","100.0 [100.0, 100.0]"
+ibm-granite/granite-4.0-micro,"63.1 [54.3, 72.8]","20.9 [15.3, 27.3]","59.8 [49.7, 69.7]"
