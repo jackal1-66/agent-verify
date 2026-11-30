@@ -1,0 +1,4 @@
+variant,Qwen/Qwen3-4B-Instruct-2507,ibm-granite/granite-4.0-micro
+original,51.7 / 49.9,32.8 / 30.5
+paraphrase,52.4 / 51.0,32.7 / 29.4
+repeat,51.9 / 49.6,34.6 / 33.0

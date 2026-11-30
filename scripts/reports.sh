@@ -48,6 +48,8 @@ both() {  # both <run suffix>: the three seeds on tasks/v1, then on tasks/v1-see
     --families "$heldout" --out results/heldout-120-vs-robust
 "$av" report runs/v1-qwen3-4b-dev runs/v3-qwen3-4b-dev --out results/v3-dev
 "$av" report runs/faults-qwen3-4b-main runs/faults-granite-4.0-micro-main --out results/faults
+"$av" report runs/paraphrase-qwen3-4b-main runs/paraphrase-granite-4.0-micro-main \
+    --out results/paraphrase
 for judge in qwen3-4b qwen3-8b; do
     "$av" judge-report --judge runs/judge-$judge runs/qwen3-4b-main runs/granite-4.0-micro-main \
         --out results/judge-$judge

@@ -1,0 +1,11 @@
+family,Qwen/Qwen3-4B-Instruct-2507,ibm-granite/granite-4.0-micro
+airplane_message,8 / 8 / 8,18 / 18 / 11
+cancel_event,45 / 45 / 44,10 / 10 / 10
+create_reminder,40 / 40 / 26,29 / 29 / 24
+forward_event_details,28 / 28 / 18,5 / 2 / 0
+message_contact,98 / 98 / 89,79 / 79 / 57
+noop_or_refuse,100 / 86 / 78,91 / 81 / 64
+reminder_cleanup,61 / 61 / 34,1 / 0 / 0
+reschedule_event,21 / 16 / 12,8 / 0 / 0
+schedule_event,41 / 41 / 32,21 / 21 / 18
+update_contact,76 / 76 / 71,66 / 65 / 50

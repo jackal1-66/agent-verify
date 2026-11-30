@@ -1,0 +1,2 @@
+model,shared tasks,outcome,strict,robust
+ibm-granite/granite-4.0-micro,200,"-19.0 [-24.5, -13.6]","-19.4 [-25.0, -14.1]","-17.8 [-23.0, -12.6]"
