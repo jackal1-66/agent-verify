@@ -109,6 +109,14 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   over all ambiguous-error episodes). With both variants required, Granite's robust success
   (11.6% [7.8, 15.6]) is above Qwen's (8.6% [5.0, 12.5]), the opposite of the main ranking
   ([`results/faults/`](results/faults/report.md)).
+- **Rewording an instruction changes which tasks succeed, not how many.** `tasks/v5` adds a
+  paraphrase of each original, written by Granite-3.3-8B-instruct, checked to keep every
+  name, number and checked string, and then read: 21 of 203 changed what is asked and were
+  removed, leaving 182. Qwen's success on paraphrases equals that on originals (52.4% against
+  51.7% outcome), but after a strict pass on the original it fails the paraphrase 25.7%
+  [17.1, 35.2] of the time, against 8.3% for an identical repeat; for Granite-4.0-micro, 32.4%
+  against 20.9% ([`results/paraphrase/`](results/paraphrase/report.md)). Template wording is
+  a source of variance that a single phrasing per task hides.
 - **An LLM judge reading the transcript is a worse verifier than the outcome check.** Qwen3-4B
   and Qwen3-8B (reasoning mode) read each trajectory (system prompt, request, tool calls and
   responses, final reply) and answer PASS or FAIL. Taking the strict verifier as ground truth,
@@ -222,7 +230,10 @@ Details, including the rules that keep the generic perturbations valid, are in
 
 - **Simulated environment.** Tools, records and the clock are a deterministic simulation;
   real APIs have latency, partial failures and side effects that are not modelled. Instructions
-  are generated from templates, so their wording is less varied than real requests.
+  are generated from templates, so their wording is less varied than real requests; the
+  paraphrases add one rewording per task, reviewed by one reader. Their automatic check
+  treats a capitalised word that opens a later sentence ("Please ...") as a name to keep,
+  which rejected some acceptable paraphrases; 68 of 250 tasks have none.
 - **Small models, one GPU.** All models were served in float16 on one V100 with vLLM 0.9.2,
   without prefix caching, with each model's own tool-call format (hermes). Three models are
   too few to say anything about model size or family in general. Phi-4-mini-instruct was tried
