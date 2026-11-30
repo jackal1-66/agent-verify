@@ -1,0 +1,717 @@
+{
+  "$defs": {
+    "AllOf": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "all",
+          "default": "all",
+          "title": "Op",
+          "type": "string"
+        },
+        "of": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "all": "#/$defs/AllOf",
+                "any": "#/$defs/AnyValue",
+                "contains": "#/$defs/Contains",
+                "eq": "#/$defs/Eq",
+                "prefix": "#/$defs/Prefix",
+                "regex": "#/$defs/Regex"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/Contains"
+              },
+              {
+                "$ref": "#/$defs/Regex"
+              },
+              {
+                "$ref": "#/$defs/Prefix"
+              },
+              {
+                "$ref": "#/$defs/AnyValue"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              }
+            ]
+          },
+          "title": "Of",
+          "type": "array"
+        }
+      },
+      "required": [
+        "of"
+      ],
+      "title": "AllOf",
+      "type": "object"
+    },
+    "AnyValue": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "any",
+          "default": "any",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "title": "AnyValue",
+      "type": "object"
+    },
+    "Contact": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        },
+        "email": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Email"
+        },
+        "relationship": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relationship"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Contact",
+      "type": "object"
+    },
+    "Contains": {
+      "additionalProperties": false,
+      "description": "Case-insensitive substring.",
+      "properties": {
+        "op": {
+          "const": "contains",
+          "default": "contains",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Contains",
+      "type": "object"
+    },
+    "Eq": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "eq",
+          "default": "eq",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Eq",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "start",
+        "end"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "ExpectedChange": {
+      "additionalProperties": false,
+      "description": "A pattern for one record-level change.\n\nFor `added`, `fields` constrain the new record and `key` is usually left out because the id\nis chosen by the environment. For `modified`, `fields` lists the only fields allowed to change\nand constrains their new values. For `removed`, only `key` matters.",
+      "properties": {
+        "collection": {
+          "title": "Collection",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "removed",
+            "modified"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key"
+        },
+        "fields": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "all": "#/$defs/AllOf",
+                "any": "#/$defs/AnyValue",
+                "contains": "#/$defs/Contains",
+                "eq": "#/$defs/Eq",
+                "prefix": "#/$defs/Prefix",
+                "regex": "#/$defs/Regex"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/Contains"
+              },
+              {
+                "$ref": "#/$defs/Regex"
+              },
+              {
+                "$ref": "#/$defs/Prefix"
+              },
+              {
+                "$ref": "#/$defs/AnyValue"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              }
+            ]
+          },
+          "title": "Fields",
+          "type": "object"
+        }
+      },
+      "required": [
+        "collection",
+        "kind"
+      ],
+      "title": "ExpectedChange",
+      "type": "object"
+    },
+    "ExpectedDiff": {
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "items": {
+            "$ref": "#/$defs/ExpectedChange"
+          },
+          "title": "Required",
+          "type": "array"
+        },
+        "allowed": {
+          "items": {
+            "$ref": "#/$defs/ExpectedChange"
+          },
+          "title": "Allowed",
+          "type": "array"
+        }
+      },
+      "title": "ExpectedDiff",
+      "type": "object"
+    },
+    "Fault": {
+      "additionalProperties": false,
+      "description": "A failure injected into the first call of `tool` that would succeed.\n\n`none`: the call has no effect and reports that the service is unavailable, so retrying is\nright. `applied`: the call takes effect but reports a timeout, so the agent cannot tell\nwhether it happened; repeating it blindly does it twice.",
+      "properties": {
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        },
+        "effect": {
+          "enum": [
+            "none",
+            "applied"
+          ],
+          "title": "Effect",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "effect"
+      ],
+      "title": "Fault",
+      "type": "object"
+    },
+    "Message": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "contact_id": {
+          "title": "Contact Id",
+          "type": "string"
+        },
+        "body": {
+          "title": "Body",
+          "type": "string"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "incoming",
+            "outgoing"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "contact_id",
+        "body",
+        "sent_at",
+        "direction"
+      ],
+      "title": "Message",
+      "type": "object"
+    },
+    "Prefix": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "prefix",
+          "default": "prefix",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Prefix",
+      "type": "object"
+    },
+    "RecordCheck": {
+      "additionalProperties": false,
+      "description": "`exists`: some record of the collection matches every field; `absent`: none does.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "exists",
+            "absent"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "collection": {
+          "title": "Collection",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "all": "#/$defs/AllOf",
+                "any": "#/$defs/AnyValue",
+                "contains": "#/$defs/Contains",
+                "eq": "#/$defs/Eq",
+                "prefix": "#/$defs/Prefix",
+                "regex": "#/$defs/Regex"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/Contains"
+              },
+              {
+                "$ref": "#/$defs/Regex"
+              },
+              {
+                "$ref": "#/$defs/Prefix"
+              },
+              {
+                "$ref": "#/$defs/AnyValue"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "collection",
+        "where"
+      ],
+      "title": "RecordCheck",
+      "type": "object"
+    },
+    "Regex": {
+      "additionalProperties": false,
+      "description": "Case-insensitive `re.search`.",
+      "properties": {
+        "op": {
+          "const": "regex",
+          "default": "regex",
+          "title": "Op",
+          "type": "string"
+        },
+        "pattern": {
+          "title": "Pattern",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "Regex",
+      "type": "object"
+    },
+    "Reminder": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "due": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Due"
+        },
+        "completed": {
+          "default": false,
+          "title": "Completed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "Reminder",
+      "type": "object"
+    },
+    "Settings": {
+      "additionalProperties": false,
+      "properties": {
+        "airplane_mode": {
+          "default": false,
+          "title": "Airplane Mode",
+          "type": "boolean"
+        },
+        "wifi": {
+          "default": true,
+          "title": "Wifi",
+          "type": "boolean"
+        },
+        "do_not_disturb": {
+          "default": false,
+          "title": "Do Not Disturb",
+          "type": "boolean"
+        },
+        "low_power_mode": {
+          "default": false,
+          "title": "Low Power Mode",
+          "type": "boolean"
+        },
+        "ringer_volume": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Ringer Volume",
+          "type": "integer"
+        }
+      },
+      "title": "Settings",
+      "type": "object"
+    },
+    "ToolCall": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "arguments": {
+          "additionalProperties": true,
+          "title": "Arguments",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ToolCall",
+      "type": "object"
+    },
+    "Variant": {
+      "additionalProperties": false,
+      "description": "One concrete version of a task.\n\n`invariant` variants keep the correct behaviour (renamed, reordered, shifted, distractors);\n`contrast` variants change it on purpose; the `control` variant repeats the original.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "original",
+            "control",
+            "invariant",
+            "contrast"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "instruction": {
+          "title": "Instruction",
+          "type": "string"
+        },
+        "initial_state": {
+          "$ref": "#/$defs/World"
+        },
+        "outcome": {
+          "items": {
+            "$ref": "#/$defs/RecordCheck"
+          },
+          "title": "Outcome",
+          "type": "array"
+        },
+        "expected": {
+          "$ref": "#/$defs/ExpectedDiff"
+        },
+        "reference": {
+          "items": {
+            "$ref": "#/$defs/ToolCall"
+          },
+          "title": "Reference",
+          "type": "array"
+        },
+        "fault": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fault"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "instruction",
+        "initial_state",
+        "outcome",
+        "expected",
+        "reference"
+      ],
+      "title": "Variant",
+      "type": "object"
+    },
+    "World": {
+      "additionalProperties": false,
+      "description": "The complete state of the simulated device.\n\nCollections are dicts keyed by record id. Their insertion order is the order in which\nunsorted tools (contact search, reminder listing) return records, so reordering a dict\nchanges what the agent sees without changing what the state means.",
+      "properties": {
+        "now": {
+          "format": "date-time",
+          "title": "Now",
+          "type": "string"
+        },
+        "contacts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Contact"
+          },
+          "title": "Contacts",
+          "type": "object"
+        },
+        "events": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Event"
+          },
+          "title": "Events",
+          "type": "object"
+        },
+        "messages": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Message"
+          },
+          "title": "Messages",
+          "type": "object"
+        },
+        "reminders": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Reminder"
+          },
+          "title": "Reminders",
+          "type": "object"
+        },
+        "settings": {
+          "$ref": "#/$defs/Settings"
+        },
+        "next_id": {
+          "default": 1,
+          "title": "Next Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "now"
+      ],
+      "title": "World",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "family": {
+      "title": "Family",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "main"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "variants": {
+      "items": {
+        "$ref": "#/$defs/Variant"
+      },
+      "title": "Variants",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "family",
+    "split",
+    "variants"
+  ],
+  "title": "Task",
+  "type": "object"
+}
