@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- `agent-verify grpo`: online RL (GRPO-style, LoRA) with the outcome or the strict verifier as
+  the reward, resumable per iteration; results for both rewards on new instances of the
+  training families and on the held-out families.
+- An LLM judge as a fourth verifier: `agent-verify judge` and `judge-report`, with results for
+  Qwen3-4B and Qwen3-8B as judges.
+- Tool-failure variants (generator version 4, `tasks/v4`): a transient error that should be
+  retried and an ambiguous error whose action already took effect.
+- Paraphrased instructions (generator version 5, `tasks/v5`), checked automatically and
+  reviewed; rejected paraphrases are kept with the reason and add no variant.
+- `tasks/v3`, stating the contrast policies with the default action first; dev-split results.
+- Held-out results on 120 tasks (the held-out families of `tasks/v1` and `tasks/v1-seed1`),
+  with intervals that resample training seeds as well as tasks.
+- `scripts/reports.sh`, which regenerates every directory under `results/`.
+
+### Changed
+
+- `report` concatenates runs on different task sets and reports success by variant.
+- Requests without tools send no tool fields to the server.
+- The README fine-tuning results use the 120 held-out tasks.
+
 ## [0.2.0] - 2026-11-25
 
 ### Added
