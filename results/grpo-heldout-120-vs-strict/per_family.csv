@@ -1,0 +1,4 @@
+family,qwen3-4b-grpo-strict (on 2 task sets),qwen3-4b-grpo-outcome (on 2 task sets),qwen3-4b-rft-robust (on 2 task sets)
+cancel_event,76 / 76 / 65,79 / 79 / 68,57 / 57 / 34
+reminder_cleanup,75 / 75 / 36,61 / 61 / 38,66 / 66 / 45
+update_contact,100 / 100 / 5,100 / 100 / 37,74 / 74 / 5

@@ -54,3 +54,15 @@ for judge in qwen3-4b qwen3-8b; do
     "$av" judge-report --judge runs/judge-$judge runs/qwen3-4b-main runs/granite-4.0-micro-main \
         --out results/judge-$judge
 done
+# GRPO (one training seed per reward), against RFT on the robust set (seed 0), on the same evals.
+grpo() {  # grpo <run suffix>: held-out families on tasks/v1, then on tasks/v1-seed1
+    echo "runs/heldout-qwen3-4b-$1+runs/fresh-heldout-qwen3-4b-$1"
+}
+"$av" report runs/qwen3-4b-main+runs/fresh-heldout-qwen3-4b $(grpo grpo-outcome) \
+    $(grpo grpo-strict) $(grpo rft-robust) --families "$heldout" --out results/grpo-heldout-120
+"$av" report $(grpo grpo-strict) $(grpo grpo-outcome) $(grpo rft-robust) \
+    --families "$heldout" --out results/grpo-heldout-120-vs-strict
+"$av" report runs/fresh-qwen3-4b runs/fresh-qwen3-4b-grpo-{outcome,strict} \
+    runs/fresh-qwen3-4b-rft-robust --out results/grpo-fresh
+"$av" report runs/fresh-qwen3-4b-grpo-strict runs/fresh-qwen3-4b-grpo-outcome \
+    runs/fresh-qwen3-4b-rft-robust --out results/grpo-fresh-vs-strict

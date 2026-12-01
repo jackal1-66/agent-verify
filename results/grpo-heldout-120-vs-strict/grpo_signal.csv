@@ -1,0 +1,4 @@
+model,mixed groups: outcome,mixed groups: strict,mixed groups: robust,variance: outcome,variance: strict,variance: robust
+qwen3-4b-grpo-strict (on 2 task sets),"21.7 [14.2, 29.2]","21.7 [14.2, 29.2]","20.8 [14.2, 28.3]","4.4 [2.9, 6.0]","4.4 [2.9, 6.0]","4.1 [2.7, 5.5]"
+qwen3-4b-grpo-outcome (on 2 task sets),"18.3 [11.7, 25.0]","18.3 [11.7, 25.0]","25.0 [17.5, 32.5]","3.8 [2.3, 5.3]","3.8 [2.3, 5.3]","4.8 [3.4, 6.4]"
+qwen3-4b-rft-robust (on 2 task sets),"25.8 [18.3, 34.2]","25.8 [18.3, 34.2]","12.5 [6.7, 19.2]","5.3 [3.8, 7.0]","5.3 [3.8, 7.0]","2.8 [1.5, 4.2]"

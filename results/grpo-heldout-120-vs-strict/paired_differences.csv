@@ -1,0 +1,4 @@
+model,outcome - strict,strict - robust
+qwen3-4b-grpo-strict (on 2 task sets),"0.0 [0.0, 0.0]","48.1 [40.8, 55.4]"
+qwen3-4b-grpo-outcome (on 2 task sets),"0.0 [0.0, 0.0]","32.9 [26.2, 39.8]"
+qwen3-4b-rft-robust (on 2 task sets),"0.0 [0.0, 0.0]","37.7 [30.4, 44.8]"

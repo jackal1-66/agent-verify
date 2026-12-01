@@ -1,0 +1,4 @@
+model,shared tasks,outcome,strict,robust
+qwen3-4b-grpo-outcome (on 2 task sets),120,"16.9 [9.6, 24.2]","16.9 [9.6, 24.2]","24.8 [16.9, 32.7]"
+qwen3-4b-grpo-strict (on 2 task sets),120,"20.2 [13.3, 27.5]","20.2 [13.3, 27.5]","12.9 [5.6, 20.0]"
+qwen3-4b-rft-robust (on 2 task sets),120,"2.5 [-2.9, 7.9]","2.5 [-2.9, 7.9]","5.6 [1.5, 10.2]"

@@ -1,0 +1,5 @@
+model,success,format_error,infra_error,loop_or_step_limit,wrong_tool,collateral_change,hallucinated_entity,wrong_arguments,premature_stop
+Qwen/Qwen3-4B-Instruct-2507 (on 2 task sets),304 (63.3),0 (0.0),0 (0.0),0 (0.0),55 (11.5),0 (0.0),0 (0.0),3 (0.6),118 (24.6)
+qwen3-4b-grpo-outcome (on 2 task sets),385 (80.2),0 (0.0),0 (0.0),1 (0.2),0 (0.0),0 (0.0),0 (0.0),0 (0.0),94 (19.6)
+qwen3-4b-grpo-strict (on 2 task sets),401 (83.5),3 (0.6),0 (0.0),0 (0.0),0 (0.0),0 (0.0),0 (0.0),4 (0.8),72 (15.0)
+qwen3-4b-rft-robust (on 2 task sets),316 (65.8),0 (0.0),0 (0.0),0 (0.0),54 (11.2),0 (0.0),0 (0.0),0 (0.0),110 (22.9)

@@ -1,0 +1,8 @@
+variant,qwen3-4b-grpo-strict (on 2 task sets),qwen3-4b-grpo-outcome (on 2 task sets),qwen3-4b-rft-robust (on 2 task sets)
+original,83.5 / 83.5,80.2 / 80.2,65.8 / 65.8
+contrast,58.1 / 56.7,66.9 / 65.4,70.6 / 66.5
+date_shift,82.3 / 82.3,80.0 / 80.0,64.8 / 64.8
+distractor,78.3 / 78.3,69.0 / 69.0,69.8 / 69.8
+rename,84.2 / 84.2,78.3 / 78.3,69.0 / 69.0
+reorder,83.3 / 82.7,80.0 / 80.0,66.5 / 66.5
+repeat,84.8 / 84.8,80.0 / 80.0,69.0 / 69.0
