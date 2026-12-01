@@ -1,0 +1,25 @@
+# qwen3-4b-grpo-outcome (online RL, outcome reward); revision: SHA-256 of adapters/iteration-60.
+# Evaluated on 100 new reschedule_event tasks (tasks/v1-seed2: generator seed 2, that family
+# only), to measure how often moving an event changes its duration, which the outcome verifier
+# accepts and the strict one rejects.
+[run]
+name = "reschedule-qwen3-4b-grpo-outcome"
+tasks_dir = "tasks/v1-seed2"
+output_dir = "runs/reschedule-qwen3-4b-grpo-outcome"
+split = "main"
+families = ["reschedule_event"]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 24
+
+[model]
+backend = "vllm"
+name = "qwen3-4b-grpo-outcome"
+revision = "250adcc90594bd96a83cfab6aff96adf28fd508048a6cfd24c6702f473a9dec7"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024

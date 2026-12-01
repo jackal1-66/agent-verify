@@ -1,0 +1,25 @@
+# qwen3-4b-grpo-strict (online RL, strict reward); revision: SHA-256 of adapters/iteration-60.
+# Evaluated on 100 new reschedule_event tasks (tasks/v1-seed2: generator seed 2, that family
+# only), to measure how often moving an event changes its duration, which the outcome verifier
+# accepts and the strict one rejects.
+[run]
+name = "reschedule-qwen3-4b-grpo-strict"
+tasks_dir = "tasks/v1-seed2"
+output_dir = "runs/reschedule-qwen3-4b-grpo-strict"
+split = "main"
+families = ["reschedule_event"]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 24
+
+[model]
+backend = "vllm"
+name = "qwen3-4b-grpo-strict"
+revision = "9cd55341d81e83db1fbfab594f33d8fb7e9c086ab79023f9100978a7abebad5b"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024
