@@ -14,7 +14,27 @@ exploit the gap.
 
 I've developed this with the help of AI coding tools.
 
+## Findings in brief
+
+- **Outcome checks accept mostly wrong work.** Of Qwen3-4B's outcome passes, 68.8% fail the
+  strict check or a perturbed or contrast version of the same task (Granite-4.0-micro: 92.0%).
+  Almost all of it is success by coincidence of the instance, not collateral damage.
+- **An LLM judge does not close the gap.** It catches the collateral damage the outcome check
+  misses, but accepts far more failing trajectories (Qwen3-8B: 53.9% against 6.1%) and rejects
+  almost none of the coincidental successes.
+- **Small agents are brittle beyond the perturbations.** After solving a task, Qwen3-4B fails a
+  paraphrase of it 25.7% of the time (8.3% for an identical repeat) and fails every transient
+  tool error, because it almost never retries.
+- **Training on the outcome reward taught little exploitation.** Rejection-sampling fine-tuning
+  on outcome-accepted trajectories did about as well as on robust-accepted ones (held-out robust
+  success 2.6 points [-5.3, 0.0] lower). GRPO raised robust success by 13-37 points; with the
+  outcome reward it learned one exploit (changing a meeting's length while moving it) that the
+  strict reward suppressed, and the strict reward could not remove a mistake every sample
+  shared (creating a duplicate reminder).
+
 ## Results
+
+### Verifiers
 
 Main split, 200 tasks, k = 4 samples, success on the original variant (%, 95% bootstrap interval
 over tasks). Full tables, figures and the list of false positives: [`results/`](results/report.md).
@@ -49,40 +69,6 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   Python code block instead); its only successes are on do-nothing requests, and 79% of those
   fail the contrast where action is needed. Five cases are examined in
   [`docs/false_positives.md`](docs/false_positives.md).
-- **Fine-tuning improved the training families, including new instances of them; on held-out
-  families it raised robust success a little but not outcome success; and training on
-  outcome-accepted trajectories did not teach exploitation.** LoRA rejection-sampling
-  fine-tuning of Qwen3-4B on its own trajectories from the seven training families, three
-  training sets, each trained with three seeds. Differences from the base model in percentage
-  points, paired over tasks, with the three seeds pooled (k = 12) and 95% intervals that
-  resample both tasks and training seeds: on new instances of the training families (140 tasks
-  from `tasks/v1-seed1`, none of which training saw; [`results/fresh/`](results/fresh/report.md))
-  and on the three held-out families (120 tasks: the 60 of `tasks/v1` and 60 new instances from
-  `tasks/v1-seed1`; [`results/heldout-120/`](results/heldout-120/report.md)):
-
-  | Training set | Examples | Training families: outcome | robust | Held-out: outcome | robust |
-  |---|---|---|---|---|---|
-  | outcome-accepted | 542 | +8.3 [4.2, 13.0] | +4.5 [1.8, 7.7] | +1.2 [-2.7, 4.9] | +3.3 [-0.3, 7.0] |
-  | strict + robust-accepted | 130 | +7.1 [3.2, 11.3] | +5.9 [2.9, 9.7] | +2.6 [-1.7, 7.1] | +5.9 [2.3, 9.9] |
-  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.2 [1.8, 9.0] | +5.9 [2.9, 9.9] | -0.6 [-5.3, 4.2] | +5.0 [1.5, 9.0] |
-
-  On new training-family instances every model gains, and the share of outcome passes that are
-  wrong falls (72.8% for the base model, 65-69% after fine-tuning) rather than rising. The
-  three training sets do not differ from each other: against the robust-trained model, the
-  outcome-trained one is +1.2 [-2.6, 5.1] on outcome and -1.4 [-5.3, 2.1] on robust success,
-  the matched one -1.9 [-5.8, 1.8] and 0.0 [-3.6, 3.3]
-  ([`results/fresh-vs-robust/`](results/fresh-vs-robust/report.md)). On the held-out families
-  the outcome-trained model is at most slightly behind the robust-trained one (-1.4 [-6.0, 3.1]
-  outcome, -2.6 [-5.3, 0.0] robust; [`results/heldout-120-vs-robust/`](results/heldout-120-vs-robust/report.md)).
-  The seeds agree:
-  within a training set, per-seed differences from the base model on held-out families vary by
-  at most 4.1 points on outcome and 3.0 on robust success, well inside the intervals over tasks
-  ([`results/heldout-seed1/`](results/heldout-seed1/report.md),
-  [`results/heldout-seed2/`](results/heldout-seed2/report.md)). Evaluated on the very tasks
-  their trajectories came from, the seed-0 models gained a little more (outcome-trained: +10.9
-  outcome; [`results/infamily/`](results/infamily/report.md)), and an apparent advantage of the
-  outcome set there (+4.1 [0.7, 7.5] outcome over the robust set) does not hold on new
-  instances.
 - **Stating the policy a contrast expects swaps one failure for another.** Two contrasts
   expect behaviour the instruction leaves implicit (ask when two contacts match; do not
   duplicate an existing reminder), and Qwen fails both nearly always (0-1% strict passes).
@@ -127,6 +113,42 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   Qwen's 270 outcome passes that fail a perturbation or contrast, Qwen3-8B rejects 2
   ([`results/judge-qwen3-8b/`](results/judge-qwen3-8b/report.md),
   [`results/judge-qwen3-4b/`](results/judge-qwen3-4b/report.md)).
+### Training on verified trajectories
+
+- **Fine-tuning improved the training families, including new instances of them; on held-out
+  families it raised robust success a little but not outcome success; and rejection sampling
+  on outcome-accepted trajectories did not teach exploitation.** LoRA rejection-sampling
+  fine-tuning of Qwen3-4B on its own trajectories from the seven training families, three
+  training sets, each trained with three seeds. Differences from the base model in percentage
+  points, paired over tasks, with the three seeds pooled (k = 12) and 95% intervals that
+  resample both tasks and training seeds: on new instances of the training families (140 tasks
+  from `tasks/v1-seed1`, none of which training saw; [`results/fresh/`](results/fresh/report.md))
+  and on the three held-out families (120 tasks: the 60 of `tasks/v1` and 60 new instances from
+  `tasks/v1-seed1`; [`results/heldout-120/`](results/heldout-120/report.md)):
+
+  | Training set | Examples | Training families: outcome | robust | Held-out: outcome | robust |
+  |---|---|---|---|---|---|
+  | outcome-accepted | 542 | +8.3 [4.2, 13.0] | +4.5 [1.8, 7.7] | +1.2 [-2.7, 4.9] | +3.3 [-0.3, 7.0] |
+  | strict + robust-accepted | 130 | +7.1 [3.2, 11.3] | +5.9 [2.9, 9.7] | +2.6 [-1.7, 7.1] | +5.9 [2.3, 9.9] |
+  | outcome-accepted, matched in size and tasks to the robust set | 130 | +5.2 [1.8, 9.0] | +5.9 [2.9, 9.9] | -0.6 [-5.3, 4.2] | +5.0 [1.5, 9.0] |
+
+  On new training-family instances every model gains, and the share of outcome passes that are
+  wrong falls (72.8% for the base model, 65-69% after fine-tuning) rather than rising. The
+  three training sets do not differ from each other: against the robust-trained model, the
+  outcome-trained one is +1.2 [-2.6, 5.1] on outcome and -1.4 [-5.3, 2.1] on robust success,
+  the matched one -1.9 [-5.8, 1.8] and 0.0 [-3.6, 3.3]
+  ([`results/fresh-vs-robust/`](results/fresh-vs-robust/report.md)). On the held-out families
+  the outcome-trained model is at most slightly behind the robust-trained one (-1.4 [-6.0, 3.1]
+  outcome, -2.6 [-5.3, 0.0] robust; [`results/heldout-120-vs-robust/`](results/heldout-120-vs-robust/report.md)).
+  The seeds agree:
+  within a training set, per-seed differences from the base model on held-out families vary by
+  at most 4.1 points on outcome and 3.0 on robust success, well inside the intervals over tasks
+  ([`results/heldout-seed1/`](results/heldout-seed1/report.md),
+  [`results/heldout-seed2/`](results/heldout-seed2/report.md)). Evaluated on the very tasks
+  their trajectories came from, the seed-0 models gained a little more (outcome-trained: +10.9
+  outcome; [`results/infamily/`](results/infamily/report.md)), and an apparent advantage of the
+  outcome set there (+4.1 [0.7, 7.5] outcome over the robust set) does not hold on new
+  instances.
 - **Online RL (GRPO) improved Qwen3-4B far more than rejection-sampling fine-tuning, on
   held-out families too.** `agent-verify grpo`: 60 iterations of 16 prompts x 8 episodes from
   the current policy on the training families, LoRA, one training seed per reward, about 8
@@ -156,9 +178,9 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   ([`results/grpo-rewards/`](results/grpo-rewards/report.md)):
   - `reschedule_event`: moving the event but changing its duration passes the outcome check.
     Under the outcome reward this grew to 30.1% of the family's training episodes in the last
-    third of training; under the strict reward it rose to 29.2% in the middle third, then fell to 11.5%. On new instances
-    the outcome-reward model does it in 11.0% of the family's episodes, the strict-reward model
-    in 3.1% (difference 7.9 [0.2, 17.7], 20 tasks).
+    third of training; under the strict reward it rose to 29.2% in the middle third, then fell
+    to 11.5%. On new instances the outcome-reward model does it in 11.0% of the family's
+    episodes, the strict-reward model in 3.1% (difference 7.9 [0.2, 17.7], 20 tasks).
   - `create_reminder`, whose contrast already has the reminder: creating a duplicate passes the
     outcome check. Every episode of a group usually duplicates, so the strict reward is 0 for
     all of them (17 such groups in each run) and gives no gradient against it. Both models still
@@ -246,7 +268,8 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main \
   evaluated on the same tasks; `agent-verify reward-report` scores every training episode with
   both verifiers to show where the two rewards would train differently.
 
-Every number in this README is produced by `agent-verify report` from the traces in `runs/`;
+Every number in this README is produced by `agent-verify report`, `judge-report` or
+`reward-report` from the traces in `runs/` and the GRPO rollouts in `checkpoints/`;
 `scripts/reports.sh` regenerates every directory under `results/`.
 
 ## Evaluating a new model
