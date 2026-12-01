@@ -148,17 +148,35 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   Groups with mixed rewards, which the base model's report put at 16.5% of tasks (4 samples,
   temperature 0.7), were 24% (outcome) and 30% (strict) of training groups (8 samples,
   temperature 1); the training reward rose from 0.47 to 0.85.
-- **Rewarding with the strict verifier instead of the outcome verifier did not reduce
-  exploitation; the two GRPO models differ mainly on one held-out contrast.** On the training
-  families they are level (outcome reward minus strict reward: +2.9 [-0.2, 6.1] outcome, +1.4
-  [-3.6, 6.2] robust; [`results/grpo-fresh-vs-strict/`](results/grpo-fresh-vs-strict/report.md)).
-  On the held-out families the outcome-reward model is 3.3 points [-6.7, 0.0] behind on outcome
-  and 11.9 [6.7, 17.5] ahead on robust success
+- **The outcome and strict rewards rarely disagree, so they trained similar models; where they
+  disagree, the outcome reward taught a small exploit and the strict reward could not remove
+  another.** Scored with both verifiers, the training episodes disagree in 5.8% (outcome-reward
+  run) and 4.9% (strict-reward run) of cases, and only 86 and 80 of 960 groups would have been
+  trained differently under the other reward, almost all in two families
+  ([`results/grpo-rewards/`](results/grpo-rewards/report.md)):
+  - `reschedule_event`: moving the event but changing its duration passes the outcome check.
+    Under the outcome reward this grew to 30.1% of the family's training episodes in the last
+    third of training; under the strict reward it rose to 29.2% in the middle third, then fell to 11.5%. On new instances
+    the outcome-reward model does it in 11.0% of the family's episodes, the strict-reward model
+    in 3.1% (difference 7.9 [0.2, 17.7], 20 tasks).
+  - `create_reminder`, whose contrast already has the reminder: creating a duplicate passes the
+    outcome check. Every episode of a group usually duplicates, so the strict reward is 0 for
+    all of them (17 such groups in each run) and gives no gradient against it. Both models still
+    duplicate on nearly every contrast.
+
+  Otherwise the two models are level on the training families (outcome reward minus strict
+  reward: +2.9 [-0.2, 6.1] outcome, +1.4 [-3.6, 6.2] robust;
+  [`results/grpo-fresh-vs-strict/`](results/grpo-fresh-vs-strict/report.md)). On the held-out
+  families the outcome-reward model is 3.3 points [-6.7, 0.0] behind on outcome and 11.9 [6.7,
+  17.5] ahead on robust success
   ([`results/grpo-heldout-120-vs-strict/`](results/grpo-heldout-120-vs-strict/report.md)),
-  almost all of it on `update_contact`, whose contrast has two contacts with the requested
-  relationship: the outcome-reward model leaves both unchanged in 59 of 160 episodes,
-  the base model in 33, the strict-reward model in 8. With one training run per reward, this
-  may be a property of the run rather than of the reward.
+  almost all on `update_contact`, whose contrast is ambiguous (two contacts with the requested
+  relationship) and where its robust success is 37% against 5% (base model 3%;
+  [`results/grpo-heldout-120/`](results/grpo-heldout-120/report.md)). That gap is most likely
+  a difference between two training runs rather than an effect of the reward: the rewards
+  agreed on the matching training contrast (`message_contact`: 2 and 1 groups trained
+  differently), and a gap in the other direction appears on `schedule_event`, where they also
+  hardly ever disagreed (outcome passes that fail strict on new instances: 3.9% against 7.9%).
 
 ## Installation
 
@@ -225,7 +243,8 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main \
   seeds each, evaluated on new instances of the training families and on the three held-out
   families. `agent-verify report a+b+c` pools the seeds of a training set into one model.
   `agent-verify grpo` trains online with the outcome or the strict verifier as the reward,
-  evaluated on the same tasks.
+  evaluated on the same tasks; `agent-verify reward-report` scores every training episode with
+  both verifiers to show where the two rewards would train differently.
 
 Every number in this README is produced by `agent-verify report` from the traces in `runs/`;
 `scripts/reports.sh` regenerates every directory under `results/`.
@@ -289,7 +308,8 @@ Details, including the rules that keep the generic perturbations valid, are in
   intervals are, if anything, still too narrow. New instances share templates with
   the training tasks (32 of 200 main-split instructions repeat word for word), so they test
   new states and names more than new wording. GRPO was trained once per reward with
-  untuned hyperparameters, so its intervals cover tasks but not training runs.
+  untuned hyperparameters, so its intervals cover tasks but not training runs, and differences
+  between the two GRPO models where the rewards agree are differences between runs.
 
 ## Licences
 

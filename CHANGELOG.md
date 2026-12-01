@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `agent-verify reward-report`: both verifiers on every GRPO training episode (disagreements,
+  groups the rewards train differently, groups the strict reward cannot train), and per-family
+  outcome passes that fail strict in evaluation runs; `results/grpo-rewards/`.
+
+### Changed
+
+- The README attributes the two GRPO models' held-out difference to the training runs rather
+  than the reward, and reports the one exploit the outcome reward taught.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

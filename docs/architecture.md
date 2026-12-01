@@ -172,6 +172,11 @@ equal rewards carry no signal, which is what the report's "mixed groups" column 
 trainer starts its own vLLM server and loads each new adapter into it (or, with
 `serving = "merged"`, merges and restarts the server); every iteration is checkpointed, so a
 stopped run resumes. The final adapter is merged for evaluation like the fine-tuned models.
+`agent-verify reward-report` reads the recorded rollouts (`rollouts.jsonl`, one trace per
+training episode, its `revision` the iteration that sampled it) and scores each with both
+verifiers: how often they disagree, which groups the two rewards would train differently, and
+*blind* groups, where every episode passes outcome and fails strict, so the strict reward is
+0 throughout and cannot train the model away from the behaviour it rejects.
 
 ## Failure handling in the agent loop
 
