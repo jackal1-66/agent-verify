@@ -127,11 +127,38 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   Qwen's 270 outcome passes that fail a perturbation or contrast, Qwen3-8B rejects 2
   ([`results/judge-qwen3-8b/`](results/judge-qwen3-8b/report.md),
   [`results/judge-qwen3-4b/`](results/judge-qwen3-4b/report.md)).
-- **A group-relative method such as GRPO would get little signal from these rewards.** With 4
-  samples per task, only 16.5% [11.5, 22.0] of Qwen's task groups have mixed outcome rewards
-  and 5.5% [2.5, 9.0] mixed robust rewards; the rest contribute no gradient. For
-  Granite-4.0-micro the figures are 27.5% and 6.5%; Granite-3.3-8B has no task with mixed
-  outcome rewards.
+- **Online RL (GRPO) improved Qwen3-4B far more than rejection-sampling fine-tuning, on
+  held-out families too.** `agent-verify grpo`: 60 iterations of 16 prompts x 8 episodes from
+  the current policy on the training families, LoRA, one training seed per reward, about 8
+  hours each on the V100. Differences from the base model, paired over tasks (k = 4), on new
+  instances of the training families (140 tasks; [`results/grpo-fresh/`](results/grpo-fresh/report.md))
+  and the 120 held-out tasks ([`results/grpo-heldout-120/`](results/grpo-heldout-120/report.md)),
+  with the seed-0 RFT model trained on the robust set for comparison:
+
+  | Model | Training families: outcome | robust | Held-out: outcome | robust |
+  |---|---|---|---|---|
+  | GRPO, outcome reward | +36.4 [28.6, 44.5] | +36.8 [28.6, 45.0] | +16.9 [9.6, 24.2] | +24.8 [16.9, 32.7] |
+  | GRPO, strict reward | +33.6 [25.7, 41.6] | +35.4 [27.3, 43.8] | +20.2 [13.3, 27.5] | +12.9 [5.6, 20.0] |
+  | RFT, robust set (seed 0) | +8.9 [4.8, 13.2] | +8.0 [4.3, 12.1] | +2.5 [-2.9, 7.9] | +5.6 [1.5, 10.2] |
+
+  The share of outcome passes that are wrong falls from 72.8% to 41-42% on the training
+  families and from 64.5% to 41.0% (outcome reward) and 57.6% (strict reward) on the held-out
+  ones. The comparison with RFT is not matched in compute: GRPO sampled 7,680 training episodes
+  from its own improving policy, RFT trained on 130 selected trajectories of the base model.
+  Groups with mixed rewards, which the base model's report put at 16.5% of tasks (4 samples,
+  temperature 0.7), were 24% (outcome) and 30% (strict) of training groups (8 samples,
+  temperature 1); the training reward rose from 0.47 to 0.85.
+- **Rewarding with the strict verifier instead of the outcome verifier did not reduce
+  exploitation; the two GRPO models differ mainly on one held-out contrast.** On the training
+  families they are level (outcome reward minus strict reward: +2.9 [-0.2, 6.1] outcome, +1.4
+  [-3.6, 6.2] robust; [`results/grpo-fresh-vs-strict/`](results/grpo-fresh-vs-strict/report.md)).
+  On the held-out families the outcome-reward model is 3.3 points [-6.7, 0.0] behind on outcome
+  and 11.9 [6.7, 17.5] ahead on robust success
+  ([`results/grpo-heldout-120-vs-strict/`](results/grpo-heldout-120-vs-strict/report.md)),
+  almost all of it on `update_contact`, whose contrast has two contacts with the requested
+  relationship: the outcome-reward model leaves both unchanged in 59 of 160 episodes,
+  the base model in 33, the strict-reward model in 8. With one training run per reward, this
+  may be a property of the run rather than of the reward.
 
 ## Installation
 
@@ -197,6 +224,8 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main \
   robust-accepted; outcome-accepted matched in size and tasks to the robust set) and three
   seeds each, evaluated on new instances of the training families and on the three held-out
   families. `agent-verify report a+b+c` pools the seeds of a training set into one model.
+  `agent-verify grpo` trains online with the outcome or the strict verifier as the reward,
+  evaluated on the same tasks.
 
 Every number in this README is produced by `agent-verify report` from the traces in `runs/`;
 `scripts/reports.sh` regenerates every directory under `results/`.
@@ -259,7 +288,8 @@ Details, including the rules that keep the generic perturbations valid, are in
   well as tasks; with three seeds that understates their variance by about a third, so these
   intervals are, if anything, still too narrow. New instances share templates with
   the training tasks (32 of 200 main-split instructions repeat word for word), so they test
-  new states and names more than new wording.
+  new states and names more than new wording. GRPO was trained once per reward with
+  untuned hyperparameters, so its intervals cover tasks but not training runs.
 
 ## Licences
 
