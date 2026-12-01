@@ -8,6 +8,7 @@ from pathlib import Path
 
 from agent_verify.analysis.judge import write_judge_report
 from agent_verify.analysis.report import write_report
+from agent_verify.analysis.rewards import write_reward_report
 from agent_verify.judge.runner import load_judge_config, make_judge_backend, run_judge
 from agent_verify.log import setup_logging
 from agent_verify.run.config import ModelSection, load_config
@@ -111,6 +112,13 @@ def _judge_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _reward_report(args: argparse.Namespace) -> int:
+    evals = [[Path(part) for part in spec.split("+")] for spec in args.eval or []]
+    write_reward_report(args.training, evals, args.out)
+    print(f"wrote {args.out / 'report.md'}")
+    return 0
+
+
 def _train(args: argparse.Namespace) -> int:
     # Imported here: torch and peft are an optional extra (`pip install agent-verify[train]`).
     from agent_verify.train.sft import load_train_config, train
@@ -196,6 +204,18 @@ def build_parser() -> argparse.ArgumentParser:
     judge_report.add_argument("--out", type=Path, default=Path("results/judge"))
     judge_report.add_argument("--families", help="comma-separated families to restrict to")
     judge_report.set_defaults(handler=_judge_report)
+
+    rewards = commands.add_parser(
+        "reward-report", help="where the outcome and strict rewards disagree in GRPO training"
+    )
+    rewards.add_argument("training", nargs="+", type=Path, help="GRPO output directories")
+    rewards.add_argument(
+        "--eval",
+        action="append",
+        help="an evaluation run to compare (repeatable; join directories with '+' as in report)",
+    )
+    rewards.add_argument("--out", type=Path, default=Path("results/rewards"))
+    rewards.set_defaults(handler=_reward_report)
 
     train_parser = commands.add_parser("train", help="LoRA fine-tuning on accepted trajectories")
     train_parser.add_argument("config", type=Path)

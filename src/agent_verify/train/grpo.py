@@ -45,6 +45,7 @@ from transformers import AutoModelForCausalLM
 from agent_verify.agent.backend import SamplingParams
 from agent_verify.agent.loop import derive_seed, run_episode
 from agent_verify.agent.vllm import VLLMBackend
+from agent_verify.analysis.rewards import CONFIG_FILE, ROLLOUTS_FILE
 from agent_verify.analysis.score import score
 from agent_verify.env.diff import diff
 from agent_verify.env.toolbox import default_registry
@@ -67,7 +68,6 @@ from agent_verify.train.sft import (
 
 logger = logging.getLogger(__name__)
 
-ROLLOUTS_FILE = "rollouts.jsonl"
 LOG_FILE = "grpo_log.jsonl"
 STATE_FILE = "state.json"
 
@@ -282,7 +282,7 @@ def train_grpo(config: GRPOConfig) -> Path:
     """Run (or resume) training; returns the merged final model's directory."""
     out = config.output_dir
     out.mkdir(parents=True, exist_ok=True)
-    (out / "config.json").write_text(config.model_dump_json(indent=2) + "\n")
+    (out / CONFIG_FILE).write_text(config.model_dump_json(indent=2) + "\n")
     state = json.loads((out / STATE_FILE).read_text()) if (out / STATE_FILE).exists() else {}
     start = int(state.get("iteration", 0))
     torch.manual_seed(config.seed)
