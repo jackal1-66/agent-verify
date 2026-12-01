@@ -26,13 +26,15 @@ from agent_verify.tasks.store import load_tasks, write_tasks
 
 
 def _tasks_generate(args: argparse.Namespace) -> int:
-    tasks = generate(per_family=args.per_family, seed=args.seed, version=args.generator_version)
+    families = args.families.split(",") if args.families else None
+    tasks = generate(args.per_family, args.seed, args.generator_version, families)
     write_tasks(
         args.out,
         tasks,
         seed=args.seed,
         per_family=args.per_family,
         generator_version=args.generator_version,
+        families=families,
     )
     variants = sum(len(t.variants) for t in tasks)
     print(f"wrote {len(tasks)} tasks ({variants} variants) to {args.out}")
@@ -154,6 +156,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=GENERATOR_VERSION,
         help="reproduce task files written by an older generator (1 for tasks/v1)",
     )
+    gen.add_argument("--families", help="comma-separated families to generate (default: all)")
     gen.set_defaults(handler=_tasks_generate)
     check = task_commands.add_parser("check", help="validate tasks and replay references")
     check.add_argument("--dir", type=Path, default=Path("tasks/v1"))

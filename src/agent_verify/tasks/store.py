@@ -16,6 +16,8 @@ class Manifest(BaseModel):
     generator_version: int
     seed: int
     per_family: int
+    families: list[str] | None = None
+    """The families generated, if not all of them."""
     files: dict[str, str]
     """File name to SHA-256 of its contents."""
 
@@ -31,6 +33,7 @@ def write_tasks(
     seed: int,
     per_family: int,
     generator_version: int = GENERATOR_VERSION,
+    families: list[str] | None = None,
 ) -> Manifest:
     directory.mkdir(parents=True, exist_ok=True)
     by_family: dict[str, list[Task]] = defaultdict(list)
@@ -46,9 +49,13 @@ def write_tasks(
         generator_version=generator_version,
         seed=seed,
         per_family=per_family,
+        families=families,
         files=files,
     )
-    (directory / "manifest.json").write_text(manifest.model_dump_json(indent=2) + "\n")
+    # Without `families` when all were generated, so older manifests are reproduced exactly.
+    (directory / "manifest.json").write_text(
+        manifest.model_dump_json(indent=2, exclude_none=True) + "\n"
+    )
     schema = Task.model_json_schema()
     (directory / "schema.json").write_text(json.dumps(schema, indent=2) + "\n")
     return manifest

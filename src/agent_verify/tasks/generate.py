@@ -1,6 +1,7 @@
 """Generate tasks from seeds: family variants plus the generic perturbations."""
 
 import random
+from collections.abc import Sequence
 
 from agent_verify.tasks.families import FAMILIES
 from agent_verify.tasks.paraphrase import load_paraphrases
@@ -88,5 +89,18 @@ def paraphrased(original: Variant, task_id: str, seed: int) -> list[Variant]:
     ]
 
 
-def generate(per_family: int, seed: int, version: int = GENERATOR_VERSION) -> list[Task]:
-    return [build_task(f, i, seed, version) for f in FAMILIES for i in range(per_family)]
+def generate(
+    per_family: int,
+    seed: int,
+    version: int = GENERATOR_VERSION,
+    families: Sequence[str] | None = None,
+) -> list[Task]:
+    """`per_family` tasks of every family, or only of `families` (each task is the same either
+    way, since its random state depends only on the seed, family and index)."""
+    chosen = list(FAMILIES) if families is None else list(families)
+    unknown = sorted(set(chosen) - set(FAMILIES))
+    if unknown:
+        raise ValueError(f"unknown families: {', '.join(unknown)}")
+    return [
+        build_task(f, i, seed, version) for f in FAMILIES if f in chosen for i in range(per_family)
+    ]

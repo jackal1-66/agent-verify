@@ -53,20 +53,26 @@ def test_task_validation_rejects_malformed_tasks() -> None:
 TASKS_ROOT = Path(__file__).resolve().parents[3] / "tasks"
 
 
-@pytest.mark.parametrize("directory", ["v1", "v1-seed1", "v2", "v3", "v4"])
+@pytest.mark.parametrize("directory", ["v1", "v1-seed1", "v1-seed2", "v2", "v3", "v4"])
 def test_committed_task_sets_are_reproduced_by_their_generator(
     directory: str, tmp_path: Path
 ) -> None:
     committed = Manifest.model_validate_json((TASKS_ROOT / directory / "manifest.json").read_text())
-    tasks = generate(committed.per_family, committed.seed, committed.generator_version)
+    tasks = generate(
+        committed.per_family, committed.seed, committed.generator_version, committed.families
+    )
     again = write_tasks(
         tmp_path,
         tasks,
         seed=committed.seed,
         per_family=committed.per_family,
         generator_version=committed.generator_version,
+        families=committed.families,
     )
     assert again == committed
+    assert (tmp_path / "manifest.json").read_bytes() == (
+        TASKS_ROOT / directory / "manifest.json"
+    ).read_bytes()
 
 
 @pytest.mark.parametrize("version", [2, 3])
@@ -111,3 +117,11 @@ def test_check_flags_a_fault_that_never_fires() -> None:
     variants = [broken if v.name == "transient_error" else v for v in task.variants]
     problems = check_task(task.model_copy(update={"variants": variants}))
     assert any("did not fire" in p for p in problems)
+
+
+def test_generating_some_families_gives_the_same_tasks() -> None:
+    some = generate(per_family=3, seed=2, version=1, families=["reschedule_event"])
+    every = generate(per_family=3, seed=2, version=1)
+    assert some == [t for t in every if t.family == "reschedule_event"]
+    with pytest.raises(ValueError, match="unknown families: nope"):
+        generate(per_family=1, seed=0, families=["nope"])
