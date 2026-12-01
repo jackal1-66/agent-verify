@@ -66,3 +66,7 @@ grpo() {  # grpo <run suffix>: held-out families on tasks/v1, then on tasks/v1-s
     runs/fresh-qwen3-4b-rft-robust --out results/grpo-fresh
 "$av" report runs/fresh-qwen3-4b-grpo-strict runs/fresh-qwen3-4b-grpo-outcome \
     runs/fresh-qwen3-4b-rft-robust --out results/grpo-fresh-vs-strict
+# Both verifiers on every GRPO training episode; evaluation differences from the strict-reward model.
+"$av" reward-report checkpoints/qwen3-4b-grpo-{outcome,strict} \
+    --eval runs/fresh-qwen3-4b-grpo-strict --eval runs/fresh-qwen3-4b-grpo-outcome \
+    --eval runs/fresh-qwen3-4b --out results/grpo-rewards

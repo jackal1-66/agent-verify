@@ -1,0 +1,3 @@
+run,reward,episodes,outcome and strict disagree,groups,mixed: outcome,mixed: strict,groups the rewards train differently
+qwen3-4b-grpo-outcome,outcome,7680,445/7680 (5.8),960,228/960 (23.8),261/960 (27.2),86/960 (9.0)
+qwen3-4b-grpo-strict,strict,7680,373/7680 (4.9),960,265/960 (27.6),286/960 (29.8),80/960 (8.3)

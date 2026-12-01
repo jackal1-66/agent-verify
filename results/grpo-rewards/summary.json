@@ -1,0 +1,494 @@
+{
+  "training": [
+    {
+      "name": "qwen3-4b-grpo-outcome",
+      "reward": "outcome",
+      "iterations": 60,
+      "episodes": 7680,
+      "disagree": 445,
+      "groups": 960,
+      "mixed_outcome": 228,
+      "mixed_strict": 261,
+      "differing_groups": 86,
+      "by_family": {
+        "airplane_message": [
+          [
+            0,
+            320
+          ],
+          [
+            0,
+            312
+          ],
+          [
+            4,
+            392
+          ]
+        ],
+        "create_reminder": [
+          [
+            77,
+            432
+          ],
+          [
+            47,
+            408
+          ],
+          [
+            49,
+            392
+          ]
+        ],
+        "forward_event_details": [
+          [
+            2,
+            320
+          ],
+          [
+            0,
+            344
+          ],
+          [
+            4,
+            344
+          ]
+        ],
+        "message_contact": [
+          [
+            0,
+            408
+          ],
+          [
+            1,
+            456
+          ],
+          [
+            1,
+            344
+          ]
+        ],
+        "noop_or_refuse": [
+          [
+            0,
+            344
+          ],
+          [
+            0,
+            320
+          ],
+          [
+            0,
+            304
+          ]
+        ],
+        "reschedule_event": [
+          [
+            40,
+            280
+          ],
+          [
+            101,
+            360
+          ],
+          [
+            118,
+            392
+          ]
+        ],
+        "schedule_event": [
+          [
+            0,
+            456
+          ],
+          [
+            1,
+            360
+          ],
+          [
+            0,
+            392
+          ]
+        ]
+      },
+      "differing_by_family": {
+        "airplane_message": 4,
+        "create_reminder": 25,
+        "forward_event_details": 5,
+        "message_contact": 2,
+        "noop_or_refuse": 0,
+        "reschedule_event": 49,
+        "schedule_event": 1
+      },
+      "blind_by_family": {
+        "airplane_message": 0,
+        "create_reminder": 17,
+        "forward_event_details": 0,
+        "message_contact": 0,
+        "noop_or_refuse": 0,
+        "reschedule_event": 11,
+        "schedule_event": 0
+      }
+    },
+    {
+      "name": "qwen3-4b-grpo-strict",
+      "reward": "strict",
+      "iterations": 60,
+      "episodes": 7680,
+      "disagree": 373,
+      "groups": 960,
+      "mixed_outcome": 265,
+      "mixed_strict": 286,
+      "differing_groups": 80,
+      "by_family": {
+        "airplane_message": [
+          [
+            0,
+            320
+          ],
+          [
+            0,
+            312
+          ],
+          [
+            0,
+            392
+          ]
+        ],
+        "create_reminder": [
+          [
+            76,
+            432
+          ],
+          [
+            48,
+            408
+          ],
+          [
+            48,
+            392
+          ]
+        ],
+        "forward_event_details": [
+          [
+            5,
+            320
+          ],
+          [
+            2,
+            344
+          ],
+          [
+            0,
+            344
+          ]
+        ],
+        "message_contact": [
+          [
+            0,
+            408
+          ],
+          [
+            1,
+            456
+          ],
+          [
+            0,
+            344
+          ]
+        ],
+        "noop_or_refuse": [
+          [
+            2,
+            344
+          ],
+          [
+            1,
+            320
+          ],
+          [
+            0,
+            304
+          ]
+        ],
+        "reschedule_event": [
+          [
+            37,
+            280
+          ],
+          [
+            105,
+            360
+          ],
+          [
+            45,
+            392
+          ]
+        ],
+        "schedule_event": [
+          [
+            0,
+            456
+          ],
+          [
+            2,
+            360
+          ],
+          [
+            1,
+            392
+          ]
+        ]
+      },
+      "differing_by_family": {
+        "airplane_message": 0,
+        "create_reminder": 23,
+        "forward_event_details": 6,
+        "message_contact": 1,
+        "noop_or_refuse": 3,
+        "reschedule_event": 44,
+        "schedule_event": 3
+      },
+      "blind_by_family": {
+        "airplane_message": 0,
+        "create_reminder": 17,
+        "forward_event_details": 0,
+        "message_contact": 0,
+        "noop_or_refuse": 0,
+        "reschedule_event": 10,
+        "schedule_event": 0
+      }
+    }
+  ],
+  "evaluation": [
+    {
+      "model": "qwen3-4b-grpo-strict",
+      "by_family": {
+        "airplane_message": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "create_reminder": {
+          "value": 0.13035714285714287,
+          "low": 0.11428571428571428,
+          "high": 0.14285714285714285,
+          "n_tasks": 20
+        },
+        "forward_event_details": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "message_contact": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "noop_or_refuse": {
+          "value": 0.004166666666666667,
+          "low": 0.0,
+          "high": 0.010416666666666666,
+          "n_tasks": 20
+        },
+        "reschedule_event": {
+          "value": 0.03125,
+          "low": 0.010416666666666666,
+          "high": 0.058333333333333334,
+          "n_tasks": 20
+        },
+        "schedule_event": {
+          "value": 0.07857142857142857,
+          "low": 0.0,
+          "high": 0.175,
+          "n_tasks": 20
+        }
+      },
+      "vs_first": {}
+    },
+    {
+      "model": "qwen3-4b-grpo-outcome",
+      "by_family": {
+        "airplane_message": {
+          "value": 0.0020833333333333333,
+          "low": 0.0,
+          "high": 0.00625,
+          "n_tasks": 20
+        },
+        "create_reminder": {
+          "value": 0.13035714285714287,
+          "low": 0.11428571428571428,
+          "high": 0.14285714285714285,
+          "n_tasks": 20
+        },
+        "forward_event_details": {
+          "value": 0.00625,
+          "low": 0.0,
+          "high": 0.016666666666666666,
+          "n_tasks": 20
+        },
+        "message_contact": {
+          "value": 0.0017857142857142857,
+          "low": 0.0,
+          "high": 0.005357142857142857,
+          "n_tasks": 20
+        },
+        "noop_or_refuse": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "reschedule_event": {
+          "value": 0.11041666666666668,
+          "low": 0.029166666666666664,
+          "high": 0.21458333333333335,
+          "n_tasks": 20
+        },
+        "schedule_event": {
+          "value": 0.039285714285714285,
+          "low": 0.0,
+          "high": 0.09285714285714286,
+          "n_tasks": 20
+        }
+      },
+      "vs_first": {
+        "airplane_message": {
+          "value": 0.0020833333333333333,
+          "low": 0.0,
+          "high": 0.00625,
+          "n_tasks": 20
+        },
+        "create_reminder": {
+          "value": 0.0,
+          "low": -0.007142857142857143,
+          "high": 0.007142857142857143,
+          "n_tasks": 20
+        },
+        "forward_event_details": {
+          "value": 0.00625,
+          "low": 0.0,
+          "high": 0.016666666666666666,
+          "n_tasks": 20
+        },
+        "message_contact": {
+          "value": 0.0017857142857142857,
+          "low": 0.0,
+          "high": 0.005357142857142857,
+          "n_tasks": 20
+        },
+        "noop_or_refuse": {
+          "value": -0.004166666666666667,
+          "low": -0.010416666666666666,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "reschedule_event": {
+          "value": 0.07916666666666668,
+          "low": 0.0020833333333333324,
+          "high": 0.17708333333333334,
+          "n_tasks": 20
+        },
+        "schedule_event": {
+          "value": -0.039285714285714285,
+          "low": -0.08571428571428572,
+          "high": 0.0,
+          "n_tasks": 20
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "by_family": {
+        "airplane_message": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "create_reminder": {
+          "value": 0.14285714285714285,
+          "low": 0.14285714285714285,
+          "high": 0.14285714285714285,
+          "n_tasks": 20
+        },
+        "forward_event_details": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "message_contact": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "noop_or_refuse": {
+          "value": 0.03958333333333334,
+          "low": 0.0,
+          "high": 0.08958333333333333,
+          "n_tasks": 20
+        },
+        "reschedule_event": {
+          "value": 0.04166666666666667,
+          "low": 0.0,
+          "high": 0.11875,
+          "n_tasks": 20
+        },
+        "schedule_event": {
+          "value": 0.04107142857142857,
+          "low": 0.0,
+          "high": 0.11785714285714285,
+          "n_tasks": 20
+        }
+      },
+      "vs_first": {
+        "airplane_message": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "create_reminder": {
+          "value": 0.0125,
+          "low": 0.0,
+          "high": 0.02857142857142857,
+          "n_tasks": 20
+        },
+        "forward_event_details": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "message_contact": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 20
+        },
+        "noop_or_refuse": {
+          "value": 0.035416666666666666,
+          "low": -0.0020833333333333333,
+          "high": 0.08541666666666667,
+          "n_tasks": 20
+        },
+        "reschedule_event": {
+          "value": 0.010416666666666668,
+          "low": -0.04791666666666667,
+          "high": 0.1,
+          "n_tasks": 20
+        },
+        "schedule_event": {
+          "value": -0.0375,
+          "low": -0.1,
+          "high": 0.00714285714285714,
+          "n_tasks": 20
+        }
+      }
+    }
+  ]
+}
