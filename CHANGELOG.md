@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows
 - `agent-verify audit sample` and `audit report`: a blind manual check of the strict
   verifier's labels. `audit/` holds a 60-episode sheet from the Qwen3-4B and
   Granite-4.0-micro main runs (seed 0), in four strata.
+- GRPO with an LLM judge's verdict as the reward (`reward = "judge"`, `judge_config`): each
+  iteration swaps the GPU between the policy server, the judge and the trainer, and records
+  the verdicts next to the rollouts; `configs/grpo-qwen3-4b-judge.toml` uses the Qwen3-8B judge.
 
 ## [0.3.1] - 2026-12-02
 

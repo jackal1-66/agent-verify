@@ -1,0 +1,22 @@
+# Online RL (GRPO-style, LoRA) of Qwen3-4B with the Qwen3-8B judge's verdict as the reward
+# (configs/judge-qwen3-8b.toml: same prompt and sampling as the judge results). Otherwise the
+# same as the outcome and strict GRPO configs. Each iteration swaps the GPU between the policy
+# server, the judge server and the trainer.
+name = "qwen3-4b-grpo-judge"
+tasks_dir = "tasks/v1"
+split = "main"
+reward = "judge"
+output_dir = "checkpoints/qwen3-4b-grpo-judge"
+base_model = "Qwen/Qwen3-4B-Instruct-2507"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+iterations = 60
+prompts_per_iteration = 16
+group_size = 8
+lora_rank = 16
+lora_alpha = 32
+learning_rate = 5e-5
+seed = 0
+# vLLM 0.9.2 fails to compile its LoRA kernels on the V100 (Triton "PassManager::run failed"),
+# so each iteration merges the adapter and restarts the server.
+serving = "merged"
+judge_config = "configs/judge-qwen3-8b.toml"

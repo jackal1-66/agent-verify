@@ -5,7 +5,8 @@ Each iteration:
 1. draws prompts (variants of training-family tasks: originals, perturbations and contrasts);
 2. runs `group_size` episodes of each in the simulated phone, sampling from the current policy
    served by vLLM;
-3. rewards each trajectory with one verifier on its own variant (`outcome` or `strict`);
+3. rewards each trajectory with one verifier on its own variant (`outcome` or `strict`), or with
+   an LLM judge's verdict on its transcript (`judge`);
 4. takes one policy-gradient step on the assistant tokens, weighting each trajectory by its
    advantage, its reward minus the mean reward of its group. A group whose rewards are all equal
    has zero advantage and contributes nothing, which is why the report's "mixed groups" column
@@ -19,6 +20,11 @@ The trainer owns the vLLM server. With `serving = "lora"` the server loads each 
 run time; with `"merged"` (for GPUs where vLLM's LoRA kernels do not run) the adapter is merged
 into the base weights and the server restarted. Every iteration is checkpointed, and a stopped
 run resumes from the last one.
+
+With the judge reward (merged serving only), each iteration stops the policy server, moves the
+trainer's weights to the CPU, serves the judge on the GPU to grade the iteration's rollouts with
+the same prompt and sampling as `agent-verify judge`, then stops it and trains. The verdicts are
+recorded next to the rollouts; a trajectory the judge gives no verdict for gets reward 0.
 """
 
 import json
@@ -38,7 +44,7 @@ from typing import Literal
 import httpx
 import torch
 from peft import LoraConfig, PeftModel, get_peft_model
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from torch.amp.grad_scaler import GradScaler
 from transformers import AutoModelForCausalLM
 
@@ -49,6 +55,7 @@ from agent_verify.analysis.rewards import CONFIG_FILE, ROLLOUTS_FILE
 from agent_verify.analysis.score import score
 from agent_verify.env.diff import diff
 from agent_verify.env.toolbox import default_registry
+from agent_verify.judge.runner import JudgeConfig, Judgment, judge_record, load_judge_config
 from agent_verify.log import fields
 from agent_verify.run.provenance import code_version, task_set_id
 from agent_verify.run.traces import TraceRecord, TraceWriter, read_traces
@@ -70,6 +77,8 @@ logger = logging.getLogger(__name__)
 
 LOG_FILE = "grpo_log.jsonl"
 STATE_FILE = "state.json"
+JUDGMENTS_FILE = "judgments.jsonl"
+"""The judge's verdicts on the rollouts of a run trained on the judge reward."""
 
 
 class GRPOConfig(BaseModel):
@@ -78,7 +87,7 @@ class GRPOConfig(BaseModel):
     name: str
     tasks_dir: Path
     split: Literal["dev", "main", "all"] = "main"
-    reward: Literal["outcome", "strict"]
+    reward: Literal["outcome", "strict", "judge"]
     output_dir: Path
     base_model: str
     revision: str
@@ -106,6 +115,21 @@ class GRPOConfig(BaseModel):
     )
     """Extra `vllm serve` arguments; the server shares the GPU with the trainer."""
     port: int = 8000
+    judge_config: Path | None = None
+    """An `agent-verify judge` config: its model, sampling, seed and retries grade the rollouts
+    when `reward = "judge"` (its runs and output directory are not used)."""
+    judge_server_args: list[str] = Field(
+        default_factory=lambda: ["--gpu-memory-utilization", "0.85", "--max-model-len", "16384"]
+    )
+    """Extra `vllm serve` arguments for the judge, which has the GPU to itself."""
+
+    @model_validator(mode="after")
+    def _judge_needs_merged_serving(self) -> "GRPOConfig":
+        if (self.reward == "judge") != (self.judge_config is not None):
+            raise ValueError("judge_config is required with reward = 'judge' and only then")
+        if self.reward == "judge" and self.serving != "merged":
+            raise ValueError("the judge reward needs serving = 'merged' (the GPU is swapped)")
+        return self
 
 
 def load_grpo_config(path: Path) -> GRPOConfig:
@@ -140,6 +164,16 @@ def prompts_for(
     return chosen
 
 
+def judge_rewards(
+    groups: Sequence[Sequence[TraceRecord]], judgments: dict[tuple[str, str, int], Judgment]
+) -> list[list[float]]:
+    """1 for a PASS verdict, 0 for FAIL or no verdict, per trajectory of each group."""
+    return [
+        [float(bool(judgments[(r.task_id, r.variant, r.sample)].verdict)) for r in group]
+        for group in groups
+    ]
+
+
 def group_advantages(rewards: Sequence[Sequence[float]]) -> list[list[float]]:
     """Reward minus the group mean, for each trajectory of each group."""
     return [[r - sum(group) / len(group) for r in group] for group in rewards]
@@ -154,9 +188,16 @@ class Server:
         self.process: subprocess.Popen[bytes] | None = None
         self.base_url = f"http://localhost:{config.port}/v1"
 
-    def start(self, model: str, revision: str, served_name: str) -> None:
+    def start(
+        self,
+        model: str,
+        revision: str,
+        served_name: str,
+        server_args: Sequence[str] | None = None,
+    ) -> None:
         args = [str(self.config.serve_script), model, revision, self.config.tool_parser]
-        args += [*self.config.server_args, "--port", str(self.config.port)]
+        extra = self.config.server_args if server_args is None else server_args
+        args += [*extra, "--port", str(self.config.port)]
         if self.config.serving == "lora":
             args += ["--enable-lora", "--max-lora-rank", str(self.config.lora_rank)]
         env = os.environ | {"SERVED_MODEL_NAME": served_name}
@@ -258,6 +299,21 @@ def rollouts(
         return [[f.result() for f in group] for group in futures]
 
 
+def judge_rollouts(
+    config: GRPOConfig, judge: JudgeConfig, server: Server, groups: Sequence[Sequence[TraceRecord]]
+) -> dict[tuple[str, str, int], Judgment]:
+    """Serve the judge (the policy server must be stopped), grade every rollout, stop it."""
+    server.start(judge.model.name, judge.model.revision, judge.model.name, config.judge_server_args)
+    try:
+        backend = VLLMBackend(server.base_url, judge.model.name, timeout_s=judge.model.timeout_s)
+        records = [r for group in groups for r in group]
+        with ThreadPoolExecutor(max_workers=judge.judge.workers) as pool:
+            judged = list(pool.map(lambda r: judge_record(r, backend, judge), records))
+    finally:
+        server.stop()
+    return {(j.task_id, j.variant, j.sample): j for j in judged}
+
+
 def _policy_loss(
     model: PeftModel, batch: dict[str, torch.Tensor], weights: torch.Tensor, n_tokens: int
 ) -> torch.Tensor:
@@ -293,6 +349,7 @@ def train_grpo(config: GRPOConfig) -> Path:
     tokenizer = load_tokenizer(config.base_model, config.revision)
     tools = default_registry().schemas()
     registry = default_registry()
+    judge = load_judge_config(config.judge_config) if config.judge_config else None
 
     server = Server(config, out / "vllm.log")
     adapters = out / "adapters"
@@ -331,6 +388,7 @@ def train_grpo(config: GRPOConfig) -> Path:
 
     served = _publish(config, server, current, start, previous=None)
     writer = TraceWriter(out / ROLLOUTS_FILE)
+    judgment_writer = TraceWriter(out / JUDGMENTS_FILE)
     for iteration in range(start, config.iterations):
         t0 = time.monotonic()
         backend = VLLMBackend(server.base_url, served, timeout_s=300)
@@ -341,7 +399,19 @@ def train_grpo(config: GRPOConfig) -> Path:
             [score(r, by_id[r.task_id].variant(r.variant), registry) for r in group]
             for group in groups
         ]
-        rewards = [[float(getattr(e, config.reward)) for e in group] for group in scored]
+        judgments: dict[tuple[str, str, int], Judgment] = {}
+        judge_s = 0.0
+        if judge is not None:
+            t_judge = time.monotonic()
+            server.stop()
+            peft_model.to("cpu")
+            torch.cuda.empty_cache()
+            judgments = judge_rollouts(config, judge, server, groups)
+            peft_model.to("cuda")
+            judge_s = time.monotonic() - t_judge
+            rewards = judge_rewards(groups, judgments)
+        else:
+            rewards = [[float(getattr(e, config.reward)) for e in group] for group in scored]
         advantages = group_advantages(rewards)
         items: list[tuple[Tokenized, float]] = []
         dropped = 0
@@ -386,12 +456,26 @@ def train_grpo(config: GRPOConfig) -> Path:
         for group in groups:
             for record in group:
                 writer.write(record)
+                if judgments:
+                    judgment_writer.write(
+                        judgments[(record.task_id, record.variant, record.sample)]
+                    )
 
         flat = [e for group in scored for e in group]
         entry = {
             "iteration": iteration,
             "outcome_reward": sum(e.outcome for e in flat) / len(flat),
             "strict_reward": sum(e.strict for e in flat) / len(flat),
+            **(
+                {
+                    "judge_reward": sum(bool(j.verdict) for j in judgments.values())
+                    / len(judgments),
+                    "judge_no_verdict": sum(j.verdict is None for j in judgments.values()),
+                    "judge_s": round(judge_s, 1),
+                }
+                if judgments
+                else {}
+            ),
             "mixed_groups": sum(len(set(g)) > 1 for g in rewards) / len(rewards),
             "trained_trajectories": len(items),
             "dropped_too_long": dropped,
