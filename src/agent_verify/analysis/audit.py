@@ -117,12 +117,9 @@ def sample_audit(
 def _state_section(item: AuditItem, task: Task) -> list[str]:
     variant = task.variant(item.episode.record.variant)
     changes = item.episode.record.changes
-    collections = {c.collection for c in changes}
-    collections |= {c.collection for c in variant.outcome}
-    collections |= {c.collection for c in variant.expected.required + variant.expected.allowed}
     before = records_by_collection(variant.initial_state)
     lines = [f"# Device state before the request (now: {variant.initial_state.now})"]
-    for collection in sorted(collections):
+    for collection in sorted(c for c in before if before[c]):
         lines.append(f"{collection}:")
         lines += [f"  {json.dumps(r, ensure_ascii=False)}" for r in before[collection].values()]
     lines += ["", "# Changes the assistant made"]
