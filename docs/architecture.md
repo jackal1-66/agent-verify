@@ -176,7 +176,9 @@ stopped run resumes. The final adapter is merged for evaluation like the fine-tu
 training episode, its `revision` the iteration that sampled it) and scores each with both
 verifiers: how often they disagree, which groups the two rewards would train differently, and
 *blind* groups, where every episode passes outcome and fails strict, so the strict reward is
-0 throughout and cannot train the model away from the behaviour it rejects.
+0 throughout and cannot train the model away from the behaviour it rejects. With `--eval` it also
+compares evaluation runs (per family, the share of episodes that pass outcome and fail strict,
+paired over tasks with the first run); the training directories are optional.
 
 ## Failure handling in the agent loop
 

@@ -116,6 +116,8 @@ def _judge_report(args: argparse.Namespace) -> int:
 
 def _reward_report(args: argparse.Namespace) -> int:
     evals = [[Path(part) for part in spec.split("+")] for spec in args.eval or []]
+    if not args.training and not evals:
+        raise SystemExit("reward-report: give GRPO output directories, --eval runs, or both")
     write_reward_report(args.training, evals, args.out)
     print(f"wrote {args.out / 'report.md'}")
     return 0
@@ -211,7 +213,7 @@ def build_parser() -> argparse.ArgumentParser:
     rewards = commands.add_parser(
         "reward-report", help="where the outcome and strict rewards disagree in GRPO training"
     )
-    rewards.add_argument("training", nargs="+", type=Path, help="GRPO output directories")
+    rewards.add_argument("training", nargs="*", type=Path, help="GRPO output directories")
     rewards.add_argument(
         "--eval",
         action="append",
