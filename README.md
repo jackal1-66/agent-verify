@@ -339,6 +339,12 @@ Details, including the rules that keep the generic perturbations valid, are in
   new states and names more than new wording. GRPO was trained once per reward with
   untuned hyperparameters, so its intervals cover tasks but not training runs, and differences
   between the two GRPO models where the rewards agree are differences between runs.
+- **Per-family results are exploratory.** Results are reported for ten families and several
+  models without correcting for multiple comparisons, and a family that stands out is the one
+  that gets noticed. The one family-level claim retested on new tasks shrank: the
+  `reschedule_event` exploit went from 7.9 points [0.2, 17.7] on 20 tasks to 4.1 [-0.9, 9.8] on
+  100. The `update_contact` and `schedule_event` differences between the GRPO models have not
+  been retested.
 
 ## Licences
 
