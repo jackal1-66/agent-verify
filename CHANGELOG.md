@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `agent-verify audit sample` and `audit report`: a blind manual check of the strict
+  verifier's labels. `audit/` holds a 60-episode sheet from the Qwen3-4B and
+  Granite-4.0-micro main runs (seed 0), in four strata.
+
 ## [0.3.1] - 2026-12-02
 
 ### Added

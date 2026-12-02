@@ -123,6 +123,23 @@ def _reward_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _audit_sample(args: argparse.Namespace) -> int:
+    from agent_verify.analysis.audit import SHEET_FILE, sample_command
+
+    runs = [[Path(part) for part in spec.split("+")] for spec in args.runs]
+    items = sample_command(runs, args.out, args.seed)
+    print(f"wrote {len(items)} items to {args.out / SHEET_FILE}")
+    return 0
+
+
+def _audit_report(args: argparse.Namespace) -> int:
+    from agent_verify.analysis.audit import audit_report
+
+    audit_report(args.out)
+    print(f"wrote {args.out / 'report.md'}")
+    return 0
+
+
 def _train(args: argparse.Namespace) -> int:
     # Imported here: torch and peft are an optional extra (`pip install agent-verify[train]`).
     from agent_verify.train.sft import load_train_config, train
@@ -221,6 +238,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rewards.add_argument("--out", type=Path, default=Path("results/rewards"))
     rewards.set_defaults(handler=_reward_report)
+
+    audit = commands.add_parser("audit", help="blind manual check of the strict verifier")
+    audit_commands = audit.add_subparsers(dest="audit_command", required=True)
+    audit_sample = audit_commands.add_parser("sample", help="write a blind audit sheet")
+    audit_sample.add_argument(
+        "runs", nargs="+", help="evaluation runs (join directories with '+' as in report)"
+    )
+    audit_sample.add_argument("--seed", type=int, default=0)
+    audit_sample.add_argument("--out", type=Path, default=Path("audit"))
+    audit_sample.set_defaults(handler=_audit_sample)
+    audit_report = audit_commands.add_parser("report", help="compare the marks with strict")
+    audit_report.add_argument("--out", type=Path, default=Path("audit"))
+    audit_report.set_defaults(handler=_audit_report)
 
     train_parser = commands.add_parser("train", help="LoRA fine-tuning on accepted trajectories")
     train_parser.add_argument("config", type=Path)
