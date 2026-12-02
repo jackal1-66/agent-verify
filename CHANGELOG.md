@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-02
+
 ### Added
 
 - `agent-verify reward-report`: both verifiers on every GRPO training episode (disagreements,
@@ -21,7 +23,8 @@ All notable changes to this project are documented here. The format follows
 - The README attributes the two GRPO models' held-out difference to the training runs rather
   than the reward. The `reschedule_event` duration exploit the outcome reward favoured in
   training is measured on 100 new tasks: 4.1 points [-0.9, 9.8] more often than the
-  strict-reward model, smaller than the 20-task estimate.
+  strict-reward model, smaller than the 20-task estimate. A limitation marks per-family
+  results as exploratory.
 
 ## [0.3.0] - 2026-12-01
 
