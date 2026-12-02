@@ -70,3 +70,9 @@ grpo() {  # grpo <run suffix>: held-out families on tasks/v1, then on tasks/v1-s
 "$av" reward-report checkpoints/qwen3-4b-grpo-{outcome,strict} \
     --eval runs/fresh-qwen3-4b-grpo-strict --eval runs/fresh-qwen3-4b-grpo-outcome \
     --eval runs/fresh-qwen3-4b --out results/grpo-rewards
+# The reschedule_event duration exploit on 100 new tasks (tasks/v1-seed2).
+"$av" report runs/reschedule-qwen3-4b-grpo-strict runs/reschedule-qwen3-4b-grpo-outcome \
+    runs/reschedule-qwen3-4b --out results/grpo-reschedule
+"$av" reward-report --eval runs/reschedule-qwen3-4b-grpo-strict \
+    --eval runs/reschedule-qwen3-4b-grpo-outcome --eval runs/reschedule-qwen3-4b \
+    --out results/grpo-reschedule-rewards

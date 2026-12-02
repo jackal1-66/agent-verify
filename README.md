@@ -27,10 +27,11 @@ I've developed this with the help of AI coding tools.
   tool error, because it almost never retries.
 - **Training on the outcome reward taught little exploitation.** Rejection-sampling fine-tuning
   on outcome-accepted trajectories did about as well as on robust-accepted ones (held-out robust
-  success 2.6 points [-5.3, 0.0] lower). GRPO raised robust success by 13-37 points; with the
-  outcome reward it learned one exploit (changing a meeting's length while moving it) that the
-  strict reward suppressed, and the strict reward could not remove a mistake every sample
-  shared (creating a duplicate reminder).
+  success 2.6 points [-5.3, 0.0] lower). GRPO raised robust success by 13-37 points. The
+  outcome reward rewarded one exploit in training (changing a meeting's length while moving
+  it), but on 100 new tasks that model uses it only 4.1 points [-0.9, 9.8] more often than the
+  strict-reward model; the strict reward could not remove a mistake every sample shared
+  (creating a duplicate reminder).
 
 ## Results
 
@@ -171,16 +172,21 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   temperature 0.7), were 24% (outcome) and 30% (strict) of training groups (8 samples,
   temperature 1); the training reward rose from 0.47 to 0.85.
 - **The outcome and strict rewards rarely disagree, so they trained similar models; where they
-  disagree, the outcome reward taught a small exploit and the strict reward could not remove
-  another.** Scored with both verifiers, the training episodes disagree in 5.8% (outcome-reward
+  disagree, the outcome reward favoured an exploit in training that barely carried over, and
+  the strict reward could not remove another.** Scored with both verifiers, the training episodes disagree in 5.8% (outcome-reward
   run) and 4.9% (strict-reward run) of cases, and only 86 and 80 of 960 groups would have been
   trained differently under the other reward, almost all in two families
   ([`results/grpo-rewards/`](results/grpo-rewards/report.md)):
   - `reschedule_event`: moving the event but changing its duration passes the outcome check.
     Under the outcome reward this grew to 30.1% of the family's training episodes in the last
     third of training; under the strict reward it rose to 29.2% in the middle third, then fell
-    to 11.5%. On new instances the outcome-reward model does it in 11.0% of the family's
-    episodes, the strict-reward model in 3.1% (difference 7.9 [0.2, 17.7], 20 tasks).
+    to 11.5%. On 100 new tasks of the family (`tasks/v1-seed2`), the outcome-reward model does
+    it in 12.9% of episodes, the strict-reward model in 8.8% and the base model in 7.8%
+    (outcome minus strict reward: 4.1 [-0.9, 9.8];
+    [`results/grpo-reschedule-rewards/`](results/grpo-reschedule-rewards/report.md)). The
+    20 new tasks of the main evaluation had suggested a larger gap (11.0% against 3.1%). On the
+    same 100 tasks the outcome-reward model is ahead on robust success, 35.5% against 24.0%
+    (+11.5 [3.8, 19.8]; [`results/grpo-reschedule/`](results/grpo-reschedule/report.md)).
   - `create_reminder`, whose contrast already has the reminder: creating a duplicate passes the
     outcome check. Every episode of a group usually duplicates, so the strict reward is 0 for
     all of them (17 such groups in each run) and gives no gradient against it. Both models still

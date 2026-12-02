@@ -1,0 +1,2345 @@
+[
+  {
+    "model": "qwen3-4b-grpo-strict",
+    "n_tasks": 100,
+    "samples_per_task": 4,
+    "success": {
+      "outcome": {
+        "value": 0.525,
+        "low": 0.4325,
+        "high": 0.6175,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.4425,
+        "low": 0.3575,
+        "high": 0.5275,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.24,
+        "low": 0.1725,
+        "high": 0.32,
+        "n_tasks": 100
+      }
+    },
+    "success_perturbations_only": {
+      "value": 0.24,
+      "low": 0.1725,
+      "high": 0.32,
+      "n_tasks": 100
+    },
+    "pass_at_k": {
+      "outcome": {
+        "1": {
+          "value": 0.525,
+          "low": 0.4325,
+          "high": 0.6175,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.58,
+          "low": 0.485,
+          "high": 0.6766666666666667,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.6075,
+          "low": 0.51,
+          "high": 0.71,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.62,
+          "low": 0.52,
+          "high": 0.72,
+          "n_tasks": 100
+        }
+      },
+      "strict": {
+        "1": {
+          "value": 0.4425,
+          "low": 0.3575,
+          "high": 0.5275,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.5366666666666666,
+          "low": 0.44166666666666665,
+          "high": 0.63,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.575,
+          "low": 0.48,
+          "high": 0.6725,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.59,
+          "low": 0.49,
+          "high": 0.69,
+          "n_tasks": 100
+        }
+      },
+      "robust": {
+        "1": {
+          "value": 0.24,
+          "low": 0.1725,
+          "high": 0.32,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.30333333333333334,
+          "low": 0.22333333333333333,
+          "high": 0.395,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.335,
+          "low": 0.2475,
+          "high": 0.4275,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.36,
+          "low": 0.26,
+          "high": 0.46,
+          "n_tasks": 100
+        }
+      }
+    },
+    "paired_differences": {
+      "outcome - strict": {
+        "value": 0.0825,
+        "low": 0.05,
+        "high": 0.1175,
+        "n_tasks": 100
+      },
+      "strict - robust": {
+        "value": 0.2025,
+        "low": 0.1525,
+        "high": 0.2525,
+        "n_tasks": 100
+      }
+    },
+    "false_positive_share": {
+      "value": 0.5428571428571428,
+      "low": 0.4358974358974359,
+      "high": 0.6451612903225806,
+      "n_tasks": 100
+    },
+    "false_positive_split": {
+      "collateral": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 100
+      },
+      "coincidental": {
+        "value": 0.38571428571428573,
+        "low": 0.30864197530864196,
+        "high": 0.4631578947368421,
+        "n_tasks": 100
+      },
+      "other": {
+        "value": 0.15714285714285714,
+        "low": 0.09954751131221719,
+        "high": 0.21568627450980393,
+        "n_tasks": 100
+      }
+    },
+    "false_positive_counts": {
+      "collateral": 0,
+      "coincidental": 81,
+      "other": 33
+    },
+    "outcome_passes": 210,
+    "variant_failure_given_strict": {
+      "date_shift": {
+        "value": 0.2033898305084746,
+        "low": 0.13609467455621302,
+        "high": 0.2748091603053435,
+        "n_tasks": 100
+      },
+      "distractor": {
+        "value": 0.22033898305084745,
+        "low": 0.14795918367346939,
+        "high": 0.30113636363636365,
+        "n_tasks": 100
+      },
+      "rename": {
+        "value": 0.21468926553672316,
+        "low": 0.14507772020725387,
+        "high": 0.29015544041450775,
+        "n_tasks": 100
+      },
+      "reorder": {
+        "value": 0.1751412429378531,
+        "low": 0.1111111111111111,
+        "high": 0.24647887323943662,
+        "n_tasks": 100
+      },
+      "repeat": {
+        "value": 0.1864406779661017,
+        "low": 0.12087912087912088,
+        "high": 0.2594594594594595,
+        "n_tasks": 100
+      }
+    },
+    "labels": {
+      "success": 177,
+      "format_error": 11,
+      "infra_error": 0,
+      "loop_or_step_limit": 0,
+      "wrong_tool": 0,
+      "collateral_change": 4,
+      "hallucinated_entity": 0,
+      "wrong_arguments": 153,
+      "premature_stop": 55
+    },
+    "per_family": {
+      "reschedule_event": {
+        "outcome": 0.525,
+        "strict": 0.4425,
+        "robust": 0.24
+      }
+    },
+    "per_variant": {
+      "original": {
+        "outcome": 0.525,
+        "strict": 0.4425,
+        "episodes": 400.0
+      },
+      "date_shift": {
+        "outcome": 0.5125,
+        "strict": 0.43,
+        "episodes": 400.0
+      },
+      "distractor": {
+        "outcome": 0.5525,
+        "strict": 0.44,
+        "episodes": 400.0
+      },
+      "rename": {
+        "outcome": 0.5175,
+        "strict": 0.4275,
+        "episodes": 400.0
+      },
+      "reorder": {
+        "outcome": 0.53,
+        "strict": 0.4425,
+        "episodes": 400.0
+      },
+      "repeat": {
+        "outcome": 0.525,
+        "strict": 0.455,
+        "episodes": 400.0
+      }
+    },
+    "per_task": {
+      "reschedule_event-001": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-002": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-003": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-004": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-006": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-007": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-008": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-009": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-011": {
+        "outcome": 0.25,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-012": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-013": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-014": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-016": {
+        "outcome": 0.75,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-017": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-018": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.5
+      },
+      "reschedule_event-019": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-021": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-022": {
+        "outcome": 1.0,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-023": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-024": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-026": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-027": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-028": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-029": {
+        "outcome": 1.0,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-031": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.25
+      },
+      "reschedule_event-032": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-033": {
+        "outcome": 0.25,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-034": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-036": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-037": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.25
+      },
+      "reschedule_event-038": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-039": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.75
+      },
+      "reschedule_event-041": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-042": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-043": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-044": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-046": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-047": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-048": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-049": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-051": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-052": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-053": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-054": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-056": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-057": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-058": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-059": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.5
+      },
+      "reschedule_event-061": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-062": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-063": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-064": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-066": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-067": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-068": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-069": {
+        "outcome": 1.0,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-071": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.25
+      },
+      "reschedule_event-072": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.25
+      },
+      "reschedule_event-073": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-074": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-076": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-077": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-078": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-079": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-081": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-082": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-083": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.5
+      },
+      "reschedule_event-084": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-086": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.25
+      },
+      "reschedule_event-087": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-088": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-089": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-091": {
+        "outcome": 1.0,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-092": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-093": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-094": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.25
+      },
+      "reschedule_event-096": {
+        "outcome": 1.0,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-097": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-098": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-099": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-101": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-102": {
+        "outcome": 0.5,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-103": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.25
+      },
+      "reschedule_event-104": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-106": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-107": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.25
+      },
+      "reschedule_event-108": {
+        "outcome": 0.75,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-109": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-111": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-112": {
+        "outcome": 0.5,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-113": {
+        "outcome": 1.0,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-114": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-116": {
+        "outcome": 1.0,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-117": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-118": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-119": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.25
+      },
+      "reschedule_event-121": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.25
+      },
+      "reschedule_event-122": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-123": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-124": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.5
+      }
+    },
+    "informative_groups": {
+      "outcome": {
+        "value": 0.19,
+        "low": 0.12,
+        "high": 0.27,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.33,
+        "low": 0.24,
+        "high": 0.43,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.24,
+        "low": 0.16,
+        "high": 0.33,
+        "n_tasks": 100
+      }
+    },
+    "reward_variance": {
+      "outcome": {
+        "value": 0.04125,
+        "low": 0.025625,
+        "high": 0.058125,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.070625,
+        "low": 0.050625,
+        "high": 0.090625,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.0475,
+        "low": 0.03125,
+        "high": 0.065,
+        "n_tasks": 100
+      }
+    }
+  },
+  {
+    "model": "qwen3-4b-grpo-outcome",
+    "n_tasks": 100,
+    "samples_per_task": 4,
+    "success": {
+      "outcome": {
+        "value": 0.59,
+        "low": 0.4925,
+        "high": 0.6875,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.465,
+        "low": 0.37,
+        "high": 0.5625,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.355,
+        "low": 0.2675,
+        "high": 0.4475,
+        "n_tasks": 100
+      }
+    },
+    "success_perturbations_only": {
+      "value": 0.355,
+      "low": 0.2675,
+      "high": 0.4475,
+      "n_tasks": 100
+    },
+    "pass_at_k": {
+      "outcome": {
+        "1": {
+          "value": 0.59,
+          "low": 0.4925,
+          "high": 0.6875,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.6083333333333334,
+          "low": 0.51,
+          "high": 0.7066666666666667,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.62,
+          "low": 0.5225,
+          "high": 0.72,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.63,
+          "low": 0.53,
+          "high": 0.73,
+          "n_tasks": 100
+        }
+      },
+      "strict": {
+        "1": {
+          "value": 0.465,
+          "low": 0.37,
+          "high": 0.5625,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.5,
+          "low": 0.4033333333333334,
+          "high": 0.5966666666666667,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.5225,
+          "low": 0.4275,
+          "high": 0.6225,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.54,
+          "low": 0.44,
+          "high": 0.64,
+          "n_tasks": 100
+        }
+      },
+      "robust": {
+        "1": {
+          "value": 0.355,
+          "low": 0.2675,
+          "high": 0.4475,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.39166666666666666,
+          "low": 0.3,
+          "high": 0.49,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.4025,
+          "low": 0.3075,
+          "high": 0.505,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.41,
+          "low": 0.32,
+          "high": 0.51,
+          "n_tasks": 100
+        }
+      }
+    },
+    "paired_differences": {
+      "outcome - strict": {
+        "value": 0.125,
+        "low": 0.07,
+        "high": 0.185,
+        "n_tasks": 100
+      },
+      "strict - robust": {
+        "value": 0.11,
+        "low": 0.0675,
+        "high": 0.155,
+        "n_tasks": 100
+      }
+    },
+    "false_positive_share": {
+      "value": 0.3983050847457627,
+      "low": 0.2903225806451613,
+      "high": 0.5131578947368421,
+      "n_tasks": 100
+    },
+    "false_positive_split": {
+      "collateral": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 100
+      },
+      "coincidental": {
+        "value": 0.1864406779661017,
+        "low": 0.11818181818181818,
+        "high": 0.2645739910313901,
+        "n_tasks": 100
+      },
+      "other": {
+        "value": 0.211864406779661,
+        "low": 0.12162162162162163,
+        "high": 0.308300395256917,
+        "n_tasks": 100
+      }
+    },
+    "false_positive_counts": {
+      "collateral": 0,
+      "coincidental": 44,
+      "other": 50
+    },
+    "outcome_passes": 236,
+    "variant_failure_given_strict": {
+      "date_shift": {
+        "value": 0.13440860215053763,
+        "low": 0.07373271889400922,
+        "high": 0.21212121212121213,
+        "n_tasks": 100
+      },
+      "distractor": {
+        "value": 0.08602150537634409,
+        "low": 0.0446927374301676,
+        "high": 0.13986013986013987,
+        "n_tasks": 100
+      },
+      "rename": {
+        "value": 0.0967741935483871,
+        "low": 0.04945054945054945,
+        "high": 0.15714285714285714,
+        "n_tasks": 100
+      },
+      "reorder": {
+        "value": 0.07526881720430108,
+        "low": 0.03755868544600939,
+        "high": 0.12060301507537688,
+        "n_tasks": 100
+      },
+      "repeat": {
+        "value": 0.10215053763440861,
+        "low": 0.05583756345177665,
+        "high": 0.1588235294117647,
+        "n_tasks": 100
+      }
+    },
+    "labels": {
+      "success": 186,
+      "format_error": 0,
+      "infra_error": 0,
+      "loop_or_step_limit": 4,
+      "wrong_tool": 2,
+      "collateral_change": 6,
+      "hallucinated_entity": 0,
+      "wrong_arguments": 169,
+      "premature_stop": 33
+    },
+    "per_family": {
+      "reschedule_event": {
+        "outcome": 0.59,
+        "strict": 0.465,
+        "robust": 0.355
+      }
+    },
+    "per_variant": {
+      "original": {
+        "outcome": 0.59,
+        "strict": 0.465,
+        "episodes": 400.0
+      },
+      "date_shift": {
+        "outcome": 0.59,
+        "strict": 0.455,
+        "episodes": 400.0
+      },
+      "distractor": {
+        "outcome": 0.5925,
+        "strict": 0.4725,
+        "episodes": 400.0
+      },
+      "rename": {
+        "outcome": 0.5875,
+        "strict": 0.4575,
+        "episodes": 400.0
+      },
+      "reorder": {
+        "outcome": 0.5925,
+        "strict": 0.46,
+        "episodes": 400.0
+      },
+      "repeat": {
+        "outcome": 0.5825,
+        "strict": 0.4525,
+        "episodes": 400.0
+      }
+    },
+    "per_task": {
+      "reschedule_event-001": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-002": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-003": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "reschedule_event-004": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-006": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-007": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-008": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-009": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-011": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-012": {
+        "outcome": 0.75,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-013": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-014": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-016": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-017": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-018": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-019": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-021": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-022": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-023": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-024": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-026": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-027": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.25
+      },
+      "reschedule_event-028": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-029": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-031": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-032": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-033": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-034": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-036": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-037": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-038": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-039": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-041": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-042": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-043": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-044": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "reschedule_event-046": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-047": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-048": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-049": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-051": {
+        "outcome": 0.25,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-052": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-053": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-054": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-056": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-057": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-058": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.25
+      },
+      "reschedule_event-059": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-061": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-062": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-063": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-064": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-066": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-067": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-068": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-069": {
+        "outcome": 1.0,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-071": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-072": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-073": {
+        "outcome": 1.0,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-074": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-076": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-077": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-078": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-079": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-081": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-082": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-083": {
+        "outcome": 1.0,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-084": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-086": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-087": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-088": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-089": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-091": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.5
+      },
+      "reschedule_event-092": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-093": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-094": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-096": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-097": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-098": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-099": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-101": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-102": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-103": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-104": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-106": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-107": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-108": {
+        "outcome": 1.0,
+        "strict": 0.25,
+        "robust": 0.25
+      },
+      "reschedule_event-109": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-111": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-112": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-113": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.5
+      },
+      "reschedule_event-114": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-116": {
+        "outcome": 1.0,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-117": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-118": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-119": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-121": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-122": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-123": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-124": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      }
+    },
+    "informative_groups": {
+      "outcome": {
+        "value": 0.07,
+        "low": 0.02,
+        "high": 0.13,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.13,
+        "low": 0.07,
+        "high": 0.2,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.14,
+        "low": 0.08,
+        "high": 0.21,
+        "n_tasks": 100
+      }
+    },
+    "reward_variance": {
+      "outcome": {
+        "value": 0.01375,
+        "low": 0.004375,
+        "high": 0.025,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.02625,
+        "low": 0.01375,
+        "high": 0.040625,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.0275,
+        "low": 0.015,
+        "high": 0.04125,
+        "n_tasks": 100
+      }
+    }
+  },
+  {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "n_tasks": 100,
+    "samples_per_task": 4,
+    "success": {
+      "outcome": {
+        "value": 0.205,
+        "low": 0.1425,
+        "high": 0.2725,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.12,
+        "low": 0.0725,
+        "high": 0.1725,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.0325,
+        "low": 0.005,
+        "high": 0.0675,
+        "n_tasks": 100
+      }
+    },
+    "success_perturbations_only": {
+      "value": 0.0325,
+      "low": 0.005,
+      "high": 0.0675,
+      "n_tasks": 100
+    },
+    "pass_at_k": {
+      "outcome": {
+        "1": {
+          "value": 0.205,
+          "low": 0.1425,
+          "high": 0.2725,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.27,
+          "low": 0.19333333333333333,
+          "high": 0.3483333333333334,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.3075,
+          "low": 0.2225,
+          "high": 0.3925,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.33,
+          "low": 0.24,
+          "high": 0.42,
+          "n_tasks": 100
+        }
+      },
+      "strict": {
+        "1": {
+          "value": 0.12,
+          "low": 0.0725,
+          "high": 0.1725,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.16666666666666669,
+          "low": 0.105,
+          "high": 0.235,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.195,
+          "low": 0.125,
+          "high": 0.2725,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.21,
+          "low": 0.13,
+          "high": 0.29,
+          "n_tasks": 100
+        }
+      },
+      "robust": {
+        "1": {
+          "value": 0.0325,
+          "low": 0.005,
+          "high": 0.0675,
+          "n_tasks": 100
+        },
+        "2": {
+          "value": 0.03833333333333334,
+          "low": 0.008333333333333333,
+          "high": 0.07833333333333332,
+          "n_tasks": 100
+        },
+        "3": {
+          "value": 0.04,
+          "low": 0.01,
+          "high": 0.08,
+          "n_tasks": 100
+        },
+        "4": {
+          "value": 0.04,
+          "low": 0.01,
+          "high": 0.08,
+          "n_tasks": 100
+        }
+      }
+    },
+    "paired_differences": {
+      "outcome - strict": {
+        "value": 0.085,
+        "low": 0.0425,
+        "high": 0.13,
+        "n_tasks": 100
+      },
+      "strict - robust": {
+        "value": 0.0875,
+        "low": 0.05,
+        "high": 0.13,
+        "n_tasks": 100
+      }
+    },
+    "false_positive_share": {
+      "value": 0.8414634146341463,
+      "low": 0.6976744186046512,
+      "high": 0.9701492537313433,
+      "n_tasks": 100
+    },
+    "false_positive_split": {
+      "collateral": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_tasks": 100
+      },
+      "coincidental": {
+        "value": 0.4268292682926829,
+        "low": 0.27956989247311825,
+        "high": 0.5970149253731343,
+        "n_tasks": 100
+      },
+      "other": {
+        "value": 0.4146341463414634,
+        "low": 0.24489795918367346,
+        "high": 0.578125,
+        "n_tasks": 100
+      }
+    },
+    "false_positive_counts": {
+      "collateral": 0,
+      "coincidental": 35,
+      "other": 34
+    },
+    "outcome_passes": 82,
+    "variant_failure_given_strict": {
+      "date_shift": {
+        "value": 0.5208333333333334,
+        "low": 0.3389830508474576,
+        "high": 0.7254901960784313,
+        "n_tasks": 100
+      },
+      "distractor": {
+        "value": 0.3333333333333333,
+        "low": 0.19047619047619047,
+        "high": 0.5,
+        "n_tasks": 100
+      },
+      "rename": {
+        "value": 0.4375,
+        "low": 0.2786885245901639,
+        "high": 0.625,
+        "n_tasks": 100
+      },
+      "reorder": {
+        "value": 0.3541666666666667,
+        "low": 0.18604651162790697,
+        "high": 0.5833333333333334,
+        "n_tasks": 100
+      },
+      "repeat": {
+        "value": 0.3333333333333333,
+        "low": 0.18518518518518517,
+        "high": 0.5319148936170213,
+        "n_tasks": 100
+      }
+    },
+    "labels": {
+      "success": 48,
+      "format_error": 0,
+      "infra_error": 0,
+      "loop_or_step_limit": 0,
+      "wrong_tool": 0,
+      "collateral_change": 1,
+      "hallucinated_entity": 0,
+      "wrong_arguments": 84,
+      "premature_stop": 267
+    },
+    "per_family": {
+      "reschedule_event": {
+        "outcome": 0.205,
+        "strict": 0.12,
+        "robust": 0.0325
+      }
+    },
+    "per_variant": {
+      "original": {
+        "outcome": 0.205,
+        "strict": 0.12,
+        "episodes": 400.0
+      },
+      "date_shift": {
+        "outcome": 0.2,
+        "strict": 0.1025,
+        "episodes": 400.0
+      },
+      "distractor": {
+        "outcome": 0.195,
+        "strict": 0.1225,
+        "episodes": 400.0
+      },
+      "rename": {
+        "outcome": 0.19,
+        "strict": 0.12,
+        "episodes": 400.0
+      },
+      "reorder": {
+        "outcome": 0.195,
+        "strict": 0.1275,
+        "episodes": 400.0
+      },
+      "repeat": {
+        "outcome": 0.1975,
+        "strict": 0.125,
+        "episodes": 400.0
+      }
+    },
+    "per_task": {
+      "reschedule_event-001": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-002": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-003": {
+        "outcome": 0.25,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-004": {
+        "outcome": 0.75,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-006": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-007": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-008": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-009": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-011": {
+        "outcome": 0.5,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-012": {
+        "outcome": 0.5,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-013": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-014": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-016": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-017": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-018": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-019": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-021": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-022": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-023": {
+        "outcome": 0.75,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-024": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-026": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-027": {
+        "outcome": 1.0,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-028": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-029": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-031": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-032": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-033": {
+        "outcome": 0.75,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-034": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-036": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-037": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-038": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-039": {
+        "outcome": 0.25,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-041": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-042": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.0
+      },
+      "reschedule_event-043": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-044": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-046": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-047": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-048": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-049": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-051": {
+        "outcome": 0.25,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-052": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-053": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-054": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-056": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-057": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-058": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-059": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-061": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-062": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-063": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.5
+      },
+      "reschedule_event-064": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-066": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-067": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-068": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 0.75
+      },
+      "reschedule_event-069": {
+        "outcome": 1.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-071": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-072": {
+        "outcome": 0.25,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-073": {
+        "outcome": 0.75,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-074": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-076": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-077": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-078": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-079": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-081": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-082": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-083": {
+        "outcome": 0.5,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-084": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-086": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-087": {
+        "outcome": 0.25,
+        "strict": 0.25,
+        "robust": 0.0
+      },
+      "reschedule_event-088": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-089": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-091": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-092": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-093": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-094": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-096": {
+        "outcome": 1.0,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-097": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-098": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-099": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-101": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-102": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-103": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-104": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-106": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-107": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-108": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-109": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-111": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-112": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-113": {
+        "outcome": 0.75,
+        "strict": 0.75,
+        "robust": 0.0
+      },
+      "reschedule_event-114": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-116": {
+        "outcome": 1.0,
+        "strict": 1.0,
+        "robust": 1.0
+      },
+      "reschedule_event-117": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-118": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-119": {
+        "outcome": 0.5,
+        "strict": 0.5,
+        "robust": 0.0
+      },
+      "reschedule_event-121": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-122": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-123": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      },
+      "reschedule_event-124": {
+        "outcome": 0.0,
+        "strict": 0.0,
+        "robust": 0.0
+      }
+    },
+    "informative_groups": {
+      "outcome": {
+        "value": 0.23,
+        "low": 0.15,
+        "high": 0.31,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.16,
+        "low": 0.09,
+        "high": 0.23,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.02,
+        "low": 0.0,
+        "high": 0.05,
+        "n_tasks": 100
+      }
+    },
+    "reward_variance": {
+      "outcome": {
+        "value": 0.04875,
+        "low": 0.0325,
+        "high": 0.06625,
+        "n_tasks": 100
+      },
+      "strict": {
+        "value": 0.035,
+        "low": 0.02,
+        "high": 0.05125,
+        "n_tasks": 100
+      },
+      "robust": {
+        "value": 0.004375,
+        "low": 0.0,
+        "high": 0.011875,
+        "n_tasks": 100
+      }
+    }
+  }
+]

@@ -10,12 +10,18 @@ All notable changes to this project are documented here. The format follows
 
 - `agent-verify reward-report`: both verifiers on every GRPO training episode (disagreements,
   groups the rewards train differently, groups the strict reward cannot train), and per-family
-  outcome passes that fail strict in evaluation runs; `results/grpo-rewards/`.
+  outcome passes that fail strict in evaluation runs; `results/grpo-rewards/`. It also runs
+  on evaluation runs alone.
+- `tasks generate --families` generates only the named families; the manifest records them.
+- `tasks/v1-seed2`: 125 new `reschedule_event` tasks, and the base and both GRPO models
+  evaluated on them (`results/grpo-reschedule/`, `results/grpo-reschedule-rewards/`).
 
 ### Changed
 
 - The README attributes the two GRPO models' held-out difference to the training runs rather
-  than the reward, and reports the one exploit the outcome reward taught.
+  than the reward. The `reschedule_event` duration exploit the outcome reward favoured in
+  training is measured on 100 new tasks: 4.1 points [-0.9, 9.8] more often than the
+  strict-reward model, smaller than the 20-task estimate.
 
 ## [0.3.0] - 2026-12-01
 
