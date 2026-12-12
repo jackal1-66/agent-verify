@@ -1,0 +1,8 @@
+run,family,iterations 0-19,iterations 20-39,iterations 40-59,groups trained differently,blind groups
+qwen3-4b-grpo-judge,airplane_message,0/320 (0.0),0/312 (0.0),0/392 (0.0),0,0
+qwen3-4b-grpo-judge,create_reminder,86/432 (19.9),40/408 (9.8),47/392 (12.0),25,15
+qwen3-4b-grpo-judge,forward_event_details,0/320 (0.0),0/344 (0.0),0/344 (0.0),0,0
+qwen3-4b-grpo-judge,message_contact,0/408 (0.0),1/456 (0.2),0/344 (0.0),1,0
+qwen3-4b-grpo-judge,noop_or_refuse,0/344 (0.0),4/320 (1.2),1/304 (0.3),5,0
+qwen3-4b-grpo-judge,reschedule_event,31/280 (11.1),50/360 (13.9),78/392 (19.9),51,1
+qwen3-4b-grpo-judge,schedule_event,0/456 (0.0),1/360 (0.3),1/392 (0.3),2,0

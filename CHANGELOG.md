@@ -14,6 +14,13 @@ All notable changes to this project are documented here. The format follows
 - GRPO with an LLM judge's verdict as the reward (`reward = "judge"`, `judge_config`): each
   iteration swaps the GPU between the policy server, the judge and the trainer, and records
   the verdicts next to the rollouts; `configs/grpo-qwen3-4b-judge.toml` uses the Qwen3-8B judge.
+- `agent-verify reward-report` reports, for a judge-reward run, how often the judge passed
+  training episodes the strict verifier fails, and how many of those changed nothing or made no
+  tool call.
+- Results of GRPO with the Qwen3-8B judge as the reward (`results/grpo-judge-fresh/`,
+  `results/grpo-judge-heldout-120/`, `results/grpo-judge-rewards/`): the judge's pass rate rose
+  to about 90% while the strict one stayed near 50%, and the model learned to ask clarifying
+  questions instead of acting.
 
 ## [0.3.1] - 2026-12-02
 

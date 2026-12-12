@@ -1,0 +1,24 @@
+# fresh-heldout evaluation of qwen3-4b-grpo-judge (online RL, Qwen3-8B judge reward), with the
+# same tasks, samples and seed as the corresponding evaluation of the rejection-sampling
+# models. The revision is the SHA-256 of the final adapter (adapters/iteration-60).
+[run]
+name = "fresh-heldout-qwen3-4b-grpo-judge"
+tasks_dir = "tasks/v1-seed1"
+output_dir = "runs/fresh-heldout-qwen3-4b-grpo-judge"
+split = "main"
+families = ["cancel_event", "reminder_cleanup", "update_contact"]
+samples = 4
+seed = 0
+max_steps = 12
+max_retries = 2
+workers = 24
+
+[model]
+backend = "vllm"
+name = "qwen3-4b-grpo-judge"
+revision = "929dfa4981cd4f58e8715420d20c2756e91539612ce1454a8e29c231d57cbbe2"
+
+[sampling]
+temperature = 0.7
+top_p = 0.8
+max_tokens = 1024

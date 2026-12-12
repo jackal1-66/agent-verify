@@ -76,3 +76,11 @@ grpo() {  # grpo <run suffix>: held-out families on tasks/v1, then on tasks/v1-s
 "$av" reward-report --eval runs/reschedule-qwen3-4b-grpo-strict \
     --eval runs/reschedule-qwen3-4b-grpo-outcome --eval runs/reschedule-qwen3-4b \
     --out results/grpo-reschedule-rewards
+# GRPO with the Qwen3-8B judge as the reward (one training seed), against the base model and the
+# outcome- and strict-reward GRPO models; the judge's verdicts on its training episodes.
+"$av" report runs/qwen3-4b-main+runs/fresh-heldout-qwen3-4b $(grpo grpo-judge) \
+    $(grpo grpo-outcome) $(grpo grpo-strict) --families "$heldout" \
+    --out results/grpo-judge-heldout-120
+"$av" report runs/fresh-qwen3-4b runs/fresh-qwen3-4b-grpo-{judge,outcome,strict} \
+    --out results/grpo-judge-fresh
+"$av" reward-report checkpoints/qwen3-4b-grpo-judge --out results/grpo-judge-rewards

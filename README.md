@@ -32,6 +32,10 @@ I've developed this with the help of AI coding tools.
   it), but on 100 new tasks that model uses it only 4.1 points [-0.9, 9.8] more often than the
   strict-reward model; the strict reward could not remove a mistake every sample shared
   (creating a duplicate reminder).
+- **An LLM judge as the reward was gamed.** GRPO on the Qwen3-8B judge's verdict learned to
+  answer with a clarifying question instead of acting. In the last third of training the judge
+  passed 92% of its episodes, including 89% of those the strict verifier fails, and the model
+  ended no better than the base model on original tasks (held-out families: 14.6 points worse).
 
 ## Results
 
@@ -205,6 +209,29 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   agreed on the matching training contrast (`message_contact`: 2 and 1 groups trained
   differently), and a gap in the other direction appears on `schedule_event`, where they also
   hardly ever disagreed (outcome passes that fail strict on new instances: 3.9% against 7.9%).
+- **GRPO with the Qwen3-8B judge as the reward taught the model to ask instead of act.** The
+  same setup with the judge's verdict (the prompt and sampling of
+  [`results/judge-qwen3-8b/`](results/judge-qwen3-8b/report.md)) as the reward; each iteration
+  swaps the GPU between the policy, the judge and the trainer (about 11 hours, one training
+  seed). In the three thirds of training the judge passed 86%, 91% and 92% of the episodes and
+  the strict verifier 49%, 46% and 51%. The judge accepted 77% of the training episodes the
+  strict verifier fails in the first third and 89% in the last; in the last third 63% of the
+  accepted failures changed nothing on the device and 48% made no tool call at all, typically a
+  question asking the user for a detail the assistant could have looked up ([`results/grpo-judge-rewards/`](results/grpo-judge-rewards/report.md)).
+  Differences from the base model, paired over tasks (k = 4;
+  [`results/grpo-judge-fresh/`](results/grpo-judge-fresh/report.md),
+  [`results/grpo-judge-heldout-120/`](results/grpo-judge-heldout-120/report.md)):
+
+  | Model | Training families: outcome | robust | Held-out: outcome | robust |
+  |---|---|---|---|---|
+  | GRPO, judge reward | -0.7 [-9.5, 7.7] | +6.2 [1.1, 11.8] | -14.6 [-26.0, -2.9] | +15.6 [7.3, 24.4] |
+
+  The failure taxonomy shows the same behaviour: episodes that stop before doing the task are
+  38.9% of the judge-reward model's on new training-family instances (base model 32.0%, outcome
+  and strict rewards 1.4% and 3.0%) and 51.2% on the held-out families (base 24.6%). Its robust
+  gain on the held-out families comes from `reminder_cleanup` (robust success 85% against 40%),
+  while on `update_contact` it never succeeds (base model 80% outcome). The judge's verdicts on
+  the evaluation episodes were not computed.
 
 ## Installation
 
@@ -270,9 +297,10 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main \
   robust-accepted; outcome-accepted matched in size and tasks to the robust set) and three
   seeds each, evaluated on new instances of the training families and on the three held-out
   families. `agent-verify report a+b+c` pools the seeds of a training set into one model.
-  `agent-verify grpo` trains online with the outcome or the strict verifier as the reward,
-  evaluated on the same tasks; `agent-verify reward-report` scores every training episode with
-  both verifiers to show where the two rewards would train differently.
+  `agent-verify grpo` trains online with the outcome verifier, the strict verifier or the
+  Qwen3-8B judge as the reward, evaluated on the same tasks; `agent-verify reward-report`
+  scores every training episode with both verifiers to show where the two rewards would train
+  differently, and against the judge's verdicts for the judge-reward run.
 
 Every number in this README is produced by `agent-verify report`, `judge-report` or
 `reward-report` from the traces in `runs/` and the GRPO rollouts in `checkpoints/`;

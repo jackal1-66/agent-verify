@@ -1,0 +1,5 @@
+model,success,format_error,infra_error,loop_or_step_limit,wrong_tool,collateral_change,hallucinated_entity,wrong_arguments,premature_stop
+Qwen/Qwen3-4B-Instruct-2507,265 (47.3),0 (0.0),0 (0.0),0 (0.0),0 (0.0),12 (2.1),1 (0.2),103 (18.4),179 (32.0)
+qwen3-4b-grpo-judge,271 (48.4),1 (0.2),1 (0.2),0 (0.0),0 (0.0),1 (0.2),0 (0.0),68 (12.1),218 (38.9)
+qwen3-4b-grpo-outcome,469 (83.8),0 (0.0),1 (0.2),3 (0.5),1 (0.2),5 (0.9),2 (0.4),71 (12.7),8 (1.4)
+qwen3-4b-grpo-strict,453 (80.9),1 (0.2),6 (1.1),2 (0.4),0 (0.0),3 (0.5),0 (0.0),78 (13.9),17 (3.0)

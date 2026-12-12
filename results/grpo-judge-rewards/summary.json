@@ -1,0 +1,160 @@
+{
+  "training": [
+    {
+      "name": "qwen3-4b-grpo-judge",
+      "reward": "judge",
+      "iterations": 60,
+      "episodes": 7680,
+      "disagree": 340,
+      "groups": 960,
+      "mixed_outcome": 462,
+      "mixed_strict": 452,
+      "differing_groups": 84,
+      "by_family": {
+        "airplane_message": [
+          [
+            0,
+            320
+          ],
+          [
+            0,
+            312
+          ],
+          [
+            0,
+            392
+          ]
+        ],
+        "create_reminder": [
+          [
+            86,
+            432
+          ],
+          [
+            40,
+            408
+          ],
+          [
+            47,
+            392
+          ]
+        ],
+        "forward_event_details": [
+          [
+            0,
+            320
+          ],
+          [
+            0,
+            344
+          ],
+          [
+            0,
+            344
+          ]
+        ],
+        "message_contact": [
+          [
+            0,
+            408
+          ],
+          [
+            1,
+            456
+          ],
+          [
+            0,
+            344
+          ]
+        ],
+        "noop_or_refuse": [
+          [
+            0,
+            344
+          ],
+          [
+            4,
+            320
+          ],
+          [
+            1,
+            304
+          ]
+        ],
+        "reschedule_event": [
+          [
+            31,
+            280
+          ],
+          [
+            50,
+            360
+          ],
+          [
+            78,
+            392
+          ]
+        ],
+        "schedule_event": [
+          [
+            0,
+            456
+          ],
+          [
+            1,
+            360
+          ],
+          [
+            1,
+            392
+          ]
+        ]
+      },
+      "differing_by_family": {
+        "airplane_message": 0,
+        "create_reminder": 25,
+        "forward_event_details": 0,
+        "message_contact": 1,
+        "noop_or_refuse": 5,
+        "reschedule_event": 51,
+        "schedule_event": 2
+      },
+      "blind_by_family": {
+        "airplane_message": 0,
+        "create_reminder": 15,
+        "forward_event_details": 0,
+        "message_contact": 0,
+        "noop_or_refuse": 0,
+        "reschedule_event": 1,
+        "schedule_event": 0
+      },
+      "judge_by_phase": [
+        {
+          "episodes": 2560,
+          "judge_pass": 2210,
+          "strict_fail": 1296,
+          "accepted": 1000,
+          "accepted_no_change": 510,
+          "accepted_no_tool_call": 153
+        },
+        {
+          "episodes": 2560,
+          "judge_pass": 2318,
+          "strict_fail": 1382,
+          "accepted": 1210,
+          "accepted_no_change": 801,
+          "accepted_no_tool_call": 564
+        },
+        {
+          "episodes": 2560,
+          "judge_pass": 2358,
+          "strict_fail": 1258,
+          "accepted": 1122,
+          "accepted_no_change": 708,
+          "accepted_no_tool_call": 534
+        }
+      ]
+    }
+  ],
+  "evaluation": []
+}
