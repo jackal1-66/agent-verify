@@ -178,7 +178,10 @@ verifiers: how often they disagree, which groups the two rewards would train dif
 *blind* groups, where every episode passes outcome and fails strict, so the strict reward is
 0 throughout and cannot train the model away from the behaviour it rejects. With `--eval` it also
 compares evaluation runs (per family, the share of episodes that pass outcome and fail strict,
-paired over tasks with the first run); the training directories are optional.
+paired over tasks with the first run); the training directories are optional. For a run
+trained on the judge reward it also reads the verdicts (`judgments.jsonl`, in rollout order) and
+reports, per third of training, how often the judge passed an episode the strict verifier fails
+and how many of those accepted failures changed nothing or made no tool call.
 
 ## Failure handling in the agent loop
 

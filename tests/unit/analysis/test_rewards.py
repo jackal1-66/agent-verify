@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from agent_verify.agent.backend import Usage
 from agent_verify.analysis.rewards import (
     CONFIG_FILE,
     ROLLOUTS_FILE,
@@ -13,6 +14,7 @@ from agent_verify.analysis.rewards import (
     measure_training,
     write_reward_report,
 )
+from agent_verify.judge.runner import JUDGMENTS_FILE, Judgment
 from agent_verify.run.config import load_config
 from agent_verify.run.runner import RUN_FILE, TRACES_FILE
 from agent_verify.run.traces import TraceWriter
@@ -93,3 +95,67 @@ def test_report_on_evaluation_runs_alone(tmp_path: Path) -> None:
     assert training == [] and [e.model for e in evals] == ["a", "b"]
     assert not (tmp_path / "out" / "training.csv").exists()
     assert "| b | 100.0 [100.0, 100.0] |" in (tmp_path / "out" / "report.md").read_text()
+
+
+def test_judge_training_counts_accepted_strict_failures(tmp_path: Path) -> None:
+    write_tasks(tmp_path / "tasks", [TASK], seed=0, per_family=1)
+    out = tmp_path / "grpo"
+    out.mkdir()
+    (out / CONFIG_FILE).write_text(
+        json.dumps(
+            {"name": "g", "reward": "judge", "tasks_dir": str(tmp_path / "tasks"), "iterations": 3}
+        )
+    )
+    rollouts, judgments = TraceWriter(out / ROLLOUTS_FILE), TraceWriter(out / JUDGMENTS_FILE)
+    plans = [
+        (TASK.original, TASK.original.reference, True),  # strict passes
+        (TASK.original, [], True),  # accepted: no change, no tool call
+        (CONTRAST, DUPLICATE, True),  # accepted, with a change
+        (TASK.original, [], False),
+    ]
+    for sample, (variant, calls, verdict) in enumerate(plans):
+        r = record(TASK, variant, calls, sample=sample)
+        rollouts.write(r.model_copy(update={"revision": "iteration-0"}))
+        judgments.write(judgment(r.task_id, r.variant, r.sample, verdict))
+    phases = measure_training(out).judge_by_phase
+    assert phases is not None
+    c = phases[0]
+    assert (c.episodes, c.judge_pass, c.strict_fail, c.accepted) == (4, 3, 3, 2)
+    assert (c.accepted_no_change, c.accepted_no_tool_call) == (1, 1)
+    assert phases[1].episodes == 0
+    write_reward_report([out], [], tmp_path / "report")
+    assert "## The judge reward" in (tmp_path / "report" / "report.md").read_text()
+
+
+def test_judgments_must_follow_the_rollouts(tmp_path: Path) -> None:
+    write_tasks(tmp_path / "tasks", [TASK], seed=0, per_family=1)
+    out = tmp_path / "grpo"
+    out.mkdir()
+    (out / CONFIG_FILE).write_text(
+        json.dumps(
+            {"name": "g", "reward": "judge", "tasks_dir": str(tmp_path / "tasks"), "iterations": 1}
+        )
+    )
+    r = record(TASK, TASK.original, [], sample=0)
+    TraceWriter(out / ROLLOUTS_FILE).write(r.model_copy(update={"revision": "iteration-0"}))
+    TraceWriter(out / JUDGMENTS_FILE).write(judgment(r.task_id, r.variant, 1, True))
+    with pytest.raises(ValueError, match="does not match"):
+        measure_training(out)
+
+
+def judgment(task_id: str, variant: str, sample: int, verdict: bool) -> Judgment:
+    return Judgment(
+        judged_run="g",
+        task_id=task_id,
+        variant=variant,
+        sample=sample,
+        verdict=verdict,
+        text=None,
+        judge="j",
+        revision="r",
+        prompt_version="p",
+        seed=0,
+        attempts=1,
+        errors=[],
+        usage=Usage(),
+    )

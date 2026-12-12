@@ -127,7 +127,8 @@
         "noop_or_refuse": 0,
         "reschedule_event": 11,
         "schedule_event": 0
-      }
+      },
+      "judge_by_phase": null
     },
     {
       "name": "qwen3-4b-grpo-strict",
@@ -256,7 +257,8 @@
         "noop_or_refuse": 0,
         "reschedule_event": 10,
         "schedule_event": 0
-      }
+      },
+      "judge_by_phase": null
     }
   ],
   "evaluation": [

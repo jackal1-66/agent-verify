@@ -55,7 +55,13 @@ from agent_verify.analysis.rewards import CONFIG_FILE, ROLLOUTS_FILE
 from agent_verify.analysis.score import score
 from agent_verify.env.diff import diff
 from agent_verify.env.toolbox import default_registry
-from agent_verify.judge.runner import JudgeConfig, Judgment, judge_record, load_judge_config
+from agent_verify.judge.runner import (
+    JUDGMENTS_FILE,
+    JudgeConfig,
+    Judgment,
+    judge_record,
+    load_judge_config,
+)
 from agent_verify.log import fields
 from agent_verify.run.provenance import code_version, task_set_id
 from agent_verify.run.traces import TraceRecord, TraceWriter, read_traces
@@ -77,8 +83,6 @@ logger = logging.getLogger(__name__)
 
 LOG_FILE = "grpo_log.jsonl"
 STATE_FILE = "state.json"
-JUDGMENTS_FILE = "judgments.jsonl"
-"""The judge's verdicts on the rollouts of a run trained on the judge reward."""
 
 
 class GRPOConfig(BaseModel):

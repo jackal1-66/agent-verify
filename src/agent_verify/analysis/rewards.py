@@ -2,8 +2,9 @@
 
 Reads the rollouts that `agent-verify grpo` records (every training episode, with the policy
 iteration that sampled it) and scores each with both verifiers, whichever one the run was
-trained on. A GRPO group is the `group_size` episodes of one variant in one iteration; the two
-rewards train it differently only if their verdicts differ on at least one episode of it.
+trained on, and with the judge's verdicts for a run trained on the judge reward. A GRPO group
+is the `group_size` episodes of one variant in one iteration; the two rewards train it
+differently only if their verdicts differ on at least one episode of it.
 It also compares evaluation runs, with or without training runs: per family, the share of
 episodes the outcome verifier accepts and the strict one rejects.
 """
@@ -19,6 +20,7 @@ from pydantic import BaseModel
 from agent_verify.analysis.metrics import Estimate, bootstrap, mean_over_tasks
 from agent_verify.analysis.report import LoadedRun, _table, _write_csv
 from agent_verify.analysis.score import ScoredEpisode, score_all
+from agent_verify.judge.runner import JUDGMENTS_FILE, read_judgments
 from agent_verify.log import fields
 from agent_verify.run.traces import read_traces
 from agent_verify.tasks.store import load_tasks
@@ -31,6 +33,20 @@ CONFIG_FILE = "config.json"
 """The GRPO config, written to the output directory when training starts."""
 PHASES = 3
 """Training is split into this many equal runs of iterations to show trends."""
+
+
+class JudgePhase(BaseModel):
+    """The judge reward against the strict verifier in one phase of training."""
+
+    episodes: int
+    judge_pass: int
+    strict_fail: int
+    accepted: int
+    """Episodes the judge passes and the strict verifier fails."""
+    accepted_no_change: int
+    """Of those, the ones that leave the device unchanged."""
+    accepted_no_tool_call: int
+    """Of those, the ones that make no tool call at all."""
 
 
 class TrainingRewards(BaseModel):
@@ -51,6 +67,8 @@ class TrainingRewards(BaseModel):
     blind_by_family: dict[str, int]
     """Groups where every episode passes outcome and fails strict: the strict reward is 0
     throughout, so it gives no signal against the behaviour it rejects."""
+    judge_by_phase: list[JudgePhase] | None = None
+    """For a run trained on the judge reward."""
 
 
 def iteration_of(e: ScoredEpisode) -> int:
@@ -58,6 +76,42 @@ def iteration_of(e: ScoredEpisode) -> int:
     if not revision.startswith("iteration-"):
         raise ValueError(f"{e.record.key}: not a GRPO rollout (revision {revision!r})")
     return int(revision.removeprefix("iteration-"))
+
+
+def phase_of(iteration: int, iterations: int) -> int:
+    return min(PHASES - 1, iteration * PHASES // iterations)
+
+
+def measure_judge(
+    directory: Path, scored: Sequence[ScoredEpisode], iterations: int
+) -> list[JudgePhase]:
+    judgments = read_judgments(directory / JUDGMENTS_FILE)
+    if len(judgments) != len(scored):
+        raise ValueError(f"{directory}: {len(judgments)} judgments for {len(scored)} rollouts")
+    cells = [[0] * 6 for _ in range(PHASES)]
+    for j, e in zip(judgments, scored, strict=True):
+        r = e.record
+        if (j.task_id, j.variant, j.sample) != (r.task_id, r.variant, r.sample):
+            raise ValueError(f"{directory}: judgment {j.key} does not match rollout {r.key}")
+        accepted = bool(j.verdict) and not e.strict
+        cell = cells[phase_of(iteration_of(e), iterations)]
+        cell[0] += 1
+        cell[1] += bool(j.verdict)
+        cell[2] += not e.strict
+        cell[3] += accepted
+        cell[4] += accepted and not r.changes
+        cell[5] += accepted and not any(m.tool_calls for m in r.messages)
+    return [
+        JudgePhase(
+            episodes=c[0],
+            judge_pass=c[1],
+            strict_fail=c[2],
+            accepted=c[3],
+            accepted_no_change=c[4],
+            accepted_no_tool_call=c[5],
+        )
+        for c in cells
+    ]
 
 
 def measure_training(directory: Path) -> TrainingRewards:
@@ -72,7 +126,7 @@ def measure_training(directory: Path) -> TrainingRewards:
     for e in scored:
         it = iteration_of(e)
         groups[(it, e.record.task_id, e.record.variant)].append(e)
-        cell = by_family[e.record.family][min(PHASES - 1, it * PHASES // iterations)]
+        cell = by_family[e.record.family][phase_of(it, iterations)]
         cell[0] += e.outcome and not e.strict
         cell[1] += 1
     differing: dict[str, int] = defaultdict(int)
@@ -97,6 +151,9 @@ def measure_training(directory: Path) -> TrainingRewards:
         by_family={f: [(c[0], c[1]) for c in by_family[f]] for f in families},
         differing_by_family={f: differing[f] for f in families},
         blind_by_family={f: blind[f] for f in families},
+        judge_by_phase=(
+            measure_judge(directory, scored, iterations) if config["reward"] == "judge" else None
+        ),
     )
 
 
@@ -238,6 +295,39 @@ def write_reward_report(
             _table(family_header, family_rows),
             "",
         ]
+        judged = [t for t in training if t.judge_by_phase is not None]
+        if judged:
+            judge_header = [
+                "run",
+                "phase",
+                "judge passes",
+                "judge passes / strict failures",
+                "of those accepted: no change",
+                "no tool call",
+            ]
+            judge_rows = [
+                [
+                    t.name,
+                    phase_names[p],
+                    _share(c.judge_pass, c.episodes),
+                    _share(c.accepted, c.strict_fail),
+                    _share(c.accepted_no_change, c.accepted),
+                    _share(c.accepted_no_tool_call, c.accepted),
+                ]
+                for t in judged
+                for p, c in enumerate(t.judge_by_phase or [])
+            ]
+            _write_csv(out / "training_judge.csv", judge_header, judge_rows)
+            sections += [
+                "## The judge reward",
+                "",
+                "For runs trained on the judge's verdict: how often the judge passed a training "
+                "episode, how often it passed one the strict verifier fails, and how many of "
+                "those accepted failures left the device unchanged or made no tool call.",
+                "",
+                _table(judge_header, judge_rows),
+                "",
+            ]
     else:
         sections += [
             "# Outcome and strict rewards in evaluation",
