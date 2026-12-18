@@ -1,6 +1,7 @@
 """The blind audit: strata, sampling and agreement with the strict verifier."""
 
 import csv
+import json
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ import pytest
 from agent_verify.analysis.audit import (
     KEY_FILE,
     LABELS_FILE,
+    READERS_DIR,
     SHEET_FILE,
     Stratum,
     audit_report,
@@ -74,3 +76,33 @@ def test_sheet_hides_verdicts_and_report_counts_agreement(tmp_path: Path) -> Non
     assert (result["outcome_only"].agree, result["outcome_only"].marked) == (0, 1)
     assert result["invariant_fail"].unclear == 1
     assert "1/1" in (tmp_path / "report.md").read_text()
+
+
+def test_report_compares_other_readers(tmp_path: Path) -> None:
+    sizes: dict[Stratum, int] = {"strict_pass": 1, "outcome_only": 1, "invariant_fail": 1}
+    write_audit(sample_audit([("m", _episodes())], sizes, seed=0), {TASK.id: TASK}, tmp_path)
+    with (tmp_path / KEY_FILE).open() as handle:
+        strict = {int(r["id"]): r["strict"] == "true" for r in csv.DictReader(handle)}
+    with (tmp_path / LABELS_FILE).open("w", newline="") as handle:
+        w = csv.writer(handle)
+        w.writerow(["id", "correct", "note"])
+        w.writerows([[i, "yes" if s else "no", ""] for i, s in strict.items()])
+    readers = tmp_path / READERS_DIR
+    readers.mkdir()
+    for name, flip in [("a", set()), ("b", {1}), ("c", {1, 2})]:
+        rows = [
+            {"id": i, "mark": "yes" if s != (i in flip) else "no", "reply": ""}
+            for i, s in strict.items()
+        ]
+        (readers / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    audit_report(tmp_path)
+    report = (tmp_path / "report.md").read_text()
+    assert "A majority of them agrees with the label on 2 of 3 items." in report
+    assert "## Other readers" in report
+    with (tmp_path / "readers.csv").open() as handle:
+        table = {r["reader"]: r for r in csv.DictReader(handle)}
+    assert table["a"]["agrees with labels"] == "3/3"
+    assert table["b"]["agrees with strict"] == "2/3"
+    (readers / "d.jsonl").write_text(json.dumps({"id": 1, "mark": "yes"}) + "\n")
+    with pytest.raises(ValueError, match="does not mark every item"):
+        audit_report(tmp_path)
