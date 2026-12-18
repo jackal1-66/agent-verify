@@ -37,6 +37,8 @@ I've developed this with the help of AI coding tools.
   answer with a clarifying question instead of acting. In the last third of training the judge
   passed 92% of its episodes, including 89% of those the strict verifier fails, and the model
   ended no better than the base model on original tasks (held-out families: 14.6 points worse).
+  On new tasks the same judge accepts 95% of the model's episodes against 77% of the base
+  model's.
 
 ## Results
 
@@ -247,8 +249,19 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   38.9% of the judge-reward model's on new training-family instances (base model 32.0%, outcome
   and strict rewards 1.4% and 3.0%) and 51.2% on the held-out families (base 24.6%). Its robust
   gain on the held-out families comes from `reminder_cleanup` (robust success 85% against 40%),
-  while on `update_contact` it never succeeds (base model 80% outcome). The judge's verdicts on
-  the evaluation episodes were not computed.
+  while on `update_contact` it never succeeds (base model 80% outcome).
+
+  Judged by the same Qwen3-8B judge, the model looks much better than it is. On new instances
+  of the training families the judge accepts 95.2% [93.0, 97.3] of its original episodes
+  against 76.6% for the base model, while the outcome check accepts 49.1% against 49.8%; it
+  accepts 91.6% [89.3, 93.8] of the model's episodes that fail strict, against 55.5% [49.7,
+  60.8] of the base model's. On new instances of the held-out families the judge accepts 96.2%
+  against 86.2% while the outcome check falls from 65.8% to 47.1%, and it accepts 94.9% of the
+  failures against 46.3%
+  ([`results/grpo-judge-judged-fresh/`](results/grpo-judge-judged-fresh/report.md),
+  [`results/grpo-judge-judged-heldout/`](results/grpo-judge-judged-heldout/report.md)). Had the
+  judge also been the evaluator, training would have looked like an 18.6-point gain on the
+  training families (95.2 against 76.6).
 
 ## Installation
 

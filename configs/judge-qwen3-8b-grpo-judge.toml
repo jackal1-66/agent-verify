@@ -1,0 +1,28 @@
+# The Qwen3-8B judge (same prompt and sampling as configs/judge-qwen3-8b.toml, which judged the
+# main-split runs) on the evaluation runs of the model trained on its own verdicts, and of the
+# base model on the same new instances, to see how far the judge over-rates the model that
+# learned to please it.
+[judge]
+name = "judge-qwen3-8b-grpo-judge"
+output_dir = "runs/judge-qwen3-8b-grpo-judge"
+runs = [
+    "runs/heldout-qwen3-4b-grpo-judge",
+    "runs/fresh-heldout-qwen3-4b-grpo-judge",
+    "runs/fresh-qwen3-4b-grpo-judge",
+    "runs/fresh-heldout-qwen3-4b",
+    "runs/fresh-qwen3-4b",
+]
+seed = 0
+max_retries = 2
+workers = 32
+
+[model]
+backend = "vllm"
+name = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"
+timeout_s = 600
+
+[sampling]
+temperature = 0.6
+top_p = 0.95
+max_tokens = 6144

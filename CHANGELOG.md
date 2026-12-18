@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Qwen3-8B judge's verdicts on the evaluation episodes of the judge-reward GRPO model and
+  the base model (`configs/judge-qwen3-8b-grpo-judge.toml`,
+  `results/grpo-judge-judged-{fresh,heldout}/`): the judge accepts 95-96% of the trained
+  model's original episodes, against 49% and 47% for the outcome check.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added
