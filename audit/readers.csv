@@ -1,0 +1,5 @@
+reader,yes,no,unclear,agrees with labels,agrees with strict
+MiMo-V2.6-Pro-MOPD-FLATIRON,14,46,0,59/60,56/60
+glm-5.3-flash-int4,16,44,0,59/60,56/60
+gpt-oss-20b,15,45,0,58/60,55/60
+qwen3.8-27b-fp16,16,44,0,59/60,56/60

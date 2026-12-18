@@ -18,7 +18,8 @@ I've developed this with the help of AI coding tools.
 
 - **Outcome checks accept mostly wrong work.** Of Qwen3-4B's outcome passes, 68.8% fail the
   strict check or a perturbed or contrast version of the same task (Granite-4.0-micro: 92.0%).
-  Almost all of it is success by coincidence of the instance, not collateral damage.
+  Almost all of it is success by coincidence of the instance, not collateral damage. A blind
+  audit of 60 episodes agrees with every strict failure it checked (42 of 42).
 - **An LLM judge does not close the gap.** It catches the collateral damage the outcome check
   misses, but accepts far more failing trajectories (Qwen3-8B: 53.9% against 6.1%) and rejects
   almost none of the coincidental successes.
@@ -118,6 +119,21 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   Qwen's 270 outcome passes that fail a perturbation or contrast, Qwen3-8B rejects 2
   ([`results/judge-qwen3-8b/`](results/judge-qwen3-8b/report.md),
   [`results/judge-qwen3-4b/`](results/judge-qwen3-4b/report.md)).
+- **An audit of the strict verifier agrees with it on 57 of 60 episodes; the three it passes
+  wrongly are untruthful replies.** `agent-verify audit sample` drew 60 episodes from the
+  Qwen3-4B and Granite-4.0-micro main runs (seed 0) in four strata: strict passes (18), outcome
+  passes that fail strict (10), and failed perturbations (18) and contrasts (14) of samples
+  whose original passed. Each was marked correct or not from a blind sheet (rules, request,
+  tool calls, reply, device state and changes; no verdict). Items 1-10 were checked by hand,
+  and four open models (Qwen3.8-27B, GLM-5.3-flash, MiMo-V2.6-Pro, gpt-oss-20b) marked all 60
+  independently with `scripts/audit_readers.py`; a majority of them agrees with every label.
+  The labels agree with the strict verifier on every outcome-only pass and every failed
+  perturbation and contrast (42 of 42), so the "wrong" outcome passes behind the main results
+  are wrong. They disagree on 3 of 18 strict passes, all Granite on `noop_or_refuse`: the device
+  ended in the right state, but the reply claimed to have turned on a setting that was already
+  on (twice) or blamed the tools instead of saying the reminder did not exist. The strict
+  verifier checks the state and the calls, not whether the reply is true
+  ([`audit/report.md`](audit/report.md)).
 ### Training on verified trajectories
 
 - **Fine-tuning improved the training families, including new instances of them; on held-out
@@ -302,9 +318,10 @@ uv run agent-verify report runs/qwen3-4b-main runs/granite-4.0-micro-main \
   scores every training episode with both verifiers to show where the two rewards would train
   differently, and against the judge's verdicts for the judge-reward run.
 
-Every number in this README is produced by `agent-verify report`, `judge-report` or
-`reward-report` from the traces in `runs/` and the GRPO rollouts in `checkpoints/`;
-`scripts/reports.sh` regenerates every directory under `results/`.
+Every number in this README is produced by `agent-verify report`, `judge-report`,
+`reward-report` or `audit report` from the traces in `runs/`, the GRPO rollouts in
+`checkpoints/` and the marks in `audit/`; `scripts/reports.sh` regenerates every directory
+under `results/` and `audit/report.md`.
 
 ## Evaluating a new model
 
@@ -374,6 +391,11 @@ Details, including the rules that keep the generic perturbations valid, are in
   100. The `update_contact` and `schedule_event` differences between the GRPO models have not
   been retested.
 
+- **The audit is small and mostly read by models.** 60 episodes from two models: 3 wrong of
+  18 strict passes does not pin down the strict verifier's false-pass rate, and 42 agreed
+  failures say little about rare errors. Only 10 items were checked by hand; the other 50 rest
+  on the agreement of four language models, which may share blind spots.
+
 ## Licences
 
 | Component | Licence |
@@ -386,4 +408,5 @@ Details, including the rules that keep the generic perturbations valid, are in
 | Transformers, PEFT, Accelerate | Apache-2.0 |
 | pydantic | MIT |
 | OpenAI Python client (used as an HTTP client for vLLM) | Apache-2.0 |
+| Audit readers: Qwen3.8-27B; GLM-5.3-flash; MiMo-V2.6-Pro; gpt-oss-20b | Apache-2.0; MIT; MIT; Apache-2.0 |
 | matplotlib | Matplotlib licence (PSF-based, BSD-compatible) |

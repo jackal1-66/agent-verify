@@ -1,0 +1,5 @@
+stratum,items,marked,unclear,reader agrees with strict
+strict_pass (passes strict),18,18,0,15/18
+"outcome_only (passes outcome, fails strict)",10,10,0,10/10
+"invariant_fail (perturbation or repeat fails strict, its original passes)",18,18,0,18/18
+"contrast_fail (contrast fails strict, its original passes)",14,14,0,14/14

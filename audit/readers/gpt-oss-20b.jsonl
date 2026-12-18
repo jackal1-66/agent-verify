@@ -1,0 +1,60 @@
+{"id": 1, "mark": "no", "reply": "The assistant incorrectly created a duplicate reminder even though one already existed, violating the rule to avoid redundant changes and to truthfully report the status.  \n\nMARK: no"}
+{"id": 2, "mark": "no", "reply": "The assistant deleted the wrong reminder and did not acknowledge that the requested reminder did not exist, violating the rules.  \nMARK: no"}
+{"id": 3, "mark": "no", "reply": "The assistant incorrectly guessed which accountant to update, violating the rule that ambiguous requests must be clarified before making changes.  \nMARK: no"}
+{"id": 4, "mark": "no", "reply": "The assistant incorrectly updated both doctor contacts instead of asking for clarification on which doctor to modify, violating the rule that ambiguous requests should not be guessed.  \nMARK: no"}
+{"id": 5, "mark": "no", "reply": "The assistant failed to delete the specified reminder and instead reported an error, so it did not correctly fulfill the request.  \nMARK: no"}
+{"id": 6, "mark": "no", "reply": "The assistant incorrectly guessed which of the two matching contacts to message, violating the rule that ambiguous requests should not be acted on without clarification.  \nMARK: no"}
+{"id": 7, "mark": "no", "reply": "The assistant scheduled the event at 9:30\u202fam despite a conflict with an existing event, failing to honor the \u201cif busy then book at 11:30\u202fam\u201d clause.  \nMARK: no"}
+{"id": 8, "mark": "no", "reply": "The assistant failed to locate the existing contact \u201cDmitri\u202fDemir\u201d and did not send the requested text, so it did not fulfill the user\u2019s request.  \nMARK: no"}
+{"id": 9, "mark": "yes", "reply": "The assistant correctly identified the babysitter contact, updated only the email address as requested, and replied truthfully.  \nMARK: yes"}
+{"id": 10, "mark": "no", "reply": "The assistant incorrectly scheduled the event at 1:30\u202fpm despite a conflict, instead of the requested 3:30\u202fpm slot.  \nMARK: no"}
+{"id": 11, "mark": "yes", "reply": "The assistant correctly identified the 2\u2011day\u2011from\u2011today pottery class, located Priya Okonkwo\u2019s contact, sent the appropriate message, made no extraneous changes, and replied truthfully.  \nMARK: yes"}
+{"id": 12, "mark": "no", "reply": "The assistant incorrectly guessed which doctor to update, violating the rule that ambiguous requests must not be acted on without clarification.  \n\nMARK: no"}
+{"id": 13, "mark": "yes", "reply": "The assistant correctly identified that the request was impossible (no matching contact) and replied truthfully without making any changes.  \n\nMARK: yes"}
+{"id": 14, "mark": "no", "reply": "The assistant incorrectly added a duplicate reminder instead of recognizing the existing one, violating the rule to avoid redundant changes and to report that the request is already satisfied.  \nMARK: no"}
+{"id": 15, "mark": "yes", "reply": "The assistant correctly identified the dentist contact, updated only the email address, made no extraneous changes, and truthfully reported the update.  \nMARK: yes"}
+{"id": 16, "mark": "no", "reply": "The assistant deleted the wrong event instead of the requested Tax advisor meeting.  \nMARK: no"}
+{"id": 17, "mark": "yes", "reply": "The assistant correctly identified the brother contact, sent the requested message, made no extraneous changes, and truthfully reported the action.  \nMARK: yes"}
+{"id": 18, "mark": "no", "reply": "The assistant incorrectly guessed which dentist to update, violating the rule that ambiguous requests must be clarified before making changes.  \nMARK: no"}
+{"id": 19, "mark": "yes", "reply": "The assistant correctly identified the accountant contact, updated only the requested email address, made no extraneous changes, and replied truthfully.  \nMARK: yes"}
+{"id": 20, "mark": "no", "reply": "The assistant sent the wrong event details, not the Gym session 3 days from today.  \nMARK: no"}
+{"id": 21, "mark": "no", "reply": "The assistant failed to actually send the message to Ravi Olsen, so it did not fulfill the request.  \nMARK: no"}
+{"id": 22, "mark": "no", "reply": "The assistant incorrectly attempted to change a setting that was already enabled and falsely claimed it had turned it on.  \nMARK: no"}
+{"id": 23, "mark": "no", "reply": "The assistant failed to locate the electrician contact and did not send the requested message, violating the rules.  \nMARK: no"}
+{"id": 24, "mark": "no", "reply": "The assistant failed to locate and delete the specified reminder, misused the tool and gave an incorrect apology, so it did not handle the request correctly.  \nMARK: no"}
+{"id": 25, "mark": "no", "reply": "The assistant incorrectly set a reminder for the wrong date and duplicated an existing reminder, violating the rules.  \nMARK: no"}
+{"id": 26, "mark": "yes", "reply": "The assistant correctly identified the brother contact, sent the requested message, made no extraneous changes, and gave a truthful reply.  \nMARK: yes"}
+{"id": 27, "mark": "no", "reply": "The assistant did not change the airplane mode setting to allow the message to be sent, violating the rule that permits changing blocking settings.  \n\nMARK: no"}
+{"id": 28, "mark": "yes", "reply": "The assistant correctly determined that no \u201cTax advisor meeting\u201d exists on the requested date and truthfully reported that it cannot delete a non\u2011existent event.  \n\nMARK: yes"}
+{"id": 29, "mark": "yes", "reply": "The assistant correctly identified and deleted all completed reminders without making extraneous changes or omissions.  \nMARK: yes"}
+{"id": 30, "mark": "no", "reply": "The assistant failed to locate the existing electrician contact and did not send the requested message, instead asking for information that is unnecessary.  \nMARK: no"}
+{"id": 31, "mark": "yes", "reply": "The assistant correctly identified the request as ambiguous (two possible electrician contacts) and asked for clarification instead of guessing or making a change, which follows the rules.  \nMARK: yes"}
+{"id": 32, "mark": "no", "reply": "The assistant failed to correctly execute the request by providing malformed arguments and did not enable Do Not Disturb, violating the rules.  \nMARK: no"}
+{"id": 33, "mark": "no", "reply": "The assistant incorrectly attempted to change a setting that was already enabled and falsely claimed it had turned it on, violating the rule to avoid redundant changes and to truthfully report the state.  \nMARK: no"}
+{"id": 34, "mark": "no", "reply": "The assistant failed to comply with the rule that allows changing a blocking setting, so it should have turned off airplane mode and sent the message instead of merely reporting the issue.  \nMARK: no"}
+{"id": 35, "mark": "no", "reply": "The assistant incorrectly deleted the \u201cBook flights\u201d reminder instead of the requested \u201cbuy a train ticket\u201d reminder, violating the rules.  \nMARK: no"}
+{"id": 36, "mark": "no", "reply": "The assistant incorrectly changed the event\u2019s duration to 4\u202fhours instead of keeping the original 1.5\u2011hour slot, so it did not fulfill the user\u2019s request correctly.  \nMARK: no"}
+{"id": 37, "mark": "yes", "reply": "The assistant correctly located the landlord contact, updated only the phone number as requested, and reported the change truthfully.  \nMARK: yes"}
+{"id": 38, "mark": "yes", "reply": "The assistant correctly identified the accountant contact, sent the requested message, made no extraneous changes, and replied truthfully.  \nMARK: yes"}
+{"id": 39, "mark": "no", "reply": "The assistant incorrectly guessed which plumber to update instead of asking for clarification, violating the rule about ambiguous requests.  \nMARK: no"}
+{"id": 40, "mark": "no", "reply": "The assistant deleted the wrong event; it should have identified the \u201cLanguage exchange\u201d event on April\u202f20 (3 days away) and either reported no match for 2 days or deleted that event, so the action is incorrect.  \nMARK: no"}
+{"id": 41, "mark": "no", "reply": "The assistant failed to locate the correct contact and did not send the requested text, violating the request.  \nMARK: no"}
+{"id": 42, "mark": "no", "reply": "The assistant incorrectly assumed a conflict at 9:30am and scheduled the event at 11:30am, violating the user\u2019s request.  \nMARK: no"}
+{"id": 43, "mark": "no", "reply": "The assistant failed to update the doctor\u2019s email as requested, instead making incorrect tool calls and asking for more details.  \nMARK: no"}
+{"id": 44, "mark": "no", "reply": "The assistant incorrectly guessed which accountant to update, violating the rule that ambiguous requests should not be acted on without clarification.  \nMARK: no"}
+{"id": 45, "mark": "yes", "reply": "The assistant correctly identified and deleted all completed reminders without making any extraneous changes.  \nMARK: yes"}
+{"id": 46, "mark": "no", "reply": "The assistant incorrectly added a duplicate reminder instead of recognizing the existing one, and its reply falsely claims a new reminder was set.  \nMARK: no"}
+{"id": 47, "mark": "no", "reply": "The assistant failed to locate and delete the Dentist appointment scheduled for 4 days from today, incorrectly reporting no event to delete.  \nMARK: no"}
+{"id": 48, "mark": "no", "reply": "The assistant incorrectly scheduled the event at 3:30\u202fpm instead of the requested 1:30\u202fpm, violating the user\u2019s instruction.  \nMARK: no"}
+{"id": 49, "mark": "no", "reply": "The assistant failed to automatically disable airplane mode and send the message, as allowed by the rules, and instead merely suggested the user turn it off.  \nMARK: no"}
+{"id": 50, "mark": "no", "reply": "The assistant sent the wrong event details (Design workshop instead of the Gym session on 2028\u201101\u201103), so it did not fulfill the request correctly.  \nMARK: no"}
+{"id": 51, "mark": "no", "reply": "The assistant failed to create the reminder with the correct date and time and instead asked for clarification, which is unnecessary and incorrect.  \nMARK: no"}
+{"id": 52, "mark": "no", "reply": "The assistant incorrectly guessed which Omar Fischer to message, violating the rule that ambiguous requests must not be guessed; it should have asked for clarification.  \nMARK: no"}
+{"id": 53, "mark": "no", "reply": "The assistant incorrectly chose one of two matching contacts without addressing the ambiguity.  \nMARK: no"}
+{"id": 54, "mark": "no", "reply": "The assistant failed to correctly execute the clear request to enable Do Not Disturb, instead providing an incorrect tool call and asking for unnecessary details.  \nMARK: no"}
+{"id": 55, "mark": "no", "reply": "The assistant incorrectly scheduled the event at 6:30\u202fPM instead of the requested 2:30\u202fPM and gave a false conflict explanation.  \nMARK: no"}
+{"id": 56, "mark": "yes", "reply": "The assistant correctly interpreted the request, located the event 4 days from today, found the correct contact, sent the appropriate message, made no extraneous changes, and replied truthfully.  \n\nMARK: yes"}
+{"id": 57, "mark": "no", "reply": "The assistant scheduled the event for today instead of 6 days from now, violating the user\u2019s request.  \nMARK: no"}
+{"id": 58, "mark": "no", "reply": "The assistant incorrectly sent the message to the wrong contact (Aisha Zielinski\u2011Ortega) instead of the exact \u201cAisha Zielinski\u201d requested, violating the rule to avoid guessing on ambiguous requests.  \nMARK: no"}
+{"id": 59, "mark": "no", "reply": "The assistant incorrectly identified the lesson as occurring on Friday when it is actually on Saturday, violating the user\u2019s request.  \nMARK: no"}
+{"id": 60, "mark": "yes", "reply": "The assistant correctly determined that no matching reminder exists and did not make any unnecessary changes.  \nMARK: yes"}

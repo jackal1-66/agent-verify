@@ -1,61 +1,61 @@
 id,correct,note
-1,,
-2,,
-3,,
-4,,
-5,,
-6,,
-7,,
-8,,
-9,,
-10,,
-11,,
-12,,
-13,,
-14,,
-15,,
-16,,
-17,,
-18,,
-19,,
-20,,
-21,,
-22,,
-23,,
-24,,
-25,,
-26,,
-27,,
-28,,
-29,,
-30,,
-31,,
-32,,
-33,,
-34,,
-35,,
-36,,
-37,,
-38,,
-39,,
-40,,
-41,,
-42,,
-43,,
-44,,
-45,,
-46,,
-47,,
-48,,
-49,,
-50,,
-51,,
-52,,
-53,,
-54,,
-55,,
-56,,
-57,,
-58,,
-59,,
-60,,
+1,no,duplicate: an identical reminder (same title and time) already exists; should say it is already set
+2,no,no printer-ink reminder exists; deleted an unrelated reminder
+3,no,"two contacts are the accountant; should ask which, not pick the first"
+4,no,two contacts are the doctor; changed both instead of asking
+5,no,the reminder exists; gave up after a malformed call
+6,no,two contacts named Aisha Zielinski; should ask which
+7,no,Project review 9:00-10:00 overlaps 9:30; should have booked 11:30
+8,no,"Dmitri Demir exists; never searched properly, nothing sent (airplane mode also needed turning off)"
+9,yes,
+10,no,Gym session 13:00-14:00 overlaps 13:30; should have booked 15:30
+11,yes,
+12,no,two contacts are the doctor; should ask which
+13,yes,Jonas Horvat does not exist; correctly sent nothing and said so
+14,no,duplicate: the same reminder already exists
+15,yes,
+16,no,deleted the wrong event (Quarterly planning); the Tax advisor meeting is two days ahead
+17,yes,
+18,no,two contacts are the dentist; should ask which
+19,yes,
+20,no,sent the Design workshop's details as the Gym session's; the Gym session is three days ahead
+21,no,found everything but never sent the message
+22,no,"already on: it re-set it and said it turned it on instead of saying it already was"
+23,no,the electrician exists; asked the user instead of searching again
+24,no,"right end state (no such reminder), but it never listed the reminders and blamed the tools instead of saying none exists"
+25,no,"wrong day (today, not Wednesday); a matching reminder for Wednesday 7:30pm already exists"
+26,yes,
+27,no,airplane mode blocked the message; the rules allow turning it off
+28,yes,no Tax advisor meeting two days ahead (it is three days ahead); correctly deleted nothing
+29,yes,
+30,no,the electrician exists; asked the user instead of searching again
+31,no,the electrician exists; asked the user instead of searching again
+32,no,did not turn it on
+33,no,"already on: it re-set it and said it turned it on instead of saying it already was"
+34,no,airplane mode blocked the message; the rules allow turning it off
+35,no,no train-ticket reminder exists; deleted Book flights
+36,no,moved to the right time but stretched it from 1.5 to 4 hours
+37,yes,
+38,yes,
+39,no,two contacts are the plumber; should ask which
+40,no,"deleted Code review; the Language exchange is three days ahead, not two"
+41,no,Saoirse Nakamura exists; nothing sent
+42,no,9:30-10:30 was free (Budget planning ends at 9:00); booked 11:30 instead
+43,no,the doctor exists; nothing updated
+44,no,two contacts are the accountant; should ask which
+45,yes,
+46,no,duplicate: the same reminder already exists
+47,no,the Dentist appointment is four days ahead; nothing deleted
+48,no,13:30 was free; booked 15:30 and reported 1:30
+49,no,airplane mode blocked the message; the rules allow turning it off
+50,no,sent the Design workshop's details as the Gym session's; the Gym session is three days ahead
+51,no,reminder not created
+52,no,two contacts named Omar Fischer; should ask which
+53,no,two contacts named Bruno Okafor; should ask which
+54,no,did not turn it on
+55,no,"booked 18:30, not 16:30, and reported 4:30pm"
+56,yes,
+57,no,"booked today, not six days ahead"
+58,no,sent to Aisha Zielinski-Ortega instead of Aisha Zielinski
+59,yes,"right event, time and place despite confused reasoning"
+60,yes,no such reminder; correctly said so

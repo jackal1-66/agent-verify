@@ -11,6 +11,11 @@ All notable changes to this project are documented here. The format follows
 - `agent-verify audit sample` and `audit report`: a blind manual check of the strict
   verifier's labels. `audit/` holds a 60-episode sheet from the Qwen3-4B and
   Granite-4.0-micro main runs (seed 0), in four strata.
+- The audit's labels and report (`audit/labels.csv`, `audit/report.md`): items 1-10 checked by
+  hand, all 60 marked independently by four open models (`scripts/audit_readers.py`, marks in
+  `audit/readers/`); `audit report` compares other readers with the labels and the strict
+  verifier. The labels agree with strict on 57 of 60; the three strict passes marked wrong are
+  untruthful replies on `noop_or_refuse` with the right final state.
 - GRPO with an LLM judge's verdict as the reward (`reward = "judge"`, `judge_config`): each
   iteration swaps the GPU between the policy server, the judge and the trainer, and records
   the verdicts next to the rollouts; `configs/grpo-qwen3-4b-judge.toml` uses the Qwen3-8B judge.

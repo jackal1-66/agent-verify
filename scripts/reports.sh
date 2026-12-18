@@ -84,3 +84,5 @@ grpo() {  # grpo <run suffix>: held-out families on tasks/v1, then on tasks/v1-s
 "$av" report runs/fresh-qwen3-4b runs/fresh-qwen3-4b-grpo-{judge,outcome,strict} \
     --out results/grpo-judge-fresh
 "$av" reward-report checkpoints/qwen3-4b-grpo-judge --out results/grpo-judge-rewards
+# The blind audit of the strict verifier: labels and other readers against the key.
+"$av" audit report --out audit
