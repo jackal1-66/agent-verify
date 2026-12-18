@@ -125,8 +125,9 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   passes that fail strict (10), and failed perturbations (18) and contrasts (14) of samples
   whose original passed. Each was marked correct or not from a blind sheet (rules, request,
   tool calls, reply, device state and changes; no verdict). Items 1-10 were checked by hand,
-  and four open models (Qwen3.8-27B, GLM-5.3-flash, MiMo-V2.6-Pro, gpt-oss-20b) marked all 60
-  independently with `scripts/audit_readers.py`; a majority of them agrees with every label.
+  and four open models (Qwen3.8-27B, GLM-5.3-Flash, MiMo-V2.6-Pro-MOPD, gpt-oss-20b) marked
+  all 60 independently with `scripts/audit_readers.py`; a majority of them agrees with every
+  label.
   The labels agree with the strict verifier on every outcome-only pass and every failed
   perturbation and contrast (42 of 42), so the "wrong" outcome passes behind the main results
   are wrong. They disagree on 3 of 18 strict passes, all Granite on `noop_or_refuse`: the device
@@ -408,5 +409,5 @@ Details, including the rules that keep the generic perturbations valid, are in
 | Transformers, PEFT, Accelerate | Apache-2.0 |
 | pydantic | MIT |
 | OpenAI Python client (used as an HTTP client for vLLM) | Apache-2.0 |
-| Audit readers: Qwen3.8-27B; GLM-5.3-flash; MiMo-V2.6-Pro; gpt-oss-20b | Apache-2.0; MIT; MIT; Apache-2.0 |
+| Audit readers: Qwen3.8-27B; GLM-5.3-Flash; MiMo-V2.6-Pro-MOPD; gpt-oss-20b | Apache-2.0; MIT; MIT; Apache-2.0 (with OpenAI's gpt-oss usage policy) |
 | matplotlib | Matplotlib licence (PSF-based, BSD-compatible) |
