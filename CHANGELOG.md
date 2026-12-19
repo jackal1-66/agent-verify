@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
   are wrong, against 68.8% for Qwen3-4B, nearly all on contrasts.
 - `backend = "api"`: hosted OpenAI-compatible models, with the endpoint and key read from
   environment variables, and rate limits waited out.
+- GLM-5.3-Flash as a judge of the Qwen3-4B, Granite-4.0-micro and GLM-5.3-Flash main runs, from
+  the transcript and in the state view (`configs/judge-glm-5.3-flash{,-state}.toml`,
+  `results/judge-glm-5.3-flash{,-state}/`).
 - `view = "state"` for `agent-verify judge`: the judge also sees the phone's data before the
   request and the changes the assistant made.
 - The Qwen3-8B judge's verdicts on the evaluation episodes of the judge-reward GRPO model and

@@ -1,0 +1,24 @@
+# LLM judge: GLM-5.3-Flash (MIT), a much larger model than the Qwen3 judges, served by a hosted
+# OpenAI-compatible gateway (set AGENT_VERIFY_API_BASE and AGENT_VERIFY_API_KEY), grades every
+# trajectory of the Qwen3-4B, Granite-4.0-micro and GLM-5.3-Flash main-split runs with the same
+# prompt and sampling as judge-qwen3-8b. It reasons before answering; the token budget covers that.
+[judge]
+name = "judge-glm-5.3-flash"
+output_dir = "runs/judge-glm-5.3-flash"
+runs = ["runs/qwen3-4b-main", "runs/granite-4.0-micro-main", "runs/glm-5.3-flash-main"]
+seed = 0
+max_retries = 2
+workers = 32
+
+[model]
+backend = "api"
+name = "glm-5.3-flash-int4"
+revision = "served-2026-12"
+base_url_env = "AGENT_VERIFY_API_BASE"
+api_key_env = "AGENT_VERIFY_API_KEY"
+timeout_s = 600
+
+[sampling]
+temperature = 0.6
+top_p = 0.95
+max_tokens = 6144

@@ -22,8 +22,9 @@ I've developed this with the help of AI coding tools.
   larger model, GLM-5.3-Flash, brings this down to 17.9%, nearly all on contrasts. A blind
   audit of 60 episodes agrees with every strict failure it checked (42 of 42).
 - **An LLM judge does not close the gap.** It catches the collateral damage the outcome check
-  misses, but accepts far more failing trajectories (Qwen3-8B: 53.9% against 6.1%) and rejects
-  almost none of the coincidental successes.
+  misses, but rejects almost none of the coincidental successes, which one transcript cannot
+  show. A small judge also accepts far more failing trajectories (Qwen3-8B: 53.9% against
+  6.1%); a much larger one, GLM-5.3-Flash, accepts fewer (3.9%), but 74.6% of its own failures.
 - **Small agents are brittle beyond the perturbations.** After solving a task, Qwen3-4B fails a
   paraphrase of it 25.7% of the time (8.3% for an identical repeat) and fails every transient
   tool error, because it almost never retries.
@@ -133,6 +134,19 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   Qwen's 270 outcome passes that fail a perturbation or contrast, Qwen3-8B rejects 2
   ([`results/judge-qwen3-8b/`](results/judge-qwen3-8b/report.md),
   [`results/judge-qwen3-4b/`](results/judge-qwen3-4b/report.md)).
+- **A much larger judge fixes the small judges' leniency, not their blind spot, and is lenient
+  with a strong agent's subtle mistakes.** GLM-5.3-Flash with the same prompt accepts 3.9%
+  [2.4, 5.5] of Qwen3-4B's failing episodes (fewer than the outcome check) and rejects 3.1%
+  [2.0, 4.5] of its strict passes, but still rejects 2 of the 270 coincidental successes. On
+  GLM-5.3-Flash's own episodes, whose failures are a wrong day or a duplicate rather than no
+  action at all, it accepts 74.6% [63.3, 85.2] of the failures
+  ([`results/judge-glm-5.3-flash/`](results/judge-glm-5.3-flash/report.md)). Showing the judge
+  the phone's data before the request and the changes made (`view = "state"`) lowers that to
+  38.9% [19.6, 53.5] and to 1.3% [0.4, 2.4] for Qwen3-4B, at the cost of rejecting 7.6% [4.3,
+  11.4] of Qwen3-4B's strict passes; coincidental successes still pass (1 of 270 rejected;
+  [`results/judge-glm-5.3-flash-state/`](results/judge-glm-5.3-flash-state/report.md)). Only
+  checking the perturbations as well finds them: a sample the state-view judge accepts on the
+  original and every variant is not robust in 3.4% [0.0, 8.0] of Qwen3-4B's cases.
 - **An audit of the strict verifier agrees with it on 57 of 60 episodes; the three it passes
   wrongly are untruthful replies.** `agent-verify audit sample` drew 60 episodes from the
   Qwen3-4B and Granite-4.0-micro main runs (seed 0) in four strata: strict passes (18), outcome
@@ -382,14 +396,14 @@ Details, including the rules that keep the generic perturbations valid, are in
   paraphrases add one rewording per task, reviewed by one reader. Their automatic check
   treats a capitalised word that opens a later sentence ("Please ...") as a name to keep,
   which rejected some acceptable paraphrases; 68 of 250 tasks have none.
-- **Small models, one GPU.** All models were served in float16 on one V100 with vLLM 0.9.2,
-  without prefix caching, with each model's own tool-call format (hermes). Three models are
-  too few to say anything about model size or family in general. The one larger model,
-  GLM-5.3-Flash, was used through a hosted gateway: its weights (int4) and serving cannot be
-  pinned, and its brief reasoning before each answer is not recorded; the traces are the record. Phi-4-mini-instruct was tried
-  first and dropped: its chat template does not render tools passed through the API, so it
-  refused every task. Granite-3.3-2B mostly asked the user for details instead of using the
-  tools.
+- **Small models, one GPU.** The local models were served in float16 on one V100 with vLLM
+  0.9.2, without prefix caching, with each model's own tool-call format (hermes). Three small
+  models and one large one are too few to say anything about model size or family in general.
+  The large model, GLM-5.3-Flash, was used through a hosted gateway: its weights (int4) and
+  serving cannot be pinned, and its brief reasoning before each answer is not recorded; the
+  traces are the record. Phi-4-mini-instruct was tried first and dropped: its chat template does
+  not render tools passed through the API, so it refused every task. Granite-3.3-2B mostly asked
+  the user for details instead of using the tools.
 - **Policy choices in contrasts.** Two contrast variants in `tasks/v1` expect behaviour the
   instruction does not state: asking when two contacts have the same name and relationship,
   and not creating a reminder that already exists. The "contrasts excluded" column shows how
@@ -400,7 +414,8 @@ Details, including the rules that keep the generic perturbations valid, are in
   on the original), so the main run did not change that decision.
 - **Tool failures and judges.** A fault variant injects one failure into one tool, with two
   fixed messages; real failures vary more. The judge prompt was written once and not tuned, and
-  only two judges of one family were tried.
+  only three judges were tried: two Qwen3 models and GLM-5.3-Flash, a hosted model whose
+  serving cannot be pinned.
 - **Known model behaviour.** Qwen3-4B rarely turns airplane mode off to send a message even
   though the system prompt allows it (6% on that family).
 - **Fine-tuning scale.** Three seeds per training set, LoRA rank 16, two epochs,

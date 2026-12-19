@@ -55,6 +55,10 @@ for judge in qwen3-4b qwen3-8b; do
     "$av" judge-report --judge runs/judge-$judge runs/qwen3-4b-main runs/granite-4.0-micro-main \
         --out results/judge-$judge
 done
+for judge in glm-5.3-flash glm-5.3-flash-state; do
+    "$av" judge-report --judge runs/judge-$judge runs/qwen3-4b-main runs/granite-4.0-micro-main \
+        runs/glm-5.3-flash-main --out results/judge-$judge
+done
 # GRPO (one training seed per reward), against RFT on the robust set (seed 0), on the same evals.
 grpo() {  # grpo <run suffix>: held-out families on tasks/v1, then on tasks/v1-seed1
     echo "runs/heldout-qwen3-4b-$1+runs/fresh-heldout-qwen3-4b-$1"

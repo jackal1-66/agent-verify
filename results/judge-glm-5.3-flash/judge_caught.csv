@@ -1,0 +1,4 @@
+judge,model,collateral,coincidental,other,no verdict (episodes)
+glm-5.3-flash-int4,Qwen/Qwen3-4B-Instruct-2507,11 of 11,2 of 270,5 of 5,0
+glm-5.3-flash-int4,ibm-granite/granite-4.0-micro,12 of 12,40 of 224,6 of 7,0
+glm-5.3-flash-int4,glm-5.3-flash-int4,0 of 0,1 of 135,0 of 7,0

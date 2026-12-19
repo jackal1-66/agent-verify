@@ -1,0 +1,329 @@
+[
+  {
+    "judge": "glm-5.3-flash-int4",
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "n_tasks": 200,
+    "episodes": 5280,
+    "no_verdict": 0,
+    "scores": {
+      "outcome": {
+        "accepted": {
+          "value": 0.52,
+          "low": 0.4575,
+          "high": 0.5875,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.038461538461538464,
+          "low": 0.010282776349614395,
+          "high": 0.07035175879396985,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.6875,
+          "low": 0.6009732360097324,
+          "high": 0.7672811059907834,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.06088224571636894,
+          "low": 0.03799283154121864,
+          "high": 0.08717518860016764,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 200
+        }
+      },
+      "judge": {
+        "accepted": {
+          "value": 0.47,
+          "low": 0.41,
+          "high": 0.5325,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.010638297872340425,
+          "low": 0.0,
+          "high": 0.02577319587628866,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.726063829787234,
+          "low": 0.6416666666666667,
+          "high": 0.8042328042328042,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.013124316441851986,
+          "low": 0.004472605292582929,
+          "high": 0.023997000374953132,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.07567993693338589,
+          "low": 0.04280618311533888,
+          "high": 0.11387016672578928,
+          "n_tasks": 200
+        }
+      },
+      "judge, all variants": {
+        "accepted": {
+          "value": 0.11,
+          "low": 0.0725,
+          "high": 0.14875,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.03409090909090909,
+          "low": 0.0,
+          "high": 0.07954545454545454,
+          "n_tasks": 200
+        },
+        "false_accept": null,
+        "false_reject": null
+      }
+    },
+    "caught": {
+      "collateral": [
+        11,
+        11
+      ],
+      "coincidental": [
+        1,
+        270
+      ],
+      "other": [
+        5,
+        5
+      ]
+    }
+  },
+  {
+    "judge": "glm-5.3-flash-int4",
+    "model": "ibm-granite/granite-4.0-micro",
+    "n_tasks": 200,
+    "episodes": 5280,
+    "no_verdict": 1,
+    "scores": {
+      "outcome": {
+        "accepted": {
+          "value": 0.33,
+          "low": 0.275,
+          "high": 0.38375,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.07196969696969698,
+          "low": 0.02888086642599278,
+          "high": 0.12237762237762238,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.9204545454545454,
+          "low": 0.872,
+          "high": 0.9612068965517241,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.05219262846381491,
+          "low": 0.03782631859350027,
+          "high": 0.06841956460277071,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 200
+        }
+      },
+      "judge": {
+        "accepted": {
+          "value": 0.2575,
+          "low": 0.21,
+          "high": 0.3075,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.0048543689320388345,
+          "low": 0.0,
+          "high": 0.016216216216216217,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.9466019417475728,
+          "low": 0.9042553191489362,
+          "high": 0.9809523809523809,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.004842615012106538,
+          "low": 0.0020964360587002098,
+          "high": 0.00841933731667572,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.19065898912348048,
+          "low": 0.13283674736188703,
+          "high": 0.25,
+          "n_tasks": 200
+        }
+      },
+      "judge, all variants": {
+        "accepted": {
+          "value": 0.015,
+          "low": 0.00375,
+          "high": 0.03,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.5833333333333334,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 200
+        },
+        "false_accept": null,
+        "false_reject": null
+      }
+    },
+    "caught": {
+      "collateral": [
+        12,
+        12
+      ],
+      "coincidental": [
+        30,
+        224
+      ],
+      "other": [
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "judge": "glm-5.3-flash-int4",
+    "model": "glm-5.3-flash-int4",
+    "n_tasks": 200,
+    "episodes": 5280,
+    "no_verdict": 1,
+    "scores": {
+      "outcome": {
+        "accepted": {
+          "value": 0.99375,
+          "low": 0.98375,
+          "high": 1.0,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.00880503144654088,
+          "low": 0.0,
+          "high": 0.020100502512562814,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.17861635220125785,
+          "low": 0.13,
+          "high": 0.2289308176100629,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.8031088082901554,
+          "low": 0.6167400881057269,
+          "high": 0.975609756097561,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 200
+        }
+      },
+      "judge": {
+        "accepted": {
+          "value": 0.9725,
+          "low": 0.95,
+          "high": 0.99125,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.014138817480719794,
+          "low": 0.002577319587628866,
+          "high": 0.02727272727272727,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.18766066838046272,
+          "low": 0.13725490196078433,
+          "high": 0.23938223938223938,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.38860103626943004,
+          "low": 0.19631901840490798,
+          "high": 0.5352697095435685,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.022999803420483585,
+          "low": 0.009657075285770596,
+          "high": 0.039735099337748346,
+          "n_tasks": 200
+        }
+      },
+      "judge, all variants": {
+        "accepted": {
+          "value": 0.80125,
+          "low": 0.75,
+          "high": 0.85,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.0124804992199688,
+          "low": 0.0015151515151515152,
+          "high": 0.027777777777777776,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.0499219968798752,
+          "low": 0.0237741456166419,
+          "high": 0.08,
+          "n_tasks": 200
+        },
+        "false_accept": null,
+        "false_reject": null
+      }
+    },
+    "caught": {
+      "collateral": [
+        0,
+        0
+      ],
+      "coincidental": [
+        0,
+        135
+      ],
+      "other": [
+        0,
+        7
+      ]
+    }
+  }
+]
