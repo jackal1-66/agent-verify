@@ -126,3 +126,32 @@ def test_connection_error() -> None:
     with pytest.raises(BackendError) as info:
         complete(handler)
     assert info.value.kind == "server"
+
+
+def test_hosted_backend_waits_out_rate_limits_and_sends_the_key() -> None:
+    answers = [429, 429, 200]
+    keys: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        keys.append(request.headers["authorization"])
+        status = answers.pop(0)
+        if status == 429:
+            return httpx.Response(429, json={"error": {"message": "slow down"}})
+        return httpx.Response(200, json=completion({"role": "assistant", "content": "done"}))
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    hosted = VLLMBackend(
+        "http://test/v1", "m", 5, client, api_key="k", hosted=True, rate_limit_waits=(0, 0)
+    )
+    assert hosted.complete(MESSAGES, [], SamplingParams(), seed=1).content == "done"
+    assert keys == ["Bearer k"] * 3
+
+    answers[:] = [429, 429, 429]
+    with pytest.raises(BackendError) as error:
+        hosted.complete(MESSAGES, [], SamplingParams(), seed=1)
+    assert "429" in error.value.message
+
+    answers[:] = [429]
+    with pytest.raises(BackendError):  # a local server's 429 is an ordinary failed call
+        backend(handler).complete(MESSAGES, [], SamplingParams(), seed=1)
+    assert answers == []

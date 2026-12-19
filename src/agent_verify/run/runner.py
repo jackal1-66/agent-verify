@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
@@ -42,10 +43,20 @@ class WorkItem:
 def make_backend(model: ModelSection) -> Backend:
     if model.backend == "fake":
         return FakeBackend(smoke(model.fake_failure_rate))
-    served = [m.id for m in openai.OpenAI(base_url=model.base_url, api_key="unused").models.list()]
+    base_url, api_key = model.base_url, "unused"
+    if model.backend == "api":
+        assert model.base_url_env is not None and model.api_key_env is not None
+        missing = [v for v in (model.base_url_env, model.api_key_env) if not os.environ.get(v)]
+        if missing:
+            raise ValueError(f"set the environment variables {missing} for the api backend")
+        base_url, api_key = os.environ[model.base_url_env], os.environ[model.api_key_env]
+    served = [m.id for m in openai.OpenAI(base_url=base_url, api_key=api_key).models.list()]
     if model.name not in served:
-        raise ValueError(f"server at {model.base_url} serves {served}, not {model.name}")
-    return VLLMBackend(model.base_url, model.name, model.timeout_s)
+        # The endpoint's address is not logged: for `api` it is kept out of files on purpose.
+        raise ValueError(f"the {model.backend} server serves {served}, not {model.name}")
+    return VLLMBackend(
+        base_url, model.name, model.timeout_s, api_key=api_key, hosted=model.backend == "api"
+    )
 
 
 def plan(config: RunConfig, tasks: list[Task]) -> list[WorkItem]:

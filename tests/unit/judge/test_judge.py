@@ -10,7 +10,14 @@ from agent_verify.agent.backend import (
     SamplingParams,
     ToolCallRequest,
 )
-from agent_verify.judge.prompt import JUDGE_SYSTEM_PROMPT, judge_messages, parse_verdict, render
+from agent_verify.judge.prompt import (
+    JUDGE_SYSTEM_PROMPT,
+    STATE_JUDGE_SYSTEM_PROMPT,
+    judge_messages,
+    parse_verdict,
+    prompt_version,
+    render,
+)
 from agent_verify.judge.runner import (
     JUDGMENTS_FILE,
     JudgeConfig,
@@ -18,7 +25,8 @@ from agent_verify.judge.runner import (
     read_judgments,
     run_judge,
 )
-from agent_verify.run.runner import TRACES_FILE
+from agent_verify.run.provenance import task_set_id
+from agent_verify.run.runner import RUN_FILE, TRACES_FILE
 from agent_verify.run.traces import TraceRecord, TraceWriter
 from agent_verify.tasks.store import load_tasks
 from tests.factories import record
@@ -74,6 +82,23 @@ def test_render_without_tool_calls() -> None:
     rec = trace()
     rec.messages = [rec.messages[0], ChatMessage(role="assistant", content="cannot")]
     assert "(no tool calls)" in render(rec)
+
+
+def test_state_view_adds_the_phone_data_and_the_changes() -> None:
+    rec = trace()
+    state = TASK.original.initial_state
+    messages = judge_messages(rec, state)
+    assert messages[0].content == STATE_JUDGE_SYSTEM_PROMPT
+    text = messages[1].content or ""
+    assert text.startswith(render(rec))
+    before, changes = text.split("# Changes the assistant made to the phone")
+    assert f"now: {state.now.isoformat()}" in before
+    assert all(f'"id": "{key}"' in before for key in state.events)
+    removed = [c for c in rec.changes if c.kind == "removed"]
+    assert removed and "removed from events" in changes
+    rec.changes = []
+    assert judge_messages(rec, state)[1].content.endswith("(no changes)")  # type: ignore[union-attr]
+    assert prompt_version("state") != prompt_version("transcript")
 
 
 class Scripted:
@@ -137,3 +162,29 @@ def test_run_judge_is_resumable_and_refuses_a_changed_setup(tmp_path: Path) -> N
     changed.model.revision = "r2"
     with pytest.raises(ValueError, match="different judge setup"):
         run_judge(changed, Scripted(["VERDICT: FAIL"]))
+
+
+def test_state_view_judges_with_the_runs_task_set(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / RUN_FILE).write_text(
+        json.dumps({"config": {"run": {"tasks_dir": str(ROOT / "tasks" / "v1")}}})
+    )
+    rec = trace()
+    rec.task_set = task_set_id(ROOT / "tasks" / "v1")
+    TraceWriter(run_dir / TRACES_FILE).write(rec)
+    cfg = config(tmp_path, [run_dir], view="state")
+    backend = Scripted(["VERDICT: PASS"])
+    assert run_judge(cfg, backend) == 1
+    [judgment] = read_judgments(tmp_path / "judge" / JUDGMENTS_FILE)
+    assert judgment.prompt_version == prompt_version("state")
+    assert json.loads((tmp_path / "judge" / "judge.json").read_text())["judge"]["view"] == "state"
+    with pytest.raises(ValueError, match="needs initial_state"):
+        judge_record(rec, backend, cfg)
+
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / RUN_FILE).write_text((run_dir / RUN_FILE).read_text())
+    TraceWriter(other / TRACES_FILE).write(trace())  # task_set "y": not tasks/v1
+    with pytest.raises(ValueError, match="another task set"):
+        run_judge(config(tmp_path / "x", [other], view="state"), backend)

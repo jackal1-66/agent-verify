@@ -13,11 +13,14 @@ from pydantic import BaseModel, Field
 from agent_verify.agent.backend import Backend, BackendError, SamplingParams, Usage
 from agent_verify.agent.loop import derive_seed
 from agent_verify.agent.vllm import VLLMBackend
-from agent_verify.judge.prompt import PROMPT_VERSION, judge_messages, parse_verdict
+from agent_verify.env.records import World
+from agent_verify.judge.prompt import JudgeView, judge_messages, parse_verdict, prompt_version
 from agent_verify.log import fields
-from agent_verify.run.config import ModelSection, Strict
-from agent_verify.run.runner import TRACES_FILE, make_backend
+from agent_verify.run.config import ModelSection, Strict, drop_access_fields
+from agent_verify.run.provenance import task_set_id
+from agent_verify.run.runner import RUN_FILE, TRACES_FILE, make_backend
 from agent_verify.run.traces import TraceRecord, TraceWriter, read_traces
+from agent_verify.tasks.store import load_tasks
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +36,8 @@ class JudgeSection(Strict):
     output_dir: Path
     runs: list[Path] = Field(min_length=1)
     """Run output directories whose trajectories are judged."""
+    view: JudgeView = "transcript"
+    """`state` also shows the judge the phone's data before the request and the changes made."""
     seed: int = 0
     max_retries: int = Field(default=2, ge=0)
     workers: int = Field(default=32, ge=1)
@@ -79,9 +84,16 @@ def read_judgments(path: Path) -> list[Judgment]:
     return [Judgment.model_validate_json(line) for line in path.read_text().splitlines() if line]
 
 
-def judge_record(record: TraceRecord, backend: Backend, config: JudgeConfig) -> Judgment:
-    """Ask for a verdict; a call that fails or gives no verdict line is retried with a new seed."""
-    messages = judge_messages(record)
+def judge_record(
+    record: TraceRecord, backend: Backend, config: JudgeConfig, initial_state: World | None = None
+) -> Judgment:
+    """Ask for a verdict; a call that fails or gives no verdict line is retried with a new seed.
+
+    The state view needs the variant's `initial_state`; the transcript view must not get one.
+    """
+    if (config.judge.view == "state") != (initial_state is not None):
+        raise ValueError(f"the {config.judge.view} view needs initial_state only with 'state'")
+    messages = judge_messages(record, initial_state)
     errors: list[str] = []
     text: str | None = None
     verdict: bool | None = None
@@ -115,7 +127,7 @@ def judge_record(record: TraceRecord, backend: Backend, config: JudgeConfig) -> 
         text=text,
         judge=config.model.name,
         revision=config.model.revision,
-        prompt_version=PROMPT_VERSION,
+        prompt_version=prompt_version(config.judge.view),
         seed=base_seed,
         attempts=attempts,
         errors=errors,
@@ -127,8 +139,11 @@ def _fingerprint(config: JudgeConfig) -> dict[str, object]:
     """Every setting that affects verdicts. The judged runs are not part of it: more runs can be
     judged into the same directory later."""
     data = config.model_dump(mode="json")
-    del data["judge"]["workers"], data["judge"]["runs"], data["model"]["timeout_s"]
-    data["prompt_version"] = PROMPT_VERSION
+    del data["judge"]["workers"], data["judge"]["runs"]
+    drop_access_fields(data["model"])
+    if data["judge"]["view"] == "transcript":
+        del data["judge"]["view"]  # judgments made before views existed stay resumable
+    data["prompt_version"] = prompt_version(config.judge.view)
     return data
 
 
@@ -141,6 +156,19 @@ def _check_resume(config: JudgeConfig) -> None:
             "use a new output_dir"
         )
     path.write_text(json.dumps(current, indent=2) + "\n")
+
+
+def initial_states(run_dir: Path, records: list[TraceRecord]) -> list[World]:
+    """Each record's starting phone data, from the task set the run used (checked by hash)."""
+    tasks_dir = Path(json.loads((run_dir / RUN_FILE).read_text())["config"]["run"]["tasks_dir"])
+    by_id = {t.id: t for t in load_tasks(tasks_dir)}
+    expected = task_set_id(tasks_dir)
+    states = []
+    for r in records:
+        if r.task_set != expected:
+            raise ValueError(f"{run_dir}: {r.key} comes from another task set than {tasks_dir}")
+        states.append(by_id[r.task_id].variant(r.variant).initial_state)
+    return states
 
 
 def make_judge_backend(config: JudgeConfig) -> Backend:
@@ -156,19 +184,18 @@ def run_judge(config: JudgeConfig, backend: Backend, *, limit: int | None = None
     out.mkdir(parents=True, exist_ok=True)
     _check_resume(config)
     done = {j.key for j in read_judgments(out / JUDGMENTS_FILE)}
-    todo = [
-        r
-        for run_dir in config.judge.runs
-        for r in read_traces(run_dir / TRACES_FILE)
-        if (r.run, *r.key) not in done
-    ]
+    todo: list[tuple[TraceRecord, World | None]] = []
+    for run_dir in config.judge.runs:
+        records = [r for r in read_traces(run_dir / TRACES_FILE) if (r.run, *r.key) not in done]
+        states = initial_states(run_dir, records) if config.judge.view == "state" else None
+        todo += [(r, states[i] if states else None) for i, r in enumerate(records)]
     if limit is not None:
         todo = todo[:limit]
     logger.info("judging", extra=fields(judge=config.judge.name, done=len(done), todo=len(todo)))
     writer = TraceWriter(out / JUDGMENTS_FILE)
     started = time.monotonic()
     with ThreadPoolExecutor(max_workers=config.judge.workers) as pool:
-        futures = [pool.submit(judge_record, r, backend, config) for r in todo]
+        futures = [pool.submit(judge_record, r, backend, config, s) for r, s in todo]
         for count, future in enumerate(as_completed(futures), start=1):
             writer.write(future.result())
             if count % 500 == 0 or count == len(todo):

@@ -304,15 +304,27 @@ def rollouts(
 
 
 def judge_rollouts(
-    config: GRPOConfig, judge: JudgeConfig, server: Server, groups: Sequence[Sequence[TraceRecord]]
+    config: GRPOConfig,
+    judge: JudgeConfig,
+    server: Server,
+    groups: Sequence[Sequence[TraceRecord]],
+    by_id: dict[str, Task],
 ) -> dict[tuple[str, str, int], Judgment]:
     """Serve the judge (the policy server must be stopped), grade every rollout, stop it."""
     server.start(judge.model.name, judge.model.revision, judge.model.name, config.judge_server_args)
     try:
         backend = VLLMBackend(server.base_url, judge.model.name, timeout_s=judge.model.timeout_s)
         records = [r for group in groups for r in group]
+        states = [
+            by_id[r.task_id].variant(r.variant).initial_state
+            if judge.judge.view == "state"
+            else None
+            for r in records
+        ]
         with ThreadPoolExecutor(max_workers=judge.judge.workers) as pool:
-            judged = list(pool.map(lambda r: judge_record(r, backend, judge), records))
+            judged = list(
+                pool.map(lambda r, s: judge_record(r, backend, judge, s), records, states)
+            )
     finally:
         server.stop()
     return {(j.task_id, j.variant, j.sample): j for j in judged}
@@ -410,7 +422,7 @@ def train_grpo(config: GRPOConfig) -> Path:
             server.stop()
             peft_model.to("cpu")
             torch.cuda.empty_cache()
-            judgments = judge_rollouts(config, judge, server, groups)
+            judgments = judge_rollouts(config, judge, server, groups, by_id)
             peft_model.to("cuda")
             judge_s = time.monotonic() - t_judge
             rewards = judge_rewards(groups, judgments)

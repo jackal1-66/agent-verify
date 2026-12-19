@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from agent_verify.agent.backend import SamplingParams, Usage
 from agent_verify.run.config import RunConfig, load_config
+from agent_verify.run.runner import make_backend
 from agent_verify.run.traces import TraceRecord, TraceWriter, read_traces
 
 CONFIG = """
@@ -45,6 +46,8 @@ def test_load_valid_config(tmp_path: Path) -> None:
         CONFIG + "\n[extra]\nx = 1\n",
         CONFIG.replace("temperature = 0.5", "temprature = 0.5"),
         CONFIG.replace('revision = "abc"', 'revision = "abc"\nfake_failure_rate = 0.5'),
+        CONFIG.replace('backend = "vllm"', 'backend = "api"'),
+        CONFIG.replace('revision = "abc"', 'revision = "abc"\napi_key_env = "K"'),
     ],
 )
 def test_invalid_configs_are_rejected(tmp_path: Path, broken: str) -> None:
@@ -114,3 +117,20 @@ def test_corruption_in_the_middle_is_an_error(tmp_path: Path) -> None:
 
 def test_missing_trace_file_is_empty(tmp_path: Path) -> None:
     assert read_traces(tmp_path / "none.jsonl") == []
+
+
+def test_api_backend_reads_its_endpoint_from_the_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    text = CONFIG.replace('backend = "vllm"', 'backend = "api"').replace(
+        'revision = "abc"', 'revision = "abc"\nbase_url_env = "AV_URL"\napi_key_env = "AV_KEY"'
+    )
+    config = load_config(write(tmp_path, text))
+    monkeypatch.delenv("AV_URL", raising=False)
+    monkeypatch.setenv("AV_KEY", "k")
+    with pytest.raises(ValueError, match="AV_URL"):
+        make_backend(config.model)
+    # The variable names, not their values, are part of the fingerprint.
+    renamed = config.model_copy(deep=True)
+    renamed.model.api_key_env = "OTHER"
+    assert renamed.fingerprint() != config.fingerprint()

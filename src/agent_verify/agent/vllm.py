@@ -1,6 +1,7 @@
 """Backend for vLLM's OpenAI-compatible server (`vllm serve ... --enable-auto-tool-choice`)."""
 
 import re
+import time
 from typing import Any, cast
 
 import httpx
@@ -46,16 +47,23 @@ class VLLMBackend:
         model: str,
         timeout_s: float,
         http_client: httpx.Client | None = None,
+        *,
+        api_key: str = "unused",
+        hosted: bool = False,
+        rate_limit_waits: tuple[float, ...] = (5, 10, 20, 40, 60, 60, 60, 60),
     ) -> None:
+        """`hosted`: a shared endpoint whose rate limit (HTTP 429) is waited out, with the given
+        pauses, instead of counting as a failed call."""
         # Retries are done by the agent loop, which records them; the client must not add its own.
         self._client = openai.OpenAI(
             base_url=base_url,
-            api_key="unused",
+            api_key=api_key,
             timeout=timeout_s,
             max_retries=0,
             http_client=http_client,
         )
         self._model = model
+        self._rate_limit_waits = rate_limit_waits if hosted else ()
 
     def complete(
         self,
@@ -68,16 +76,23 @@ class VLLMBackend:
         # tools.
         tool_fields: dict[str, Any] = {"tools": tools, "tool_choice": "auto"} if tools else {}
         try:
-            response = self._client.chat.completions.create(
-                model=self._model,
-                # Payloads follow the OpenAI wire format; the SDK's TypedDicts add nothing here.
-                messages=cast(Any, [_to_openai(m) for m in messages]),
-                **tool_fields,
-                temperature=sampling.temperature,
-                top_p=sampling.top_p,
-                max_tokens=sampling.max_tokens,
-                seed=seed,
-            )
+            for wait in (*self._rate_limit_waits, None):
+                try:
+                    response = self._client.chat.completions.create(
+                        model=self._model,
+                        # Payloads follow the OpenAI wire format; the SDK's TypedDicts add nothing.
+                        messages=cast(Any, [_to_openai(m) for m in messages]),
+                        **tool_fields,
+                        temperature=sampling.temperature,
+                        top_p=sampling.top_p,
+                        max_tokens=sampling.max_tokens,
+                        seed=seed,
+                    )
+                    break
+                except openai.RateLimitError:
+                    if wait is None:
+                        raise
+                    time.sleep(wait)
         except openai.APITimeoutError as exc:
             raise BackendError("timeout", str(exc)) from exc
         except openai.APIConnectionError as exc:
