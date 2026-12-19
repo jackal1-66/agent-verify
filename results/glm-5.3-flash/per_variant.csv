@@ -1,0 +1,8 @@
+variant,glm-5.3-flash-int4,Qwen/Qwen3-4B-Instruct-2507
+original,99.4 / 98.5,52.0 / 50.0
+contrast,98.9 / 78.4,67.1 / 51.8
+date_shift,99.6 / 99.0,47.2 / 45.5
+distractor,99.2 / 98.5,40.3 / 39.9
+rename,99.1 / 98.1,52.8 / 50.9
+reorder,99.5 / 98.5,50.5 / 48.6
+repeat,99.1 / 98.2,52.2 / 50.0

@@ -18,7 +18,8 @@ I've developed this with the help of AI coding tools.
 
 - **Outcome checks accept mostly wrong work.** Of Qwen3-4B's outcome passes, 68.8% fail the
   strict check or a perturbed or contrast version of the same task (Granite-4.0-micro: 92.0%).
-  Almost all of it is success by coincidence of the instance, not collateral damage. A blind
+  Almost all of it is success by coincidence of the instance, not collateral damage. A much
+  larger model, GLM-5.3-Flash, brings this down to 17.9%, nearly all on contrasts. A blind
   audit of 60 episodes agrees with every strict failure it checked (42 of 42).
 - **An LLM judge does not close the gap.** It catches the collateral damage the outcome check
   misses, but accepts far more failing trajectories (Qwen3-8B: 53.9% against 6.1%) and rejects
@@ -52,6 +53,7 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
 | Qwen3-4B-Instruct-2507 | 52.0 [45.8, 58.8] | 50.0 [43.9, 56.6] | 16.2 [11.6, 21.2] | 34.6 [28.6, 41.0] | 68.8 [60.1, 76.7] |
 | Granite-4.0-micro (3B) | 33.0 [27.5, 38.4] | 30.6 [25.2, 36.1] | 2.6 [1.2, 4.4] | 11.4 [7.8, 15.4] | 92.0 [87.2, 96.1] |
 | Granite-3.3-8B-instruct | 10.0 [6.0, 14.0] | 10.0 [6.0, 14.0] | 2.1 [0.8, 3.9] | 10.0 [6.0, 14.0] | 78.8 [63.1, 91.2] |
+| GLM-5.3-Flash (hosted, int4) | 99.4 [98.4, 100.0] | 98.5 [97.1, 99.8] | 81.6 [76.5, 86.6] | 96.4 [93.8, 98.6] | 17.9 [13.0, 22.9] |
 
 ![Success by verifier](results/success_by_criterion.png)
 
@@ -77,6 +79,16 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   Python code block instead); its only successes are on do-nothing requests, and 79% of those
   fail the contrast where action is needed. Five cases are examined in
   [`docs/false_positives.md`](docs/false_positives.md).
+- **A much larger model closes most of the gap, but not on contrasts.** GLM-5.3-Flash (MIT;
+  served by a hosted gateway in int4, so its weights cannot be pinned) solves almost every
+  original and perturbation, and fails an identical repeat as rarely as any perturbation
+  (1.0% against 0.6-1.1%). 17.9% of its outcome passes are still wrong, nearly all because
+  of contrasts (21.4% failed after a strict pass on the original): it creates the duplicate
+  reminder that one policy contrast expects it not to (`create_reminder` robust 0%), and in
+  `cancel_event` it often deletes an event that is not on the day the user named (robust 56%).
+  The second is a real mistake rather than a policy choice: the outcome check cannot see it,
+  because on the original instance the event is on the right day
+  ([`results/glm-5.3-flash/`](results/glm-5.3-flash/report.md)).
 - **Stating the policy a contrast expects swaps one failure for another.** Two contrasts
   expect behaviour the instruction leaves implicit (ask when two contacts match; do not
   duplicate an existing reminder), and Qwen fails both nearly always (0-1% strict passes).
@@ -372,7 +384,9 @@ Details, including the rules that keep the generic perturbations valid, are in
   which rejected some acceptable paraphrases; 68 of 250 tasks have none.
 - **Small models, one GPU.** All models were served in float16 on one V100 with vLLM 0.9.2,
   without prefix caching, with each model's own tool-call format (hermes). Three models are
-  too few to say anything about model size or family in general. Phi-4-mini-instruct was tried
+  too few to say anything about model size or family in general. The one larger model,
+  GLM-5.3-Flash, was used through a hosted gateway: its weights (int4) and serving cannot be
+  pinned, and its brief reasoning before each answer is not recorded; the traces are the record. Phi-4-mini-instruct was tried
   first and dropped: its chat template does not render tools passed through the API, so it
   refused every task. Granite-3.3-2B mostly asked the user for details instead of using the
   tools.
@@ -422,5 +436,5 @@ Details, including the rules that keep the generic perturbations valid, are in
 | Transformers, PEFT, Accelerate | Apache-2.0 |
 | pydantic | MIT |
 | OpenAI Python client (used as an HTTP client for vLLM) | Apache-2.0 |
-| Audit readers: Qwen3.8-27B; GLM-5.3-Flash; MiMo-V2.6-Pro-MOPD; gpt-oss-20b | Apache-2.0; MIT; MIT; Apache-2.0 (with OpenAI's gpt-oss usage policy) |
+| Audit readers: Qwen3.8-27B; GLM-5.3-Flash (also an agent and a judge); MiMo-V2.6-Pro-MOPD; gpt-oss-20b | Apache-2.0; MIT; MIT; Apache-2.0 (with OpenAI's gpt-oss usage policy) |
 | matplotlib | Matplotlib licence (PSF-based, BSD-compatible) |

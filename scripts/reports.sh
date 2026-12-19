@@ -47,6 +47,7 @@ both() {  # both <run suffix>: the three seeds on tasks/v1, then on tasks/v1-see
 "$av" report $(both robust) $(both outcome) $(both outcome-matched) \
     --families "$heldout" --out results/heldout-120-vs-robust
 "$av" report runs/v1-qwen3-4b-dev runs/v3-qwen3-4b-dev --out results/v3-dev
+"$av" report runs/glm-5.3-flash-main runs/qwen3-4b-main --out results/glm-5.3-flash
 "$av" report runs/faults-qwen3-4b-main runs/faults-granite-4.0-micro-main --out results/faults
 "$av" report runs/paraphrase-qwen3-4b-main runs/paraphrase-granite-4.0-micro-main \
     --out results/paraphrase

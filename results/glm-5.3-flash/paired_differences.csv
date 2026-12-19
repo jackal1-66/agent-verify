@@ -1,0 +1,3 @@
+model,outcome - strict,strict - robust
+glm-5.3-flash-int4,"0.9 [0.0, 2.0]","16.9 [12.2, 21.9]"
+Qwen/Qwen3-4B-Instruct-2507,"2.0 [0.5, 3.8]","33.8 [28.1, 39.6]"

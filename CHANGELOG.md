@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- GLM-5.3-Flash, a much larger model served by a hosted gateway, as an agent on the main split
+  (`configs/glm-5.3-flash-main.toml`, `results/glm-5.3-flash/`): 17.9% of its outcome passes
+  are wrong, against 68.8% for Qwen3-4B, nearly all on contrasts.
+- `backend = "api"`: hosted OpenAI-compatible models, with the endpoint and key read from
+  environment variables, and rate limits waited out.
+- `view = "state"` for `agent-verify judge`: the judge also sees the phone's data before the
+  request and the changes the assistant made.
 - The Qwen3-8B judge's verdicts on the evaluation episodes of the judge-reward GRPO model and
   the base model (`configs/judge-qwen3-8b-grpo-judge.toml`,
   `results/grpo-judge-judged-{fresh,heldout}/`): the judge accepts 95-96% of the trained

@@ -1,0 +1,2 @@
+model,shared tasks,outcome,strict,robust
+Qwen/Qwen3-4B-Instruct-2507,200,"-47.4 [-53.5, -40.8]","-48.5 [-54.6, -42.0]","-65.4 [-71.5, -58.9]"

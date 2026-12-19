@@ -1,0 +1,11 @@
+family,glm-5.3-flash-int4,Qwen/Qwen3-4B-Instruct-2507
+airplane_message,100 / 100 / 100,6 / 6 / 5
+cancel_event,100 / 100 / 56,45 / 45 / 26
+create_reminder,100 / 100 / 0,40 / 40 / 0
+forward_event_details,100 / 91 / 80,29 / 29 / 4
+message_contact,100 / 100 / 99,98 / 98 / 0
+noop_or_refuse,100 / 100 / 100,100 / 86 / 79
+reminder_cleanup,100 / 100 / 100,61 / 61 / 40
+reschedule_event,98 / 98 / 90,22 / 16 / 5
+schedule_event,96 / 96 / 91,42 / 42 / 0
+update_contact,100 / 100 / 100,76 / 76 / 4
