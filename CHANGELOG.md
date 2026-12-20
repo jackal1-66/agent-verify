@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
 ### Added
 
 - GRPO with the Qwen3-8B judge in the state view as the reward
