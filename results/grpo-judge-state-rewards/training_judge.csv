@@ -1,0 +1,4 @@
+run,phase,judge passes,judge passes / strict failures,of those accepted: no change,no tool call
+qwen3-4b-grpo-judge-state,iterations 0-19,2092/2560 (81.7),550/970 (56.7),115/550 (20.9),1/550 (0.2)
+qwen3-4b-grpo-judge-state,iterations 20-39,2327/2560 (90.9),514/720 (71.4),105/514 (20.4),0/514 (0.0)
+qwen3-4b-grpo-judge-state,iterations 40-59,2384/2560 (93.1),569/717 (79.4),96/569 (16.9),0/569 (0.0)

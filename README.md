@@ -40,7 +40,8 @@ I've developed this with the help of AI coding tools.
   passed 92% of its episodes, including 89% of those the strict verifier fails, and the model
   ended no better than the base model on original tasks (held-out families: 14.6 points worse).
   On new tasks the same judge accepts 95% of the model's episodes against 77% of the base
-  model's.
+  model's. Showing the judge the phone's data and the changes made removed the exploit: that
+  run matched the strict reward on the training families and gained more on held-out ones.
 
 ## Results
 
@@ -288,6 +289,30 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   [`results/grpo-judge-judged-heldout/`](results/grpo-judge-judged-heldout/report.md)). Had the
   judge also been the evaluator, training would have looked like an 18.6-point gain on the
   training families (95.2 against 76.6).
+- **Showing the judge the phone's state removed that exploit.** The same run with the judge in
+  the state view (`configs/grpo-qwen3-4b-judge-state.toml`: it also sees the phone's data before
+  the request and the changes made; about 15 hours). In the three thirds of training the strict verifier failed 970, 720 and 717 of 2,560
+  episodes (transcript-judge run: 1,296, 1,382 and 1,258). The judge still accepted a growing
+  share of those failures (57%, 71%, 79%), but no longer by asking instead of acting: 17% of the
+  accepted failures in the last third changed nothing and none made no tool call
+  ([`results/grpo-judge-state-rewards/`](results/grpo-judge-state-rewards/report.md)).
+  Differences from the base model as above
+  ([`results/grpo-judge-state-fresh/`](results/grpo-judge-state-fresh/report.md),
+  [`results/grpo-judge-state-heldout-120/`](results/grpo-judge-state-heldout-120/report.md)):
+
+  | Model | Training families: outcome | robust | Held-out: outcome | robust |
+  |---|---|---|---|---|
+  | GRPO, state-view judge reward | +34.3 [26.6, 42.0] | +31.1 [24.3, 38.6] | +25.6 [19.0, 32.9] | +44.6 [36.5, 52.3] |
+  | GRPO, transcript judge reward | -0.7 [-9.5, 7.7] | +6.2 [1.1, 11.8] | -14.6 [-26.0, -2.9] | +15.6 [7.3, 24.4] |
+  | GRPO, strict reward | +33.6 [25.7, 41.6] | +35.4 [27.3, 43.8] | +20.2 [13.3, 27.5] | +12.9 [5.6, 20.0] |
+
+  On the training families the model is level with the strict-reward model, and only 4.1% of
+  its episodes on new instances stop before doing the task (transcript-judge model 38.9%). Its
+  larger robust gain on the held-out families comes mostly from `update_contact`, whose
+  contrast has two contacts with the requested relationship: robust success 69% against 5% for
+  the strict-reward model and 3% for the base model. A judge that sees the contacts can reward
+  asking exactly when the request is ambiguous, which the strict verifier rewards only on the
+  contrast itself; with one training seed per reward, the size of the gap is not settled.
 
 ## Installation
 

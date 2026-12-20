@@ -1,0 +1,2 @@
+run,reward,episodes,outcome and strict disagree,groups,mixed: outcome,mixed: strict,groups the rewards train differently
+qwen3-4b-grpo-judge-state,judge,7680,470/7680 (6.1),960,325/960 (33.9),356/960 (37.1),111/960 (11.6)

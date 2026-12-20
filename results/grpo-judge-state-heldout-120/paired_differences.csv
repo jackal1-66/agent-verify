@@ -1,0 +1,5 @@
+model,outcome - strict,strict - robust
+Qwen/Qwen3-4B-Instruct-2507 (on 2 task sets),"0.0 [0.0, 0.0]","40.8 [33.1, 48.5]"
+qwen3-4b-grpo-judge-state (on 2 task sets),"0.2 [0.0, 0.6]","21.7 [16.5, 27.5]"
+qwen3-4b-grpo-judge (on 2 task sets),"0.0 [0.0, 0.0]","10.6 [7.1, 14.4]"
+qwen3-4b-grpo-strict (on 2 task sets),"0.0 [0.0, 0.0]","48.1 [40.8, 55.4]"

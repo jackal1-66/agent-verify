@@ -1,0 +1,8 @@
+family,Qwen/Qwen3-4B-Instruct-2507,qwen3-4b-grpo-judge-state,qwen3-4b-grpo-judge,qwen3-4b-grpo-strict
+airplane_message,4 / 4 / 0,98 / 98 / 89,50 / 50 / 40,100 / 100 / 100
+create_reminder,45 / 45 / 0,79 / 79 / 8,60 / 60 / 0,75 / 75 / 1
+forward_event_details,44 / 44 / 9,91 / 91 / 69,19 / 19 / 4,90 / 90 / 84
+message_contact,100 / 100 / 0,100 / 100 / 0,42 / 42 / 1,100 / 100 / 0
+noop_or_refuse,100 / 91 / 86,99 / 98 / 92,99 / 99 / 69,96 / 95 / 85
+reschedule_event,5 / 1 / 0,49 / 34 / 12,2 / 1 / 0,44 / 41 / 31
+schedule_event,51 / 46 / 0,74 / 71 / 42,71 / 68 / 25,79 / 65 / 41
