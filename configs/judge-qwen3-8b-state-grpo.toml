@@ -1,0 +1,31 @@
+# The state-view Qwen3-8B judge (configs/judge-qwen3-8b-state.toml) on the evaluation runs of the
+# model trained on its verdicts, of the model trained on the transcript judge's verdicts, and of
+# the base model on the same new instances.
+[judge]
+name = "judge-qwen3-8b-state-grpo"
+output_dir = "runs/judge-qwen3-8b-state-grpo"
+runs = [
+    "runs/heldout-qwen3-4b-grpo-judge-state",
+    "runs/fresh-heldout-qwen3-4b-grpo-judge-state",
+    "runs/fresh-qwen3-4b-grpo-judge-state",
+    "runs/heldout-qwen3-4b-grpo-judge",
+    "runs/fresh-heldout-qwen3-4b-grpo-judge",
+    "runs/fresh-qwen3-4b-grpo-judge",
+    "runs/fresh-heldout-qwen3-4b",
+    "runs/fresh-qwen3-4b",
+]
+view = "state"
+seed = 0
+max_retries = 2
+workers = 32
+
+[model]
+backend = "vllm"
+name = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"
+timeout_s = 600
+
+[sampling]
+temperature = 0.6
+top_p = 0.95
+max_tokens = 6144

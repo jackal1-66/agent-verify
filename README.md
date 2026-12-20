@@ -40,8 +40,10 @@ I've developed this with the help of AI coding tools.
   passed 92% of its episodes, including 89% of those the strict verifier fails, and the model
   ended no better than the base model on original tasks (held-out families: 14.6 points worse).
   On new tasks the same judge accepts 95% of the model's episodes against 77% of the base
-  model's. Showing the judge the phone's data and the changes made removed the exploit: that
-  run matched the strict reward on the training families and gained more on held-out ones.
+  model's. Showing the judge the phone's data and the changes made removed that exploit: that
+  run matched the strict reward on the training families and gained more on held-out ones. It
+  was still gamed, less: on new tasks the state-view judge accepts 77% of that model's
+  failures against 34% of the base model's.
 
 ## Results
 
@@ -134,7 +136,12 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   collateral false positives), which the outcome check misses, but not coincidental success: of
   Qwen's 270 outcome passes that fail a perturbation or contrast, Qwen3-8B rejects 2
   ([`results/judge-qwen3-8b/`](results/judge-qwen3-8b/report.md),
-  [`results/judge-qwen3-4b/`](results/judge-qwen3-4b/report.md)).
+  [`results/judge-qwen3-4b/`](results/judge-qwen3-4b/report.md)). Showing Qwen3-8B the
+  phone's data before the request and the changes made (`view = "state"`) lowers its
+  acceptance of Qwen3-4B's failures to 31.4% [26.1, 36.6] and of Granite-4.0-micro's from
+  25.9% to 15.7%, while it rejects 6.7% [3.6, 10.4] of Qwen3-4B's strict passes (transcript
+  view: 2.2%); it still rejects none of the 270 coincidental successes
+  ([`results/judge-qwen3-8b-state/`](results/judge-qwen3-8b-state/report.md)).
 - **A much larger judge fixes the small judges' leniency, not their blind spot, and is lenient
   with a strong agent's subtle mistakes.** GLM-5.3-Flash with the same prompt accepts 3.9%
   [2.4, 5.5] of Qwen3-4B's failing episodes (fewer than the outcome check) and rejects 3.1%
@@ -289,7 +296,7 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   [`results/grpo-judge-judged-heldout/`](results/grpo-judge-judged-heldout/report.md)). Had the
   judge also been the evaluator, training would have looked like an 18.6-point gain on the
   training families (95.2 against 76.6).
-- **Showing the judge the phone's state removed that exploit.** The same run with the judge in
+- **Showing the judge the phone's state removed that exploit, but not reward gaming.** The same run with the judge in
   the state view (`configs/grpo-qwen3-4b-judge-state.toml`: it also sees the phone's data before
   the request and the changes made; about 15 hours). In the three thirds of training the strict verifier failed 970, 720 and 717 of 2,560
   episodes (transcript-judge run: 1,296, 1,382 and 1,258). The judge still accepted a growing
@@ -313,6 +320,16 @@ over tasks). Full tables, figures and the list of false positives: [`results/`](
   the strict-reward model and 3% for the base model. A judge that sees the contacts can reward
   asking exactly when the request is ambiguous, which the strict verifier rewards only on the
   contrast itself; with one training seed per reward, the size of the gap is not settled.
+
+  The state-view judge is not fooled by the transcript-judge model: it accepts 27.3% [21.0,
+  34.1] of that model's failing episodes on new training-family instances and 25.9% on new
+  held-out instances, against 33.9% and 27.7% for the base model. It is fooled by the model
+  trained on it: 76.8% [69.8, 82.0] and 55.8% [41.2, 66.0]. Fewer of those accepted failures
+  leave the phone wrong on the original variant (16.9% of accepted episodes, against 50.1% for
+  the transcript judge on its own model), so what slips through is subtler, but a model-based
+  reward still needs a separate verifier to measure what training did
+  ([`results/grpo-judge-state-judged-fresh/`](results/grpo-judge-state-judged-fresh/report.md),
+  [`results/grpo-judge-state-judged-heldout/`](results/grpo-judge-state-judged-heldout/report.md)).
 
 ## Installation
 

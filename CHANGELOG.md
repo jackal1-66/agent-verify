@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format follows
   (`configs/grpo-qwen3-4b-judge-state.toml`, `results/grpo-judge-state-{fresh,heldout-120,rewards}/`):
   the ask-instead-of-act exploit disappears, and the model matches the strict-reward model on
   the training families.
+- The Qwen3-8B judge in the state view on the main runs (`configs/judge-qwen3-8b-state.toml`,
+  `results/judge-qwen3-8b-state/`) and on the evaluation episodes of both judge-reward GRPO
+  models and the base model (`configs/judge-qwen3-8b-state-grpo.toml`,
+  `results/grpo-judge-state-judged-{fresh,heldout}/`): it accepts 77% of the failures of the
+  model trained on it, against 34% of the base model's.
 - GLM-5.3-Flash, a much larger model served by a hosted gateway, as an agent on the main split
   (`configs/glm-5.3-flash-main.toml`, `results/glm-5.3-flash/`): 17.9% of its outcome passes
   are wrong, against 68.8% for Qwen3-4B, nearly all on contrasts.

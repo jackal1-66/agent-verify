@@ -1,0 +1,7 @@
+judge,model,verifier,accepted,accepted but wrong end state,accepted but not robust,P(accept | strict fails),P(reject | strict passes)
+Qwen/Qwen3-8B,Qwen/Qwen3-4B-Instruct-2507,outcome,"52.0 [45.8, 58.8]","3.8 [1.0, 7.0]","68.8 [60.1, 76.7]","6.1 [3.8, 8.7]","0.0 [0.0, 0.0]"
+Qwen/Qwen3-8B,Qwen/Qwen3-4B-Instruct-2507,judge,"63.2 [58.0, 68.8]","26.5 [20.2, 33.2]","79.8 [73.5, 86.1]","31.4 [26.1, 36.6]","6.7 [3.6, 10.4]"
+Qwen/Qwen3-8B,Qwen/Qwen3-4B-Instruct-2507,"judge, all variants","21.0 [16.8, 25.4]","22.0 [13.8, 31.2]","47.0 [35.8, 59.7]",,
+Qwen/Qwen3-8B,ibm-granite/granite-4.0-micro,outcome,"33.0 [27.5, 38.4]","7.2 [2.9, 12.2]","92.0 [87.2, 96.1]","5.2 [3.8, 6.8]","0.0 [0.0, 0.0]"
+Qwen/Qwen3-8B,ibm-granite/granite-4.0-micro,judge,"37.5 [32.4, 42.8]","29.3 [22.5, 37.5]","96.3 [93.4, 98.7]","15.7 [12.8, 18.9]","16.2 [11.1, 22.2]"
+Qwen/Qwen3-8B,ibm-granite/granite-4.0-micro,"judge, all variants","5.6 [3.5, 8.4]","13.3 [4.4, 25.0]","84.4 [68.8, 96.0]",,

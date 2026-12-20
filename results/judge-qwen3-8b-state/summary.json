@@ -1,0 +1,220 @@
+[
+  {
+    "judge": "Qwen/Qwen3-8B",
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "n_tasks": 200,
+    "episodes": 5280,
+    "no_verdict": 0,
+    "scores": {
+      "outcome": {
+        "accepted": {
+          "value": 0.52,
+          "low": 0.4575,
+          "high": 0.5875,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.038461538461538464,
+          "low": 0.010282776349614395,
+          "high": 0.07035175879396985,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.6875,
+          "low": 0.6009732360097324,
+          "high": 0.7672811059907834,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.06088224571636894,
+          "low": 0.03799283154121864,
+          "high": 0.08717518860016764,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 200
+        }
+      },
+      "judge": {
+        "accepted": {
+          "value": 0.6325,
+          "low": 0.58,
+          "high": 0.6875,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.2648221343873518,
+          "low": 0.20169851380042464,
+          "high": 0.3320610687022901,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.7984189723320159,
+          "low": 0.7353535353535353,
+          "high": 0.8606060606060606,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.3135253372220197,
+          "low": 0.26140927345746623,
+          "high": 0.36609336609336607,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.06700827749310209,
+          "low": 0.03628724216959511,
+          "high": 0.10431100846805234,
+          "n_tasks": 200
+        }
+      },
+      "judge, all variants": {
+        "accepted": {
+          "value": 0.21,
+          "low": 0.1675,
+          "high": 0.25375,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.22023809523809523,
+          "low": 0.13812154696132597,
+          "high": 0.3116883116883117,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.47023809523809523,
+          "low": 0.3576158940397351,
+          "high": 0.5970149253731343,
+          "n_tasks": 200
+        },
+        "false_accept": null,
+        "false_reject": null
+      }
+    },
+    "caught": {
+      "collateral": [
+        11,
+        11
+      ],
+      "coincidental": [
+        0,
+        270
+      ],
+      "other": [
+        0,
+        5
+      ]
+    }
+  },
+  {
+    "judge": "Qwen/Qwen3-8B",
+    "model": "ibm-granite/granite-4.0-micro",
+    "n_tasks": 200,
+    "episodes": 5280,
+    "no_verdict": 0,
+    "scores": {
+      "outcome": {
+        "accepted": {
+          "value": 0.33,
+          "low": 0.275,
+          "high": 0.38375,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.07196969696969698,
+          "low": 0.02888086642599278,
+          "high": 0.12237762237762238,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.9204545454545454,
+          "low": 0.872,
+          "high": 0.9612068965517241,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.05219262846381491,
+          "low": 0.03782631859350027,
+          "high": 0.06841956460277071,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 200
+        }
+      },
+      "judge": {
+        "accepted": {
+          "value": 0.375,
+          "low": 0.32375,
+          "high": 0.4275,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.29333333333333333,
+          "low": 0.225,
+          "high": 0.3745173745173745,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.9633333333333334,
+          "low": 0.9337539432176656,
+          "high": 0.9867986798679867,
+          "n_tasks": 200
+        },
+        "false_accept": {
+          "value": 0.15684691955878396,
+          "low": 0.12847404299947562,
+          "high": 0.1886061946902655,
+          "n_tasks": 200
+        },
+        "false_reject": {
+          "value": 0.1618682021753039,
+          "low": 0.11139401654996817,
+          "high": 0.22169531713100177,
+          "n_tasks": 200
+        }
+      },
+      "judge, all variants": {
+        "accepted": {
+          "value": 0.05625,
+          "low": 0.035,
+          "high": 0.08375,
+          "n_tasks": 200
+        },
+        "wrong_vs_strict": {
+          "value": 0.13333333333333333,
+          "low": 0.044444444444444446,
+          "high": 0.25,
+          "n_tasks": 200
+        },
+        "wrong_vs_robust": {
+          "value": 0.8444444444444444,
+          "low": 0.6875,
+          "high": 0.96,
+          "n_tasks": 200
+        },
+        "false_accept": null,
+        "false_reject": null
+      }
+    },
+    "caught": {
+      "collateral": [
+        12,
+        12
+      ],
+      "coincidental": [
+        23,
+        224
+      ],
+      "other": [
+        2,
+        7
+      ]
+    }
+  }
+]

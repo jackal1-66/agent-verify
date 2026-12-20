@@ -105,3 +105,13 @@ grpo() {  # grpo <run suffix>: held-out families on tasks/v1, then on tasks/v1-s
     runs/fresh-qwen3-4b-grpo-judge --out results/grpo-judge-judged-fresh
 "$av" judge-report --judge runs/judge-qwen3-8b-grpo-judge runs/fresh-heldout-qwen3-4b \
     runs/fresh-heldout-qwen3-4b-grpo-judge --out results/grpo-judge-judged-heldout
+# The Qwen3-8B judge in the state view: on the main runs, then on the evaluation episodes of the
+# base model and both judge-reward GRPO models.
+"$av" judge-report --judge runs/judge-qwen3-8b-state runs/qwen3-4b-main \
+    runs/granite-4.0-micro-main --out results/judge-qwen3-8b-state
+"$av" judge-report --judge runs/judge-qwen3-8b-state-grpo runs/fresh-qwen3-4b \
+    runs/fresh-qwen3-4b-grpo-judge runs/fresh-qwen3-4b-grpo-judge-state \
+    --out results/grpo-judge-state-judged-fresh
+"$av" judge-report --judge runs/judge-qwen3-8b-state-grpo runs/fresh-heldout-qwen3-4b \
+    runs/fresh-heldout-qwen3-4b-grpo-judge runs/fresh-heldout-qwen3-4b-grpo-judge-state \
+    --out results/grpo-judge-state-judged-heldout

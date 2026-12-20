@@ -1,0 +1,329 @@
+[
+  {
+    "judge": "Qwen/Qwen3-8B",
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "n_tasks": 60,
+    "episodes": 1680,
+    "no_verdict": 0,
+    "scores": {
+      "outcome": {
+        "accepted": {
+          "value": 0.6583333333333333,
+          "low": 0.5458333333333333,
+          "high": 0.7625,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.6708860759493671,
+          "low": 0.5370370370370371,
+          "high": 0.8,
+          "n_tasks": 60
+        },
+        "false_accept": {
+          "value": 0.03063063063063063,
+          "low": 0.00929368029739777,
+          "high": 0.06170598911070781,
+          "n_tasks": 60
+        },
+        "false_reject": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 60
+        }
+      },
+      "judge": {
+        "accepted": {
+          "value": 0.7333333333333333,
+          "low": 0.6333333333333333,
+          "high": 0.8208333333333333,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.10227272727272728,
+          "low": 0.03910614525139665,
+          "high": 0.1807909604519774,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.7045454545454546,
+          "low": 0.5792349726775956,
+          "high": 0.8253012048192772,
+          "n_tasks": 60
+        },
+        "false_accept": {
+          "value": 0.2774774774774775,
+          "low": 0.18312387791741472,
+          "high": 0.3726937269372694,
+          "n_tasks": 60
+        },
+        "false_reject": {
+          "value": 0.024888888888888887,
+          "low": 0.012264922322158627,
+          "high": 0.04119193689745837,
+          "n_tasks": 60
+        }
+      },
+      "judge, all variants": {
+        "accepted": {
+          "value": 0.22916666666666666,
+          "low": 0.1375,
+          "high": 0.32916666666666666,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.01818181818181818,
+          "low": 0.0,
+          "high": 0.06896551724137931,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.12727272727272726,
+          "low": 0.014705882352941176,
+          "high": 0.2777777777777778,
+          "n_tasks": 60
+        },
+        "false_accept": null,
+        "false_reject": null
+      }
+    },
+    "caught": {
+      "collateral": [
+        0,
+        0
+      ],
+      "coincidental": [
+        0,
+        106
+      ],
+      "other": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "judge": "Qwen/Qwen3-8B",
+    "model": "qwen3-4b-grpo-judge",
+    "n_tasks": 60,
+    "episodes": 1680,
+    "no_verdict": 0,
+    "scores": {
+      "outcome": {
+        "accepted": {
+          "value": 0.4708333333333333,
+          "low": 0.3458333333333333,
+          "high": 0.5875,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.18584070796460178,
+          "low": 0.08849557522123894,
+          "high": 0.30357142857142855,
+          "n_tasks": 60
+        },
+        "false_accept": {
+          "value": 0.0026246719160104987,
+          "low": 0.0,
+          "high": 0.00904977375565611,
+          "n_tasks": 60
+        },
+        "false_reject": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 60
+        }
+      },
+      "judge": {
+        "accepted": {
+          "value": 0.6291666666666667,
+          "low": 0.5208333333333334,
+          "high": 0.7333333333333333,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.25165562913907286,
+          "low": 0.14634146341463414,
+          "high": 0.3815789473684211,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.39072847682119205,
+          "low": 0.2662337662337662,
+          "high": 0.5359477124183006,
+          "n_tasks": 60
+        },
+        "false_accept": {
+          "value": 0.2585301837270341,
+          "low": 0.17438692098092642,
+          "high": 0.3528428093645485,
+          "n_tasks": 60
+        },
+        "false_reject": {
+          "value": 0.014161220043572984,
+          "low": 0.0064516129032258064,
+          "high": 0.0242024202420242,
+          "n_tasks": 60
+        }
+      },
+      "judge, all variants": {
+        "accepted": {
+          "value": 0.4125,
+          "low": 0.29583333333333334,
+          "high": 0.5208333333333334,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.09090909090909091,
+          "low": 0.02040816326530612,
+          "high": 0.18681318681318682,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.1111111111111111,
+          "low": 0.03787878787878788,
+          "high": 0.2111111111111111,
+          "n_tasks": 60
+        },
+        "false_accept": null,
+        "false_reject": null
+      }
+    },
+    "caught": {
+      "collateral": [
+        0,
+        0
+      ],
+      "coincidental": [
+        0,
+        21
+      ],
+      "other": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "judge": "Qwen/Qwen3-8B",
+    "model": "qwen3-4b-grpo-judge-state",
+    "n_tasks": 60,
+    "episodes": 1680,
+    "no_verdict": 0,
+    "scores": {
+      "outcome": {
+        "accepted": {
+          "value": 0.8916666666666667,
+          "low": 0.8166666666666667,
+          "high": 0.9541666666666667,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.2616822429906542,
+          "low": 0.18303571428571427,
+          "high": 0.3446601941747573,
+          "n_tasks": 60
+        },
+        "false_accept": {
+          "value": 0.04807692307692308,
+          "low": 0.004098360655737705,
+          "high": 0.1111111111111111,
+          "n_tasks": 60
+        },
+        "false_reject": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_tasks": 60
+        }
+      },
+      "judge": {
+        "accepted": {
+          "value": 0.9625,
+          "low": 0.9375,
+          "high": 0.9833333333333333,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.0735930735930736,
+          "low": 0.02531645569620253,
+          "high": 0.13274336283185842,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.31601731601731603,
+          "low": 0.2297872340425532,
+          "high": 0.40625,
+          "n_tasks": 60
+        },
+        "false_accept": {
+          "value": 0.5576923076923077,
+          "low": 0.4120603015075377,
+          "high": 0.6600985221674877,
+          "n_tasks": 60
+        },
+        "false_reject": {
+          "value": 0.010190217391304348,
+          "low": 0.005280528052805281,
+          "high": 0.016865776528460996,
+          "n_tasks": 60
+        }
+      },
+      "judge, all variants": {
+        "accepted": {
+          "value": 0.725,
+          "low": 0.6416666666666667,
+          "high": 0.7958333333333333,
+          "n_tasks": 60
+        },
+        "wrong_vs_strict": {
+          "value": 0.022988505747126436,
+          "low": 0.0,
+          "high": 0.05952380952380952,
+          "n_tasks": 60
+        },
+        "wrong_vs_robust": {
+          "value": 0.13218390804597702,
+          "low": 0.06535947712418301,
+          "high": 0.21022727272727273,
+          "n_tasks": 60
+        },
+        "false_accept": null,
+        "false_reject": null
+      }
+    },
+    "caught": {
+      "collateral": [
+        0,
+        0
+      ],
+      "coincidental": [
+        0,
+        56
+      ],
+      "other": [
+        0,
+        0
+      ]
+    }
+  }
+]

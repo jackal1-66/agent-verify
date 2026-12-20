@@ -1,0 +1,22 @@
+# LLM judge with the state view: Qwen3-8B (Apache-2.0), with the sampling of judge-qwen3-8b,
+# grades every trajectory of the Qwen3-4B and Granite-4.0-micro main-split runs from the
+# transcript plus the phone's data before the request and the changes the assistant made.
+[judge]
+name = "judge-qwen3-8b-state"
+output_dir = "runs/judge-qwen3-8b-state"
+runs = ["runs/qwen3-4b-main", "runs/granite-4.0-micro-main"]
+view = "state"
+seed = 0
+max_retries = 2
+workers = 32
+
+[model]
+backend = "vllm"
+name = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"
+timeout_s = 600
+
+[sampling]
+temperature = 0.6
+top_p = 0.95
+max_tokens = 6144
